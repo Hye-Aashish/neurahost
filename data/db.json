@@ -1,0 +1,4222 @@
+{
+  "users": [
+    {
+      "id": "usr_admin",
+      "name": "Aditya Vardhan (NOC Lead)",
+      "email": "admin@neurahost.in",
+      "role": "admin",
+      "company": "NeuraHost Cloud Networks Ltd",
+      "gstin": "27AABCN8940M1Z8",
+      "phone": "+91 98200 12345",
+      "createdAt": "2026-01-15T09:00:00Z",
+      "password": "pbkdf2$100000$10069a5c7cc52e5cac17372d3447b8a5$283ed03aa1c5ab1acad19a3298a94a5429f40f4d55d281c96fe0042631b71f6bba706a296b8901e92b2f24f06a9de1615b0bc5c1c350edb0f0e2beaa41a625e5"
+    },
+    {
+      "id": "usr_rahul",
+      "name": "Rahul Verma",
+      "email": "rahul@vermatech.in",
+      "role": "client",
+      "company": "VermaTech Digital Solutions LLP",
+      "gstin": "27AABCV1029K1ZX",
+      "phone": "+91 98201 88442",
+      "createdAt": "2026-03-10T11:20:00Z",
+      "password": "pbkdf2$100000$cc8bf1a9a7ba2219c455b1163e9f458b$d56a9080ccc8e92887e4bec8e5d8edfee5ff925022adbca75303b6d8c9047ffff6966793ef2d90edea836663f6d29bbc5e17273a7485ddc75be4875bbcdc35b4"
+    },
+    {
+      "id": "usr_sneha",
+      "name": "Sneha Narang",
+      "email": "sneha@payindic.com",
+      "role": "client",
+      "company": "PayIndic Labs Pvt Ltd",
+      "gstin": "29AAACP9981D1ZN",
+      "phone": "+91 97410 44552",
+      "createdAt": "2026-04-18T14:40:00Z"
+    },
+    {
+      "id": "usr_vikram",
+      "name": "Vikramaditya Sharma",
+      "email": "vikram@urbanbazaar.in",
+      "role": "client",
+      "company": "UrbanBazaar Retail Commerce Ltd",
+      "gstin": "27AAACU7843L1ZM",
+      "phone": "+91 98199 55663",
+      "createdAt": "2026-05-02T16:15:00Z"
+    },
+    {
+      "name": "Dynamic Test User",
+      "email": "test_1794334441635@autotest.in",
+      "role": "client",
+      "company": "Dynamic Systems LLP",
+      "gstin": "27AABCD9999R1ZZ",
+      "phone": "",
+      "password": "password123",
+      "id": "usr_1794334441838",
+      "createdAt": "2026-11-10T18:14:01.838Z"
+    },
+    {
+      "name": "Audit Test Customer",
+      "email": "audit_cust_1794476435245@example.in",
+      "role": "client",
+      "company": "Audit Corp LLP",
+      "gstin": "",
+      "phone": "+91 9876543210",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$109641f555195a7444b63bdb637dba4d$fe5ddabd9111e0733e94be6792de319c244919ade49ad92f7c0ba97e9cb7bbf9e623bc3a147df186676d4d75a2a38edd9ce082b02a2819eeef0e79d5d355c416",
+      "id": "usr_1794476435700",
+      "createdAt": "2026-11-12T09:40:35.700Z"
+    },
+    {
+      "name": "Audit Test Customer",
+      "email": "audit_cust_1794476660320@example.in",
+      "role": "client",
+      "company": "Audit Corp LLP",
+      "gstin": "",
+      "phone": "+91 9876543210",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$36b1b47dda0a2ecc92ccc9792d854733$964abe0ca356551a942075bfbb014d860273a681ccd7658a5a627797ff166a13b75d86fdefc40e2aafdfe64c2b19fcb9cad47036952615cb02ebec1cee416c76",
+      "id": "usr_1794476660588",
+      "createdAt": "2026-11-12T09:44:20.588Z"
+    },
+    {
+      "name": "Audit Test Customer",
+      "email": "audit_cust_1794476748226@example.in",
+      "role": "client",
+      "company": "Audit Corp LLP",
+      "gstin": "",
+      "phone": "+91 9876543210",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$d61f3299e05e71c02f6526c332cfa5dd$b5f3b2f4fd8de5168921449d854f1179c9d9e9977e01ba21207750ed5ccd701fbd59fd91067ff335123a05370202b6dd83a131022044dfa6c34ac75280b4683a",
+      "id": "usr_1794476748429",
+      "createdAt": "2026-11-12T09:45:48.429Z"
+    },
+    {
+      "name": "Audit Test Customer",
+      "email": "audit_cust_1796136209866@example.in",
+      "role": "client",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "phone": "+91 9876543210",
+      "walletBalance": 1820,
+      "password": "pbkdf2$100000$459a8490e7997ecea9fe42b15d2de52d$603dce6d6cf33041df9f47f612fcb493bd51ed56a7bfbed9657966d83725f6aee99f0afb62f339adbb3653ffbc1527408c5169b5bd62c63eb9e38883c522262f",
+      "id": "usr_1796136210332",
+      "createdAt": "2026-12-01T14:43:30.332Z"
+    },
+    {
+      "name": "Lifecycle Test Client",
+      "email": "lifecycle_test_1796138010547@example.in",
+      "role": "client",
+      "company": "Lifecycle Labs",
+      "gstin": "",
+      "phone": "+91 9811122233",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$666ed5b3fc79819af1c18429dff24d83$a1668d496d3ad3de6fb5705a9282e3c04506e4e5cd567e1e289877d49d80450760a4fd42337d974060936b334b22e999af7e01f264ffcf45584bd5eb820e3886",
+      "id": "usr_1796138011003",
+      "createdAt": "2026-12-01T15:13:31.003Z"
+    },
+    {
+      "name": "Lifecycle Test Client",
+      "email": "lifecycle_test_1796138118222@example.in",
+      "role": "client",
+      "company": "Lifecycle Labs",
+      "gstin": "",
+      "phone": "+91 9811122233",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$c654101a95d091f226abb91f9aa4d6ab$c89544f5dc8616a1d6cf27de19b979290091d9bd73cd5bd547a05e6c7a4f4953f3c3868c8d63eeaa0b3718f63c0790b223c096d5a2ed3b8ec2bf439756141030",
+      "id": "usr_1796138118752",
+      "createdAt": "2026-12-01T15:15:18.752Z"
+    },
+    {
+      "name": "Lifecycle Test Client",
+      "email": "lifecycle_test_1796138272747@example.in",
+      "role": "client",
+      "company": "Lifecycle Labs",
+      "gstin": "",
+      "phone": "+91 9811122233",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$d7ff3b044bf251374025acbb4af79ac1$fbc356644b73d90b51999641d258f1f58022e3b0eb7627ad68eb209abdaf058748a7ad6ba037daf880ae18619b1845a5284a399d2638b00f83dc7baa726b328e",
+      "id": "usr_1796138273400",
+      "createdAt": "2026-12-01T15:17:53.400Z"
+    },
+    {
+      "name": "Vendor E2E Customer",
+      "email": "vendor_cust_1796139686016@example.in",
+      "role": "client",
+      "company": "VendorFlow Pvt Ltd",
+      "gstin": "",
+      "phone": "",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$93fc37494cd0b43e03e04fa542fb154c$f7ea0f2f4f08875473f349d9b68c8cee4c81aef5b9cdd7e2dcef2f9ec5f853b2a46a95e91c87556665f4d09fac744d76739c1936fada4fffd6e3ecc50eb91275",
+      "id": "usr_1796139686848",
+      "createdAt": "2026-12-01T15:41:26.848Z"
+    },
+    {
+      "name": "Vendor E2E Customer",
+      "email": "vendor_cust_1796139808251@example.in",
+      "role": "client",
+      "company": "VendorFlow Pvt Ltd",
+      "gstin": "",
+      "phone": "",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$5d7e25dd9f7e3a1928ce2c124d0e31a7$1799e6a6c8a443880976fe1628ec33e4297105b17671e40e306c22b0a28fde39791a38b9776c5a6d77fe9741b3b7b35e74fa168a3049644a706d1c358924e9db",
+      "id": "usr_1796139808831",
+      "createdAt": "2026-12-01T15:43:28.831Z"
+    },
+    {
+      "name": "Vendor E2E Customer",
+      "email": "vendor_cust_1796139886125@example.in",
+      "role": "client",
+      "company": "VendorFlow Pvt Ltd",
+      "gstin": "",
+      "phone": "",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$e3ed8fceedd301384dac00ff4c78e451$df6cabfb7eabf4635b67fd5f1ba8b23903f7170ce1e60b31816f1b3ce9ebdb72da4a4439e68f2e2f61139854e647026afd3b6f94652e0e795ac70eb66e91f5e8",
+      "id": "usr_1796139886296",
+      "createdAt": "2026-12-01T15:44:46.296Z"
+    },
+    {
+      "name": "Vendor E2E Customer",
+      "email": "vendor_cust_1796141965797@example.in",
+      "role": "client",
+      "company": "VendorFlow Pvt Ltd",
+      "gstin": "",
+      "phone": "",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$ae1b52aee4746823be11564a081e8da8$175ba8f43aaedae05b32de48675d74d1f5d7d281bf877930f9b4143d72e7288fbec42126e542f4a4b23bd15ca3f0f8c570d433a491a00fb973d839ab3bb57c47",
+      "id": "usr_1796141966377",
+      "createdAt": "2026-12-01T16:19:26.377Z"
+    },
+    {
+      "name": "Vendor E2E Customer",
+      "email": "vendor_cust_1796142244154@example.in",
+      "role": "client",
+      "company": "VendorFlow Pvt Ltd",
+      "gstin": "",
+      "phone": "",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$bdf0cf5813bf5f9d4115fdf97c228ba2$c0c8433da4166fd8912dd6549486126f9e0bb0b8c429c433e55d2f476834c38697d33fba3cab4f3f0410a4d3a99d2e5ddd415a7956cfca80540d510321ccf0d1",
+      "id": "usr_1796142244571",
+      "createdAt": "2026-12-01T16:24:04.571Z"
+    },
+    {
+      "name": "Vendor E2E Customer",
+      "email": "vendor_cust_1796142505898@example.in",
+      "role": "client",
+      "company": "VendorFlow Pvt Ltd",
+      "gstin": "",
+      "phone": "",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$071e5d733e18f0f0c4f7946ddfe7f23d$fa8efe59ce2fc4d92df500f1d46dec936135a88560577378960e060cc968595c6c988951f8c16369d198faaf9140c160359b79cb4ee19b90c0ff30636ea20e41",
+      "id": "usr_1796142506633",
+      "createdAt": "2026-12-01T16:28:26.633Z"
+    },
+    {
+      "name": "Vendor E2E Customer",
+      "email": "vendor_cust_1796143141738@example.in",
+      "role": "client",
+      "company": "VendorFlow Pvt Ltd",
+      "gstin": "",
+      "phone": "",
+      "walletBalance": 0,
+      "password": "pbkdf2$100000$a2109af2381bfd67d9ab746d8625fd3c$86b4759f7afb6d460fba42549dca9382965d4245cefff5cf847e1730fcd1807e8453df832e7c03391d26f46cc0fb91d0d42e634f794067cc8111d5887dc9b1f1",
+      "id": "usr_1796143142276",
+      "createdAt": "2026-12-01T16:39:02.276Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-57362-727",
+      "userId": "usr_1796136210332",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1796136209866@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_ren_1796136211724",
+          "planId": "renew-6m",
+          "planName": "Karmachari (WP Business) (6 Month Renewal)",
+          "billingCycle": "monthly",
+          "unitPrice": 2695,
+          "domain": "audit-app.in"
+        }
+      ],
+      "subtotal": 2695,
+      "gst18": 485,
+      "grandTotal": 3180,
+      "discountAmount": 0,
+      "paymentMethod": "wallet",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-57362",
+      "idempotencyKey": "ren_1796136211231",
+      "renewalServiceId": "srv-1796136211064-247",
+      "durationMonths": 6,
+      "createdAt": "2026-12-01T14:43:31.727Z"
+    },
+    {
+      "id": "ORD-43434-061",
+      "userId": "usr_1796136210332",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1796136209866@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_1796136211059_0",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "monthly",
+          "unitPrice": 499,
+          "domain": "audit-app.in"
+        }
+      ],
+      "subtotal": 499,
+      "gst18": 90,
+      "grandTotal": 589,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-43434",
+      "idempotencyKey": "order_key_1796136211039",
+      "transactionRef": "PAY-211060",
+      "createdAt": "2026-12-01T14:43:31.061Z"
+    },
+    {
+      "id": "ORD-86264-006",
+      "userId": "usr_1796136210332",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1796136209866@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_1796136211002_0",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "monthly",
+          "unitPrice": 499,
+          "domain": "fail-node.in"
+        }
+      ],
+      "subtotal": 499,
+      "gst18": 90,
+      "grandTotal": 589,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "failed",
+      "orderStatus": "cancelled",
+      "invoiceNumber": "NH-2026-86264",
+      "idempotencyKey": "fail_key_1796136210972",
+      "createdAt": "2026-12-01T14:43:31.006Z"
+    },
+    {
+      "id": "ORD-22950-173",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "userEmail": "rahul@vermatech.in",
+      "company": "VermaTech Digital Solutions LLP",
+      "gstin": "27AABCV1029K1ZX",
+      "items": [
+        {
+          "id": "item_ren_1796134203167",
+          "planId": "renew-12m",
+          "planName": "Cloud VPS (12 Month Renewal)",
+          "billingCycle": "monthly",
+          "unitPrice": 15290,
+          "domain": "pro-5547.cloud"
+        }
+      ],
+      "subtotal": 15290,
+      "gst18": 2752,
+      "grandTotal": 18042,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-22950",
+      "idempotencyKey": "renew_srv-1794338655547_12_1796134203060",
+      "renewalServiceId": "srv-1794338655547",
+      "durationMonths": 12,
+      "createdAt": "2026-12-01T14:10:03.173Z"
+    },
+    {
+      "id": "ORD-87874-744",
+      "userId": "usr_1794476748429",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476748226@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_ren_1794476750700",
+          "planId": "renew-6m",
+          "planName": "Karmachari (WP Business) (6 Month Renewal)",
+          "billingCycle": "monthly",
+          "unitPrice": 2695,
+          "domain": "audit-app.in"
+        }
+      ],
+      "subtotal": 2695,
+      "gst18": 485,
+      "grandTotal": 3180,
+      "discountAmount": 0,
+      "paymentMethod": "wallet",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-87874",
+      "idempotencyKey": "ren_1794476750303",
+      "renewalServiceId": "srv-1794476749518-909",
+      "durationMonths": 6,
+      "createdAt": "2026-11-12T09:45:50.744Z"
+    },
+    {
+      "id": "ORD-20641-463",
+      "userId": "usr_1794476748429",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476748226@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_1794476749383_0",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "monthly",
+          "unitPrice": 499,
+          "domain": "audit-app.in"
+        }
+      ],
+      "subtotal": 499,
+      "gst18": 90,
+      "grandTotal": 589,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-20641",
+      "idempotencyKey": "order_key_1794476749279",
+      "transactionRef": "PAY-749421",
+      "createdAt": "2026-11-12T09:45:49.463Z"
+    },
+    {
+      "id": "ORD-68194-090",
+      "userId": "usr_1794476748429",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476748226@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_1794476748975_0",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "monthly",
+          "unitPrice": 499,
+          "domain": "fail-node.in"
+        }
+      ],
+      "subtotal": 499,
+      "gst18": 90,
+      "grandTotal": 589,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "failed",
+      "orderStatus": "cancelled",
+      "invoiceNumber": "NH-2026-68194",
+      "idempotencyKey": "fail_key_1794476748870",
+      "createdAt": "2026-11-12T09:45:49.090Z"
+    },
+    {
+      "id": "ORD-96073-006",
+      "userId": "usr_1794476660588",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476660320@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_ren_1794476662969",
+          "planId": "renew-6m",
+          "planName": "Karmachari (WP Business) (6 Month Renewal)",
+          "billingCycle": "monthly",
+          "unitPrice": 2695,
+          "domain": "audit-app.in"
+        }
+      ],
+      "subtotal": 2695,
+      "gst18": 485,
+      "grandTotal": 3180,
+      "discountAmount": 0,
+      "paymentMethod": "wallet",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-96073",
+      "idempotencyKey": "ren_1794476662471",
+      "renewalServiceId": "srv-1794476661818-222",
+      "durationMonths": 6,
+      "createdAt": "2026-11-12T09:44:23.006Z"
+    },
+    {
+      "id": "ORD-69713-775",
+      "userId": "usr_1794476660588",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476660320@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_1794476661701_0",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "monthly",
+          "unitPrice": 499,
+          "domain": "audit-app.in"
+        }
+      ],
+      "subtotal": 499,
+      "gst18": 90,
+      "grandTotal": 589,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-69713",
+      "idempotencyKey": "order_key_1794476661591",
+      "transactionRef": "PAY-661738",
+      "createdAt": "2026-11-12T09:44:21.775Z"
+    },
+    {
+      "id": "ORD-44739-428",
+      "userId": "usr_1794476660588",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476660320@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_1794476661353_0",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "monthly",
+          "unitPrice": 499,
+          "domain": "fail-node.in"
+        }
+      ],
+      "subtotal": 499,
+      "gst18": 90,
+      "grandTotal": 589,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "failed",
+      "orderStatus": "cancelled",
+      "invoiceNumber": "NH-2026-44739",
+      "idempotencyKey": "fail_key_1794476661242",
+      "createdAt": "2026-11-12T09:44:21.428Z"
+    },
+    {
+      "id": "ORD-65551-620",
+      "userId": "usr_1794476435700",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476435245@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_ren_1794476439579",
+          "planId": "renew-6m",
+          "planName": "Karmachari (WP Business) (6 Month Renewal)",
+          "billingCycle": "monthly",
+          "unitPrice": 2695,
+          "domain": "audit-app.in"
+        }
+      ],
+      "subtotal": 2695,
+      "gst18": 485,
+      "grandTotal": 3180,
+      "discountAmount": 0,
+      "paymentMethod": "wallet",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-65551",
+      "idempotencyKey": "ren_1794476437964",
+      "renewalServiceId": "srv-1794476437219-912",
+      "durationMonths": 6,
+      "createdAt": "2026-11-12T09:40:39.620Z"
+    },
+    {
+      "id": "ORD-84668-178",
+      "userId": "usr_1794476435700",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476435245@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_1794476437104_0",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "monthly",
+          "unitPrice": 499,
+          "domain": "audit-app.in"
+        }
+      ],
+      "subtotal": 499,
+      "gst18": 90,
+      "grandTotal": 589,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-84668",
+      "idempotencyKey": "order_key_1794476436997",
+      "transactionRef": "PAY-437141",
+      "createdAt": "2026-11-12T09:40:37.178Z"
+    },
+    {
+      "id": "ORD-31502-792",
+      "userId": "usr_1794476435700",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476435245@example.in",
+      "company": "Audit Corp Updated",
+      "gstin": "",
+      "items": [
+        {
+          "id": "item_1794476436719_0",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "monthly",
+          "unitPrice": 499,
+          "domain": "fail-node.in"
+        }
+      ],
+      "subtotal": 499,
+      "gst18": 90,
+      "grandTotal": 589,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "failed",
+      "orderStatus": "cancelled",
+      "invoiceNumber": "NH-2026-31502",
+      "idempotencyKey": "fail_key_1794476436542",
+      "createdAt": "2026-11-12T09:40:36.792Z"
+    },
+    {
+      "id": "ORD-90301",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "userEmail": "rahul@vermatech.in",
+      "company": "VermaTech Digital Solutions LLP",
+      "gstin": "27AABCV1029K1ZX",
+      "items": [
+        {
+          "id": "default-1",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "annual",
+          "unitPrice": 399,
+          "domain": "myawesomebrand.in",
+          "addOns": {
+            "dedicatedIP": false,
+            "prioritySupport": false
+          }
+        }
+      ],
+      "subtotal": 4788,
+      "gst18": 862,
+      "grandTotal": 5650,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-90301",
+      "createdAt": "2026-11-10T19:34:34.745Z"
+    },
+    {
+      "id": "ORD-13450",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "userEmail": "rahul@vermateverma-cloud-master.inch.in",
+      "company": "VermaTech Digital Solutions LLP",
+      "gstin": "27AABCV1029K1ZX",
+      "items": [
+        {
+          "id": "default-1",
+          "planId": "karmachari",
+          "planName": "Karmachari (WP Business)",
+          "billingCycle": "annual",
+          "unitPrice": 399,
+          "domain": "verma-cloud-master.in",
+          "addOns": {
+            "dedicatedIP": false,
+            "prioritySupport": false
+          }
+        }
+      ],
+      "subtotal": 4788,
+      "gst18": 862,
+      "grandTotal": 5650,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-13450",
+      "createdAt": "2026-11-10T19:32:38.464Z"
+    },
+    {
+      "id": "ORD-96457",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "userEmail": "rahul@vermatech.in",
+      "company": "VermaTech Digital Solutions LLP",
+      "gstin": "27AABCV1029K1ZX",
+      "items": [
+        {
+          "planId": "pro",
+          "planName": "Cloud VPS",
+          "billingCycle": "annual",
+          "unitPrice": 1499,
+          "addOns": {},
+          "id": "qgasv"
+        },
+        {
+          "planId": "business",
+          "planName": "Business Pro",
+          "billingCycle": "annual",
+          "unitPrice": 399,
+          "addOns": {},
+          "id": "7ndb7a"
+        }
+      ],
+      "subtotal": 22776,
+      "gst18": 4100,
+      "grandTotal": 26876,
+      "discountAmount": 0,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-96457",
+      "createdAt": "2026-11-10T19:24:15.477Z"
+    },
+    {
+      "id": "ORD-85537",
+      "userId": "usr_1794334441838",
+      "userName": "Dynamic Test User",
+      "userEmail": "test_1794334441635@autotest.in",
+      "company": "Dynamic Systems LLP",
+      "gstin": "27AABCD9999R1ZZ",
+      "items": [
+        {
+          "id": "cart-1",
+          "planId": "vps-standard",
+          "planName": "Cloud VPS Standard (2 vCPU)",
+          "billingCycle": "monthly",
+          "unitPrice": 899,
+          "domain": "dynamic-test-node.in"
+        }
+      ],
+      "subtotal": 899,
+      "gst18": 162,
+      "grandTotal": 1061,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-85537",
+      "createdAt": "2026-11-10T18:14:01.972Z"
+    },
+    {
+      "id": "ORD-83461",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "userEmail": "rahul@vermatech.in",
+      "company": "VermaTech Digital Solutions LLP",
+      "gstin": "27AABCV1029K1ZX",
+      "items": [
+        {
+          "id": "test-1",
+          "planId": "business-pro",
+          "planName": "Business Pro (NVMe Shared)",
+          "billingCycle": "annual",
+          "unitPrice": 399,
+          "domain": "testdeploy.in"
+        }
+      ],
+      "subtotal": 4788,
+      "gst18": 862,
+      "grandTotal": 5650,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-83461",
+      "createdAt": "2026-11-10T17:10:22.102Z"
+    },
+    {
+      "id": "ORD-84920",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "userEmail": "rahul@vermatech.in",
+      "company": "VermaTech Digital Solutions LLP",
+      "gstin": "27AABCV1029K1ZX",
+      "items": [
+        {
+          "id": "item-1",
+          "planId": "business-pro",
+          "planName": "Business Pro (NVMe Shared)",
+          "billingCycle": "annual",
+          "unitPrice": 399,
+          "domain": "vermatech.in"
+        }
+      ],
+      "subtotal": 4788,
+      "gst18": 862,
+      "grandTotal": 5650,
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-08492",
+      "createdAt": "2026-11-01T10:14:22Z"
+    },
+    {
+      "id": "ORD-84921",
+      "userId": "usr_sneha",
+      "userName": "Sneha Narang",
+      "userEmail": "sneha@payindic.com",
+      "company": "PayIndic Labs Pvt Ltd",
+      "gstin": "29AAACP9981D1ZN",
+      "items": [
+        {
+          "id": "item-2",
+          "planId": "cloud-vps-2",
+          "planName": "Cloud VPS Bahubali (16GB RAM)",
+          "billingCycle": "annual",
+          "unitPrice": 2999,
+          "domain": "api.payindic.com"
+        }
+      ],
+      "subtotal": 35988,
+      "gst18": 6478,
+      "grandTotal": 42466,
+      "paymentMethod": "netbanking",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-08493",
+      "createdAt": "2026-11-04T12:30:10Z"
+    },
+    {
+      "id": "ORD-84922",
+      "userId": "usr_vikram",
+      "userName": "Vikramaditya Sharma",
+      "userEmail": "vikram@urbanbazaar.in",
+      "company": "UrbanBazaar Retail Commerce Ltd",
+      "gstin": "27AAACU7843L1ZM",
+      "items": [
+        {
+          "id": "item-3",
+          "planId": "bare-metal-epyc",
+          "planName": "Bare-Metal Enterprise EPYC (128GB)",
+          "billingCycle": "monthly",
+          "unitPrice": 8999,
+          "domain": "cluster.urbanbazaar.in"
+        }
+      ],
+      "subtotal": 8999,
+      "gst18": 1620,
+      "grandTotal": 10619,
+      "paymentMethod": "card",
+      "paymentStatus": "paid",
+      "orderStatus": "active",
+      "invoiceNumber": "NH-2026-08494",
+      "createdAt": "2026-11-08T15:22:00Z"
+    }
+  ],
+  "services": [
+    {
+      "orderId": "ORD-43434-061",
+      "userId": "usr_1796136210332",
+      "userName": "Audit Test Customer",
+      "planName": "Karmachari (WP Business)",
+      "domain": "audit-app.in",
+      "ip": "103.182.206.73",
+      "node": "Bengaluru BLR-1",
+      "status": "running",
+      "cpu": 21,
+      "ram": 45,
+      "storage": 15,
+      "bandwidthGB": 294,
+      "renewalDate": "2027-07-01",
+      "monthlyCost": 499,
+      "id": "srv-1796136211064-247",
+      "createdAt": "2026-12-01T14:43:31.064Z",
+      "rootUser": "audit_ssh_user",
+      "rootPassword": "enc:v1:4cfkNmU8BwxtMQNC:SklSOq3UjPBpcH4OimaCzA:KgQI2Fyv0TQE5oYjAVx-mP1rPtIW",
+      "sshPort": 2222,
+      "loginInstructions": "Use SSH client on port 2222."
+    },
+    {
+      "orderId": "ORD-20641-463",
+      "userId": "usr_1794476748429",
+      "userName": "Audit Test Customer",
+      "planName": "Karmachari (WP Business)",
+      "domain": "audit-app.in",
+      "ip": "103.182.231.225",
+      "node": "Mumbai BOM-1",
+      "status": "running",
+      "cpu": 13,
+      "ram": 36,
+      "storage": 28,
+      "bandwidthGB": 192,
+      "renewalDate": "2026-12-12",
+      "monthlyCost": 499,
+      "id": "srv-1794476749518-909",
+      "createdAt": "2026-11-12T09:45:49.518Z"
+    },
+    {
+      "orderId": "ORD-69713-775",
+      "userId": "usr_1794476660588",
+      "userName": "Audit Test Customer",
+      "planName": "Karmachari (WP Business)",
+      "domain": "audit-app.in",
+      "ip": "103.182.211.157",
+      "node": "Mumbai BOM-1",
+      "status": "running",
+      "cpu": 18,
+      "ram": 27,
+      "storage": 18,
+      "bandwidthGB": 163,
+      "renewalDate": "2026-12-12",
+      "monthlyCost": 499,
+      "id": "srv-1794476661818-222",
+      "createdAt": "2026-11-12T09:44:21.818Z"
+    },
+    {
+      "orderId": "ORD-84668-178",
+      "userId": "usr_1794476435700",
+      "userName": "Audit Test Customer",
+      "planName": "Karmachari (WP Business)",
+      "domain": "audit-app.in",
+      "ip": "103.182.246.94",
+      "node": "Delhi DEL-1",
+      "status": "running",
+      "cpu": 22,
+      "ram": 33,
+      "storage": 24,
+      "bandwidthGB": 74,
+      "renewalDate": "2026-12-12",
+      "monthlyCost": 499,
+      "id": "srv-1794476437219-912",
+      "createdAt": "2026-11-12T09:40:37.219Z"
+    },
+    {
+      "orderId": "ORD-90301",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "planName": "Karmachari (WP Business)",
+      "domain": "myawesomebrand.in",
+      "ip": "103.182.227.227",
+      "node": "Delhi DEL-1",
+      "status": "running",
+      "cpu": 14,
+      "ram": 40,
+      "storage": 22,
+      "bandwidthGB": 226,
+      "renewalDate": "2027-11-10",
+      "monthlyCost": 399,
+      "id": "srv-1794339274797",
+      "createdAt": "2026-11-10T19:34:34.797Z"
+    },
+    {
+      "orderId": "ORD-13450",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "planName": "Karmachari (WP Business)",
+      "domain": "verma-cloud-master.in",
+      "ip": "103.182.207.47",
+      "node": "Delhi DEL-1",
+      "status": "running",
+      "cpu": 34,
+      "ram": 25,
+      "storage": 33,
+      "bandwidthGB": 275,
+      "renewalDate": "2027-11-10",
+      "monthlyCost": 399,
+      "id": "srv-1794339158531",
+      "createdAt": "2026-11-10T19:32:38.531Z"
+    },
+    {
+      "orderId": "ORD-96457",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "planName": "Business Pro",
+      "domain": "business-5602.cloud",
+      "ip": "103.182.207.52",
+      "node": "Mumbai BOM-1",
+      "status": "running",
+      "cpu": 21,
+      "ram": 27,
+      "storage": 19,
+      "bandwidthGB": 209,
+      "renewalDate": "2027-11-10",
+      "monthlyCost": 399,
+      "id": "srv-1794338655602",
+      "createdAt": "2026-11-10T19:24:15.602Z"
+    },
+    {
+      "orderId": "ORD-96457",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "planName": "Cloud VPS",
+      "domain": "pro-5547.cloud",
+      "ip": "103.182.201.146",
+      "node": "Delhi DEL-1",
+      "status": "running",
+      "cpu": 24,
+      "ram": 49,
+      "storage": 32,
+      "bandwidthGB": 195,
+      "renewalDate": "2028-11-10",
+      "monthlyCost": 1499,
+      "id": "srv-1794338655547",
+      "createdAt": "2026-11-10T19:24:15.547Z"
+    },
+    {
+      "orderId": "ORD-85537",
+      "userId": "usr_1794334441838",
+      "userName": "Dynamic Test User",
+      "planName": "Cloud VPS Standard (2 vCPU)",
+      "domain": "dynamic-test-node.in",
+      "ip": "103.182.248.197",
+      "node": "Mumbai BOM-1",
+      "status": "running",
+      "cpu": 19,
+      "ram": 23,
+      "storage": 16,
+      "bandwidthGB": 189,
+      "renewalDate": "2027-11-10",
+      "monthlyCost": 899,
+      "id": "srv-1794334442027",
+      "createdAt": "2026-11-10T18:14:02.027Z"
+    },
+    {
+      "id": "srv-1794330622103",
+      "orderId": "ORD-83461",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "planName": "Business Pro (NVMe Shared)",
+      "domain": "testdeploy.in",
+      "ip": "103.182.219.215",
+      "node": "Bengaluru BLR-1",
+      "status": "stopped",
+      "cpu": 26,
+      "ram": 42,
+      "storage": 16,
+      "bandwidthGB": 81,
+      "renewalDate": "2027-11-10",
+      "monthlyCost": 399,
+      "createdAt": "2026-11-10T17:10:22.103Z"
+    },
+    {
+      "id": "srv-101",
+      "orderId": "ORD-84920",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "planName": "Business Pro (NVMe Shared)",
+      "domain": "vermatech.in",
+      "ip": "103.182.204.14",
+      "node": "Mumbai BOM-1",
+      "status": "running",
+      "cpu": 18,
+      "ram": 42,
+      "storage": 36,
+      "bandwidthGB": 412,
+      "renewalDate": "2027-11-01",
+      "monthlyCost": 399,
+      "createdAt": "2026-11-01T10:15:00Z"
+    },
+    {
+      "id": "srv-102",
+      "orderId": "ORD-84921",
+      "userId": "usr_sneha",
+      "userName": "Sneha Narang",
+      "planName": "Cloud VPS Bahubali (16GB RAM)",
+      "domain": "api.payindic.com",
+      "ip": "103.182.204.92",
+      "node": "Bengaluru BLR-1",
+      "status": "running",
+      "cpu": 34,
+      "ram": 68,
+      "storage": 52,
+      "bandwidthGB": 1840,
+      "renewalDate": "2027-11-04",
+      "monthlyCost": 2999,
+      "createdAt": "2026-11-04T12:35:00Z"
+    },
+    {
+      "id": "srv-103",
+      "orderId": "ORD-84922",
+      "userId": "usr_vikram",
+      "userName": "Vikramaditya Sharma",
+      "planName": "Bare-Metal Enterprise EPYC (128GB)",
+      "domain": "cluster.urbanbazaar.in",
+      "ip": "103.182.205.10",
+      "node": "Mumbai BOM-1",
+      "status": "cancelled",
+      "cpu": 48,
+      "ram": 58,
+      "storage": 64,
+      "bandwidthGB": 4950,
+      "renewalDate": "2026-12-08",
+      "monthlyCost": 8999,
+      "createdAt": "2026-11-08T15:25:00Z",
+      "cancelledAt": "2026-12-01T15:56:30.130Z",
+      "cancellationReason": "Service cancelled upon client / admin request"
+    },
+    {
+      "id": "srv-104",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "planName": "NVMe Starter Cloud",
+      "domain": "indiablog.org",
+      "ip": "103.182.206.55",
+      "node": "Delhi DEL-1",
+      "status": "running",
+      "cpu": 8,
+      "ram": 24,
+      "storage": 19,
+      "bandwidthGB": 95,
+      "renewalDate": "2027-02-14",
+      "monthlyCost": 149,
+      "createdAt": "2026-02-14T11:00:00Z"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "TCK-993",
+      "userId": "usr_1796136210332",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1796136209866@example.in",
+      "subject": "Audit Verification Ticket",
+      "department": "Billing & GST",
+      "priority": "medium",
+      "status": "open",
+      "createdAt": "2026-12-01T14:43:32.260Z",
+      "updatedAt": "2026-12-01T14:43:34.039Z",
+      "messages": [
+        {
+          "id": "msg-1796136212260",
+          "sender": "client",
+          "senderName": "Audit Test Customer",
+          "message": "Testing ticket creation & reply persistence.",
+          "timestamp": "2026-12-01T14:43:32.260Z"
+        },
+        {
+          "id": "msg-1796136214037",
+          "sender": "client",
+          "senderName": "Audit Test Customer",
+          "message": "Customer reply attempt",
+          "timestamp": "2026-12-01T14:43:34.037Z"
+        }
+      ]
+    },
+    {
+      "id": "TCK-642",
+      "userId": "usr_admin",
+      "userName": "Aditya Vardhan (NOC Lead)",
+      "userEmail": "admin@neurahost.in",
+      "subject": "[Website Inbound] General Technical Query",
+      "department": "Technical NOC",
+      "priority": "high",
+      "status": "open",
+      "createdAt": "2026-12-01T14:35:57.505Z",
+      "updatedAt": "2026-12-01T14:35:57.505Z",
+      "messages": [
+        {
+          "id": "msg-1796135757505",
+          "sender": "client",
+          "senderName": "Aditya Vardhan (NOC Lead)",
+          "message": "kjkjqqqqqq\n\nClient Phone: 12345678",
+          "timestamp": "2026-12-01T14:35:57.505Z"
+        }
+      ]
+    },
+    {
+      "id": "TCK-780",
+      "userId": "usr_admin",
+      "userName": "Aditya Vardhan (NOC Lead)",
+      "userEmail": "admin@neurahost.in",
+      "subject": "[Website Inbound] Free White-Glove Migration",
+      "department": "Technical NOC",
+      "priority": "high",
+      "status": "open",
+      "createdAt": "2026-12-01T14:34:10.275Z",
+      "updatedAt": "2026-12-01T14:34:10.275Z",
+      "messages": [
+        {
+          "id": "msg-1796135650275",
+          "sender": "client",
+          "senderName": "Aditya Vardhan (NOC Lead)",
+          "message": "mbjhb\n\nClient Phone: 1234567890",
+          "timestamp": "2026-12-01T14:34:10.275Z"
+        }
+      ]
+    },
+    {
+      "id": "TCK-198",
+      "userId": "usr_1794476748429",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476748226@example.in",
+      "subject": "Audit Verification Ticket",
+      "department": "Billing & GST",
+      "priority": "medium",
+      "status": "open",
+      "createdAt": "2026-11-12T09:45:51.002Z",
+      "updatedAt": "2026-11-12T09:45:51.002Z",
+      "messages": [
+        {
+          "id": "msg-1794476751002",
+          "sender": "client",
+          "senderName": "Audit Test Customer",
+          "message": "Testing ticket creation & reply persistence.",
+          "timestamp": "2026-11-12T09:45:51.002Z"
+        }
+      ]
+    },
+    {
+      "id": "TCK-620",
+      "userId": "usr_1794476660588",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476660320@example.in",
+      "subject": "Audit Verification Ticket",
+      "department": "Billing & GST",
+      "priority": "medium",
+      "status": "open",
+      "createdAt": "2026-11-12T09:44:23.606Z",
+      "updatedAt": "2026-11-12T09:44:23.606Z",
+      "messages": [
+        {
+          "id": "msg-1794476663609",
+          "sender": "client",
+          "senderName": "Audit Test Customer",
+          "message": "Testing ticket creation & reply persistence.",
+          "timestamp": "2026-11-12T09:44:23.609Z"
+        }
+      ]
+    },
+    {
+      "id": "TCK-575",
+      "userId": "usr_1794476435700",
+      "userName": "Audit Test Customer",
+      "userEmail": "audit_cust_1794476435245@example.in",
+      "subject": "Audit Verification Ticket",
+      "department": "Billing & GST",
+      "priority": "medium",
+      "status": "open",
+      "createdAt": "2026-11-12T09:40:41.090Z",
+      "updatedAt": "2026-11-12T09:40:41.090Z",
+      "messages": [
+        {
+          "id": "msg-1794476441090",
+          "sender": "client",
+          "senderName": "Audit Test Customer",
+          "message": "Testing ticket creation & reply persistence.",
+          "timestamp": "2026-11-12T09:40:41.090Z"
+        }
+      ]
+    },
+    {
+      "id": "TCK-201",
+      "userId": "usr_sneha",
+      "userName": "Sneha Narang",
+      "userEmail": "sneha@payindic.com",
+      "subject": "Optimizing BGP routing transit via NIXI Mumbai exchange",
+      "department": "Technical NOC",
+      "priority": "high",
+      "status": "resolved",
+      "createdAt": "2026-11-06T02:40:00Z",
+      "updatedAt": "2026-11-06T02:44:00Z",
+      "messages": [
+        {
+          "id": "msg-1",
+          "sender": "client",
+          "senderName": "Sneha Narang",
+          "message": "Hello NOC team, we saw a slight packet spike on our BLR-1 gateway. Could you re-route our payment API upstream through NIXI transit rather than Tata fallback?",
+          "timestamp": "2026-11-06T02:40:00Z"
+        },
+        {
+          "id": "msg-2",
+          "sender": "admin",
+          "senderName": "Aditya Vardhan (NOC Lead)",
+          "message": "Hi Sneha! Investigated right away. We updated the route metric on AS138240, pinning your IP block directly to NIXI Mumbai with 14ms latency. Ping confirmed stable at 0 drops.",
+          "timestamp": "2026-11-06T02:43:18Z"
+        }
+      ]
+    },
+    {
+      "id": "TCK-202",
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "userEmail": "rahul@vermatech.in",
+      "subject": "Assistance migrating 3 cPanel accounts from Hostinger",
+      "department": "Site Migration",
+      "priority": "medium",
+      "status": "in-progress",
+      "createdAt": "2026-11-09T14:10:00Z",
+      "updatedAt": "2026-11-09T14:30:00Z",
+      "messages": [
+        {
+          "id": "msg-3",
+          "sender": "client",
+          "senderName": "Rahul Verma",
+          "message": "Hi team, we just purchased Business Pro. Can you migrate vermatech.in and 2 sub-brands from our old hostinger cPanel? Credentials uploaded to secure vault.",
+          "timestamp": "2026-11-09T14:10:00Z"
+        },
+        {
+          "id": "msg-4",
+          "sender": "admin",
+          "senderName": "Sanjay Rawat (Migration Specialist)",
+          "message": "Received Rahul! Our migration pipeline is running rsynch on files and MySQL dump now. We will notify you once staging URLs are ready for verification before DNS switch.",
+          "timestamp": "2026-11-09T14:30:00Z"
+        }
+      ]
+    },
+    {
+      "id": "TCK-203",
+      "userId": "usr_vikram",
+      "userName": "Vikramaditya Sharma",
+      "userEmail": "vikram@urbanbazaar.in",
+      "subject": "Request dedicated /29 IPv4 subnet for SSL reverse proxy",
+      "department": "Technical NOC",
+      "priority": "critical",
+      "status": "open",
+      "createdAt": "2026-11-10T16:15:00Z",
+      "updatedAt": "2026-11-10T16:15:00Z",
+      "messages": [
+        {
+          "id": "msg-5",
+          "sender": "client",
+          "senderName": "Vikramaditya Sharma",
+          "message": "We are setting up HAProxy failover on BOM-1 node for Diwali surge. Need a dedicated clean Indian /29 IPv4 allocation routed to our bare-metal chassis.",
+          "timestamp": "2026-11-10T16:15:00Z"
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "id": "starter-cloud",
+      "name": "Starter Cloud",
+      "category": "shared",
+      "priceMonthly": 199,
+      "priceAnnualMonthly": 149,
+      "cores": "1 vCPU",
+      "ram": "2 GB High-Speed",
+      "storage": "25 GB Gen4 NVMe",
+      "bandwidth": "1 Gbps Shared",
+      "isActive": true,
+      "badge": "Budget Friendly"
+    },
+    {
+      "id": "business-pro",
+      "name": "Business Pro",
+      "category": "shared",
+      "priceMonthly": 499,
+      "priceAnnualMonthly": 399,
+      "cores": "2 vCPU",
+      "ram": "6 GB High-Speed",
+      "storage": "80 GB Enterprise NVMe",
+      "bandwidth": "1 Gbps Burst",
+      "isActive": true,
+      "badge": "Most Popular"
+    },
+    {
+      "id": "cloud-vps",
+      "name": "Cloud VPS Bahubali",
+      "category": "vps",
+      "priceMonthly": 1999,
+      "priceAnnualMonthly": 1499,
+      "cores": "4 vCPU KVM",
+      "ram": "16 GB DDR5 ECC",
+      "storage": "200 GB NVMe RAID-10",
+      "bandwidth": "10 Gbps Uplink",
+      "isActive": true,
+      "badge": "High Performance"
+    },
+    {
+      "id": "bare-metal",
+      "name": "Bare-Metal Enterprise EPYC",
+      "category": "dedicated",
+      "priceMonthly": 9999,
+      "priceAnnualMonthly": 8999,
+      "cores": "32 Cores / 64 Threads",
+      "ram": "128 GB DDR5 ECC",
+      "storage": "2x 1.92TB Gen4 RAID",
+      "bandwidth": "2x 10Gbps Redundant",
+      "isActive": true,
+      "badge": "Dedicated Bare-Metal"
+    },
+    {
+      "id": "ai-gpu-inference-node-6720",
+      "name": "AI GPU Inference Node",
+      "category": "cloud",
+      "priceMonthly": 12999,
+      "priceAnnualMonthly": 9999,
+      "cores": "16 vCPU + 1x NVIDIA L40S",
+      "ram": "64 GB DDR5 ECC",
+      "storage": "1 TB Gen5 NVMe",
+      "bandwidth": "20 Gbps Dedicated",
+      "features": [
+        "1x NVIDIA L40S 48GB GPU",
+        "vLLM / Ollama Pre-installed",
+        "Direct NIXI Peering",
+        "CUDA 12.4 Drivers"
+      ],
+      "suitableFor": "Deep learning inference, LLM deployment, computer vision",
+      "badge": "AI Special",
+      "isActive": true,
+      "createdAt": "2026-11-10T17:28:16.723Z"
+    },
+    {
+      "id": "enterprise-gpu-node-7382",
+      "name": "Enterprise GPU Node",
+      "category": "cloud",
+      "priceMonthly": 9999,
+      "priceAnnualMonthly": 7999,
+      "cores": "16 vCPU (Ampere)",
+      "ram": "64 GB ECC",
+      "storage": "1000 GB NVMe Gen4",
+      "bandwidth": "10 Gbps Unmetered",
+      "features": [
+        "NVIDIA CUDA 12",
+        "Dedicated IP",
+        "Direct BGP Routing"
+      ],
+      "suitableFor": "AI Inference & Deep Learning Workloads",
+      "badge": "GPU Power",
+      "isActive": true,
+      "createdAt": "2026-11-10T17:50:07.382Z"
+    },
+    {
+      "id": "plan_ssl_wildcard",
+      "name": "PositiveSSL Wildcard 256-Bit Certificate",
+      "category": "security",
+      "serviceType": "other_service",
+      "priceMonthly": 299,
+      "priceAnnualMonthly": 249,
+      "billingInterval": "annual",
+      "cores": "Subdomains: Unlimited (*.domain.com)",
+      "ram": "Encryption: 256-Bit SHA-2",
+      "storage": "Warranty: $10,000 USD",
+      "bandwidth": "Instant Issuance (5 Mins)",
+      "features": [
+        "Secures *.yourdomain.com & root domain",
+        "99.9% Universal Browser & Mobile Compatibility",
+        "Dynamic Trust Site Seal Included",
+        "Free Unlimited Lifetime Reissues",
+        "Automated HTTP / DNS Validation"
+      ],
+      "suitableFor": "E-commerce stores, SaaS apps & multi-subdomain architectures",
+      "badge": "Popular Addon",
+      "isActive": true,
+      "order": 20
+    },
+    {
+      "id": "plan_cpanel_whm",
+      "name": "cPanel & WHM Server License (Up to 100 Accounts)",
+      "category": "licenses",
+      "serviceType": "license",
+      "priceMonthly": 3499,
+      "priceAnnualMonthly": 3199,
+      "billingInterval": "monthly",
+      "cores": "Capacity: Up to 100 cPanel Accounts",
+      "ram": "License Type: Metal / Cloud Dedicated",
+      "storage": "Automated Daily Security Updates",
+      "bandwidth": "Instant IP Verification & Activation",
+      "features": [
+        "Full WHM Root Administrative Access",
+        "Customer Self-Serve cPanel UI",
+        "Built-in Free AutoSSL Integration",
+        "1-Click Softaculous App Installer",
+        "Automated Offsite Backup Wizard"
+      ],
+      "suitableFor": "Web agencies, multi-client hosts & reseller environments",
+      "badge": "Official License",
+      "isActive": true,
+      "order": 21
+    },
+    {
+      "id": "plan_workspace_email",
+      "name": "Google Workspace Business Starter (Indian Cloud)",
+      "category": "email",
+      "serviceType": "other_service",
+      "priceMonthly": 270,
+      "priceAnnualMonthly": 230,
+      "billingInterval": "monthly",
+      "cores": "Storage: 30 GB Pooled Cloud per user",
+      "ram": "Apps: Gmail, Meet, Drive, Docs, Sheets",
+      "storage": "Security: 2-Factor Auth & Anti-Spam",
+      "bandwidth": "99.9% SLA Guaranteed Uptime",
+      "features": [
+        "Custom Business Email (@yourcompany.in)",
+        "100-Participant HD Video Meetings with Meet",
+        "Collaborative Team Drives & Docs",
+        "24/7 Dedicated Indian Support SLA",
+        "Zero-Downtime MX & IMAP Migration Support"
+      ],
+      "suitableFor": "Startups, corporate teams & professional agencies",
+      "badge": "Best Seller",
+      "isActive": true,
+      "order": 22
+    },
+    {
+      "id": "plan_acronis_backup",
+      "name": "Acronis Cyber Protect Offsite Backup (500 GB)",
+      "category": "backups",
+      "serviceType": "addon",
+      "priceMonthly": 799,
+      "priceAnnualMonthly": 699,
+      "billingInterval": "monthly",
+      "cores": "Capacity: 500 GB Encrypted Cloud Vault",
+      "ram": "Schedule: Daily Automated Incremental",
+      "storage": "AI Ransomware Active Defense Engine",
+      "bandwidth": "Zero-Downtime Bare-Metal Restore",
+      "features": [
+        "Military-Grade AES-256 Cloud Encryption",
+        "Granular File, Database & OS State Restores",
+        "1-Click Immediate Server Spin-up",
+        "Active AI Protection against Zero-Day Attacks",
+        "Custom Retention Rules (7-day / 30-day / 365-day)"
+      ],
+      "suitableFor": "Production databases, financial ERPs & mission-critical sites",
+      "badge": "Essential Security",
+      "isActive": true,
+      "order": 23
+    },
+    {
+      "id": "plan_domain_in",
+      "name": ".IN Domain Registration & Anycast DNS",
+      "category": "domains",
+      "serviceType": "other_service",
+      "priceMonthly": 59,
+      "priceAnnualMonthly": 49,
+      "billingInterval": "annual",
+      "cores": "TLD Extension: .IN / .CO.IN Registry",
+      "ram": "DNS: Global 14-Node Anycast Cloud DNS",
+      "storage": "Privacy: Free WHOIS Shield Included",
+      "bandwidth": "DNSSEC & DDoS Mitigated Nameservers",
+      "features": [
+        "Instant Registry Delegation on NIXI Root",
+        "Comprehensive Cloud DNS Control Console",
+        "Registry Domain Lock & Theft Prevention",
+        "Free 2 Email Inboxes Forwarding",
+        "Sub-15ms DNS Resolution Across India"
+      ],
+      "suitableFor": "Indian businesses, startups & e-commerce brands",
+      "badge": "Top TLD India",
+      "isActive": true,
+      "order": 24
+    }
+  ],
+  "logs": [
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-8985",
+      "actor": "Admin",
+      "id": "log_1796143156735",
+      "timestamp": "2026-12-01T16:39:16.735Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-6988",
+      "actor": "Admin",
+      "id": "log_1796143156695",
+      "timestamp": "2026-12-01T16:39:16.695Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-4724",
+      "actor": "Admin",
+      "id": "log_1796143156647",
+      "timestamp": "2026-12-01T16:39:16.647Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796143143447-103 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796143156604",
+      "timestamp": "2026-12-01T16:39:16.604Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796143143158-505 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796143156568",
+      "timestamp": "2026-12-01T16:39:16.568Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796143147007",
+      "timestamp": "2026-12-01T16:39:07.007Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Contabo NVMe Stock Node from Contabo Cloud GmbH (₹1800) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796143143529",
+      "timestamp": "2026-12-01T16:39:03.529Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node ovh-from-servers.example.in (51.79.88.22) for client Vendor E2E Customer.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796143143453",
+      "timestamp": "2026-12-01T16:39:03.453Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured OVH Cloud VPS Stock from OVH Audit Vendor (₹2000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796143143420",
+      "timestamp": "2026-12-01T16:39:03.420Z"
+    },
+    {
+      "type": "system",
+      "action": "Vendor Inventory Assigned to Customer",
+      "detail": "Assigned saved vendor asset Hetzner AX52 Dedicated Stock (Hetzner Audit Vendor, Cost ₹4000) to Vendor E2E Customer at ₹6500/mo.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796143143167",
+      "timestamp": "2026-12-01T16:39:03.167Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Hetzner AX52 Dedicated Stock from Hetzner Audit Vendor (₹4000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796143143076",
+      "timestamp": "2026-12-01T16:39:03.076Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796143142661",
+      "timestamp": "2026-12-01T16:39:02.661Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Vendor E2E Customer (vendor_cust_1796143141738@example.in) registered in MongoDB Atlas.",
+      "actor": "Vendor E2E Customer",
+      "id": "log_1796143142280",
+      "timestamp": "2026-12-01T16:39:02.280Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-9415",
+      "actor": "Admin",
+      "id": "log_1796142522921",
+      "timestamp": "2026-12-01T16:28:42.921Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-2081",
+      "actor": "Admin",
+      "id": "log_1796142522862",
+      "timestamp": "2026-12-01T16:28:42.862Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-2301",
+      "actor": "Admin",
+      "id": "log_1796142522775",
+      "timestamp": "2026-12-01T16:28:42.775Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796142508220-111 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142522699",
+      "timestamp": "2026-12-01T16:28:42.699Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796142507841-335 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142522654",
+      "timestamp": "2026-12-01T16:28:42.654Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142510628",
+      "timestamp": "2026-12-01T16:28:30.628Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Contabo NVMe Stock Node from Contabo Cloud GmbH (₹1800) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796142508335",
+      "timestamp": "2026-12-01T16:28:28.335Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node ovh-from-servers.example.in (51.79.88.22) for client Vendor E2E Customer.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142508228",
+      "timestamp": "2026-12-01T16:28:28.228Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured OVH Cloud VPS Stock from OVH Audit Vendor (₹2000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796142508194",
+      "timestamp": "2026-12-01T16:28:28.194Z"
+    },
+    {
+      "type": "system",
+      "action": "Vendor Inventory Assigned to Customer",
+      "detail": "Assigned saved vendor asset Hetzner AX52 Dedicated Stock (Hetzner Audit Vendor, Cost ₹4000) to Vendor E2E Customer at ₹6500/mo.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142507850",
+      "timestamp": "2026-12-01T16:28:27.850Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Hetzner AX52 Dedicated Stock from Hetzner Audit Vendor (₹4000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796142507764",
+      "timestamp": "2026-12-01T16:28:27.764Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142507182",
+      "timestamp": "2026-12-01T16:28:27.182Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Vendor E2E Customer (vendor_cust_1796142505898@example.in) registered in MongoDB Atlas.",
+      "actor": "Vendor E2E Customer",
+      "id": "log_1796142506636",
+      "timestamp": "2026-12-01T16:28:26.636Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-4395",
+      "actor": "Admin",
+      "id": "log_1796142257809",
+      "timestamp": "2026-12-01T16:24:17.809Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-2136",
+      "actor": "Admin",
+      "id": "log_1796142257775",
+      "timestamp": "2026-12-01T16:24:17.775Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-9310",
+      "actor": "Admin",
+      "id": "log_1796142257745",
+      "timestamp": "2026-12-01T16:24:17.745Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796142245855-653 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142257715",
+      "timestamp": "2026-12-01T16:24:17.715Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796142245437-536 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142257682",
+      "timestamp": "2026-12-01T16:24:17.682Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142249196",
+      "timestamp": "2026-12-01T16:24:09.196Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Contabo NVMe Stock Node from Contabo Cloud GmbH (₹1800) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796142245957",
+      "timestamp": "2026-12-01T16:24:05.957Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node ovh-from-servers.example.in (51.79.88.22) for client Vendor E2E Customer.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142245871",
+      "timestamp": "2026-12-01T16:24:05.871Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured OVH Cloud VPS Stock from OVH Audit Vendor (₹2000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796142245797",
+      "timestamp": "2026-12-01T16:24:05.797Z"
+    },
+    {
+      "type": "system",
+      "action": "Vendor Inventory Assigned to Customer",
+      "detail": "Assigned saved vendor asset Hetzner AX52 Dedicated Stock (Hetzner Audit Vendor, Cost ₹4000) to Vendor E2E Customer at ₹6500/mo.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142245443",
+      "timestamp": "2026-12-01T16:24:05.443Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Hetzner AX52 Dedicated Stock from Hetzner Audit Vendor (₹4000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796142245374",
+      "timestamp": "2026-12-01T16:24:05.374Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796142244958",
+      "timestamp": "2026-12-01T16:24:04.958Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Vendor E2E Customer (vendor_cust_1796142244154@example.in) registered in MongoDB Atlas.",
+      "actor": "Vendor E2E Customer",
+      "id": "log_1796142244575",
+      "timestamp": "2026-12-01T16:24:04.575Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-9276",
+      "actor": "Admin",
+      "id": "log_1796141978854",
+      "timestamp": "2026-12-01T16:19:38.854Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-2492",
+      "actor": "Admin",
+      "id": "log_1796141978817",
+      "timestamp": "2026-12-01T16:19:38.817Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-4969",
+      "actor": "Admin",
+      "id": "log_1796141978780",
+      "timestamp": "2026-12-01T16:19:38.780Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796141967584-532 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796141978749",
+      "timestamp": "2026-12-01T16:19:38.749Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796141967053-764 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796141978714",
+      "timestamp": "2026-12-01T16:19:38.714Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796141970481",
+      "timestamp": "2026-12-01T16:19:30.481Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Contabo NVMe Stock Node from Contabo Cloud GmbH (₹1800) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796141967706",
+      "timestamp": "2026-12-01T16:19:27.706Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node ovh-from-servers.example.in (51.79.88.22) for client Vendor E2E Customer.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796141967592",
+      "timestamp": "2026-12-01T16:19:27.592Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured OVH Cloud VPS Stock from OVH Audit Vendor (₹2000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796141967541",
+      "timestamp": "2026-12-01T16:19:27.541Z"
+    },
+    {
+      "type": "system",
+      "action": "Vendor Inventory Assigned to Customer",
+      "detail": "Assigned saved vendor asset Hetzner AX52 Dedicated Stock (Hetzner Audit Vendor, Cost ₹4000) to Vendor E2E Customer at ₹6500/mo.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796141967060",
+      "timestamp": "2026-12-01T16:19:27.060Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Hetzner AX52 Dedicated Stock from Hetzner Audit Vendor (₹4000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796141966983",
+      "timestamp": "2026-12-01T16:19:26.983Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796141966507",
+      "timestamp": "2026-12-01T16:19:26.507Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Vendor E2E Customer (vendor_cust_1796141965797@example.in) registered in MongoDB Atlas.",
+      "actor": "Vendor E2E Customer",
+      "id": "log_1796141966381",
+      "timestamp": "2026-12-01T16:19:26.381Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796141936076",
+      "timestamp": "2026-12-01T16:18:56.076Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Cancelled",
+      "detail": "Service cluster.urbanbazaar.in marked cancelled by Admin. Reason: Service cancelled upon client / admin request.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796140590138",
+      "timestamp": "2026-12-01T15:56:30.138Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-4259",
+      "actor": "Admin",
+      "id": "log_1796139895290",
+      "timestamp": "2026-12-01T15:44:55.290Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-3261",
+      "actor": "Admin",
+      "id": "log_1796139895255",
+      "timestamp": "2026-12-01T15:44:55.255Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-3507",
+      "actor": "Admin",
+      "id": "log_1796139895215",
+      "timestamp": "2026-12-01T15:44:55.215Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796139886695-503 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139895184",
+      "timestamp": "2026-12-01T15:44:55.184Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796139886593-48 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139895147",
+      "timestamp": "2026-12-01T15:44:55.147Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139889027",
+      "timestamp": "2026-12-01T15:44:49.027Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Contabo NVMe Stock Node from Contabo Cloud GmbH (₹1800) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139886789",
+      "timestamp": "2026-12-01T15:44:46.789Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node ovh-from-servers.example.in (51.79.88.22) for client Vendor E2E Customer.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139886701",
+      "timestamp": "2026-12-01T15:44:46.701Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured OVH Cloud VPS Stock from OVH Audit Vendor (₹2000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139886664",
+      "timestamp": "2026-12-01T15:44:46.664Z"
+    },
+    {
+      "type": "system",
+      "action": "Vendor Inventory Assigned to Customer",
+      "detail": "Assigned saved vendor asset Hetzner AX52 Dedicated Stock (Hetzner Audit Vendor, Cost ₹4000) to Vendor E2E Customer at ₹6500/mo.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139886598",
+      "timestamp": "2026-12-01T15:44:46.598Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Hetzner AX52 Dedicated Stock from Hetzner Audit Vendor (₹4000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139886486",
+      "timestamp": "2026-12-01T15:44:46.486Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139886418",
+      "timestamp": "2026-12-01T15:44:46.418Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Vendor E2E Customer (vendor_cust_1796139886125@example.in) registered in MongoDB Atlas.",
+      "actor": "Vendor E2E Customer",
+      "id": "log_1796139886300",
+      "timestamp": "2026-12-01T15:44:46.300Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-4105",
+      "actor": "Admin",
+      "id": "log_1796139831512",
+      "timestamp": "2026-12-01T15:43:51.512Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-6176",
+      "actor": "Admin",
+      "id": "log_1796139831476",
+      "timestamp": "2026-12-01T15:43:51.476Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-3522",
+      "actor": "Admin",
+      "id": "log_1796139831442",
+      "timestamp": "2026-12-01T15:43:51.442Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796139810422-888 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139831408",
+      "timestamp": "2026-12-01T15:43:51.408Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796139809973-849 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139831372",
+      "timestamp": "2026-12-01T15:43:51.372Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139815471",
+      "timestamp": "2026-12-01T15:43:35.471Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Contabo NVMe Stock Node from Contabo Cloud GmbH (₹1800) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139810609",
+      "timestamp": "2026-12-01T15:43:30.609Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node ovh-from-servers.example.in (51.79.88.22) for client Vendor E2E Customer.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139810436",
+      "timestamp": "2026-12-01T15:43:30.436Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured OVH Cloud VPS Stock from OVH Audit Vendor (₹2000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139810377",
+      "timestamp": "2026-12-01T15:43:30.377Z"
+    },
+    {
+      "type": "system",
+      "action": "Vendor Inventory Assigned to Customer",
+      "detail": "Assigned saved vendor asset Hetzner AX52 Dedicated Stock (Hetzner Audit Vendor, Cost ₹4000) to Vendor E2E Customer at ₹6500/mo.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139809978",
+      "timestamp": "2026-12-01T15:43:29.978Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Hetzner AX52 Dedicated Stock from Hetzner Audit Vendor (₹4000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139809907",
+      "timestamp": "2026-12-01T15:43:29.907Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139809151",
+      "timestamp": "2026-12-01T15:43:29.151Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Vendor E2E Customer (vendor_cust_1796139808251@example.in) registered in MongoDB Atlas.",
+      "actor": "Vendor E2E Customer",
+      "id": "log_1796139808835",
+      "timestamp": "2026-12-01T15:43:28.835Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-1440",
+      "actor": "Admin",
+      "id": "log_1796139710347",
+      "timestamp": "2026-12-01T15:41:50.347Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-6816",
+      "actor": "Admin",
+      "id": "log_1796139710301",
+      "timestamp": "2026-12-01T15:41:50.301Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-7047",
+      "actor": "Admin",
+      "id": "log_1796139710240",
+      "timestamp": "2026-12-01T15:41:50.240Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796139688371-114 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139710177",
+      "timestamp": "2026-12-01T15:41:50.177Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796139688005-57 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139710127",
+      "timestamp": "2026-12-01T15:41:50.127Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139693893",
+      "timestamp": "2026-12-01T15:41:33.893Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Contabo NVMe Stock Node from Contabo Cloud GmbH (₹1800) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139688482",
+      "timestamp": "2026-12-01T15:41:28.482Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node ovh-from-servers.example.in (51.79.88.22) for client Vendor E2E Customer.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139688378",
+      "timestamp": "2026-12-01T15:41:28.378Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured OVH Cloud VPS Stock from OVH Audit Vendor (₹2000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139688328",
+      "timestamp": "2026-12-01T15:41:28.328Z"
+    },
+    {
+      "type": "system",
+      "action": "Vendor Inventory Assigned to Customer",
+      "detail": "Assigned saved vendor asset Hetzner AX52 Dedicated Stock (Hetzner Audit Vendor, Cost ₹4000) to Vendor E2E Customer at ₹6500/mo.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139688010",
+      "timestamp": "2026-12-01T15:41:28.010Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Hetzner AX52 Dedicated Stock from Hetzner Audit Vendor (₹4000) and allocated to Unallocated Inventory (₹0)",
+      "actor": "Admin",
+      "id": "log_1796139687938",
+      "timestamp": "2026-12-01T15:41:27.938Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796139687274",
+      "timestamp": "2026-12-01T15:41:27.274Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Vendor E2E Customer (vendor_cust_1796139686016@example.in) registered in MongoDB Atlas.",
+      "actor": "Vendor E2E Customer",
+      "id": "log_1796139686851",
+      "timestamp": "2026-12-01T15:41:26.851Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796138274565-571 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138304274",
+      "timestamp": "2026-12-01T15:18:24.274Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for lifecycle_test_1796138272747@example.in (CLIENT).",
+      "actor": "Lifecycle Test Client",
+      "id": "log_1796138299055",
+      "timestamp": "2026-12-01T15:18:19.055Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138281592",
+      "timestamp": "2026-12-01T15:18:01.592Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Suspended",
+      "detail": "Service srv-lifecycle-1796138274006.in suspended by Admin. Reason: Pending renewal review.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138276435",
+      "timestamp": "2026-12-01T15:17:56.435Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Reactivated",
+      "detail": "Service srv-lifecycle-1796138274006.in reactivated to running state by Admin.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138276380",
+      "timestamp": "2026-12-01T15:17:56.380Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Cancelled",
+      "detail": "Service srv-lifecycle-1796138274006.in marked cancelled by Admin. Reason: Client requested cancellation.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138275624",
+      "timestamp": "2026-12-01T15:17:55.624Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Renewed by Admin",
+      "detail": "Service srv-lifecycle-1796138274006.in renewed until 2028-03-01 by Admin (Status: running).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138275579",
+      "timestamp": "2026-12-01T15:17:55.579Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Suspended",
+      "detail": "Service srv-lifecycle-1796138274006.in suspended by Admin. Reason: Invoice overdue by 7 days.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138275097",
+      "timestamp": "2026-12-01T15:17:55.097Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node srv-lifecycle-1796138274006.in (103.182.205.218) for client Lifecycle Test Client.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138274571",
+      "timestamp": "2026-12-01T15:17:54.571Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138274008",
+      "timestamp": "2026-12-01T15:17:54.008Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Lifecycle Test Client (lifecycle_test_1796138272747@example.in) registered in MongoDB Atlas.",
+      "actor": "Lifecycle Test Client",
+      "id": "log_1796138273405",
+      "timestamp": "2026-12-01T15:17:53.405Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796138119448-920 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138152078",
+      "timestamp": "2026-12-01T15:15:52.078Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for lifecycle_test_1796138118222@example.in (CLIENT).",
+      "actor": "Lifecycle Test Client",
+      "id": "log_1796138147059",
+      "timestamp": "2026-12-01T15:15:47.059Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138128500",
+      "timestamp": "2026-12-01T15:15:28.500Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Suspended",
+      "detail": "Service srv-lifecycle-1796138119190.in suspended by Admin. Reason: Pending renewal review.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138121986",
+      "timestamp": "2026-12-01T15:15:21.986Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Reactivated",
+      "detail": "Service srv-lifecycle-1796138119190.in reactivated to running state by Admin.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138121921",
+      "timestamp": "2026-12-01T15:15:21.921Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Cancelled",
+      "detail": "Service srv-lifecycle-1796138119190.in marked cancelled by Admin. Reason: Client requested cancellation.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138121140",
+      "timestamp": "2026-12-01T15:15:21.140Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Renewed by Admin",
+      "detail": "Service srv-lifecycle-1796138119190.in renewed until 2028-03-01 by Admin (Status: running).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138121083",
+      "timestamp": "2026-12-01T15:15:21.083Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Suspended",
+      "detail": "Service srv-lifecycle-1796138119190.in suspended by Admin. Reason: Invoice overdue by 7 days.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138120078",
+      "timestamp": "2026-12-01T15:15:20.078Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node srv-lifecycle-1796138119190.in (103.182.205.144) for client Lifecycle Test Client.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138119452",
+      "timestamp": "2026-12-01T15:15:19.452Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138119182",
+      "timestamp": "2026-12-01T15:15:19.182Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Lifecycle Test Client (lifecycle_test_1796138118222@example.in) registered in MongoDB Atlas.",
+      "actor": "Lifecycle Test Client",
+      "id": "log_1796138118756",
+      "timestamp": "2026-12-01T15:15:18.756Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Terminated",
+      "detail": "Service node srv-1796138012663-117 was terminated by Administrator.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138047754",
+      "timestamp": "2026-12-01T15:14:07.754Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for lifecycle_test_1796138010547@example.in (CLIENT).",
+      "actor": "Lifecycle Test Client",
+      "id": "log_1796138034827",
+      "timestamp": "2026-12-01T15:13:54.827Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Suspended",
+      "detail": "Service srv-lifecycle-1796138011661.in suspended by Admin. Reason: Pending renewal review.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138015407",
+      "timestamp": "2026-12-01T15:13:35.407Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Reactivated",
+      "detail": "Service srv-lifecycle-1796138011661.in reactivated to running state by Admin.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138015301",
+      "timestamp": "2026-12-01T15:13:35.301Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Cancelled",
+      "detail": "Service srv-lifecycle-1796138011661.in marked cancelled by Admin. Reason: Client requested cancellation.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138014131",
+      "timestamp": "2026-12-01T15:13:34.131Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Renewed by Admin",
+      "detail": "Service srv-lifecycle-1796138011661.in renewed until 2028-03-01 by Admin (Status: running).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138014065",
+      "timestamp": "2026-12-01T15:13:34.065Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Suspended",
+      "detail": "Service srv-lifecycle-1796138011661.in suspended by Admin. Reason: Invoice overdue by 7 days.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138013266",
+      "timestamp": "2026-12-01T15:13:33.266Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Provisioned by Admin",
+      "detail": "Provisioned node srv-lifecycle-1796138011661.in (103.182.206.202) for client Lifecycle Test Client.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138012666",
+      "timestamp": "2026-12-01T15:13:32.666Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796138011667",
+      "timestamp": "2026-12-01T15:13:31.667Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Lifecycle Test Client (lifecycle_test_1796138010547@example.in) registered in MongoDB Atlas.",
+      "actor": "Lifecycle Test Client",
+      "id": "log_1796138011006",
+      "timestamp": "2026-12-01T15:13:31.006Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Status/Renewal Updated",
+      "detail": "Service audit-app.in updated: Renewal Date -> 2027-07-01, Status -> running.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796137423311",
+      "timestamp": "2026-12-01T15:03:43.311Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Status/Renewal Updated",
+      "detail": "Service audit-app.in updated: Renewal Date -> 2027-07-01, Status -> running.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796137422794",
+      "timestamp": "2026-12-01T15:03:42.794Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Status/Renewal Updated",
+      "detail": "Service audit-app.in updated: Renewal Date -> 2027-07-01, Status -> restarting.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796137421226",
+      "timestamp": "2026-12-01T15:03:41.226Z"
+    },
+    {
+      "type": "plan",
+      "action": "Category Deleted",
+      "detail": "Service category cat_edge-audit-4044_4075 was deleted from catalog.",
+      "actor": "Admin",
+      "id": "log_1796136293044",
+      "timestamp": "2026-12-01T14:44:53.044Z"
+    },
+    {
+      "type": "plan",
+      "action": "New Service Created in MongoDB Atlas",
+      "detail": "New service \"Dynamic Edge Test Node\" (edge-audit-4044) added at ₹599/mo.",
+      "actor": "Admin",
+      "id": "log_1796136274113",
+      "timestamp": "2026-12-01T14:44:34.113Z"
+    },
+    {
+      "type": "plan",
+      "action": "Category Created",
+      "detail": "New service category \"Audit Edge Compute\" (slug: edge-audit-4044) created.",
+      "actor": "Admin",
+      "id": "log_1796136274078",
+      "timestamp": "2026-12-01T14:44:34.078Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796136274026",
+      "timestamp": "2026-12-01T14:44:34.026Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796136256456",
+      "timestamp": "2026-12-01T14:44:16.456Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for audit_cust_1796136209866@example.in (CLIENT).",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136230341",
+      "timestamp": "2026-12-01T14:43:50.341Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1796136223676",
+      "timestamp": "2026-12-01T14:43:43.676Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for audit_cust_1796136209866@example.in (CLIENT).",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136218278",
+      "timestamp": "2026-12-01T14:43:38.278Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged Out",
+      "detail": "Session terminated cleanly for audit_cust_1796136209866@example.in.",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136218028",
+      "timestamp": "2026-12-01T14:43:38.028Z"
+    },
+    {
+      "type": "auth",
+      "action": "Password Changed",
+      "detail": "Password updated securely for audit_cust_1796136209866@example.in.",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136217520",
+      "timestamp": "2026-12-01T14:43:37.520Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1796136214939",
+      "timestamp": "2026-12-01T14:43:34.939Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Credentials / Configuration Updated",
+      "detail": "Server credentials/configuration updated for audit-app.in (103.182.206.73) by Admin.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796136214759",
+      "timestamp": "2026-12-01T14:43:34.759Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796136214643",
+      "timestamp": "2026-12-01T14:43:34.643Z"
+    },
+    {
+      "type": "order",
+      "action": "Service Renewed",
+      "detail": "Renewed audit-app.in for 6 month(s) until 2027-07-01 (₹3,180 incl. GST).",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136211736",
+      "timestamp": "2026-12-01T14:43:31.736Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-57362-727 (PAID) by Audit Test Customer for ₹3,180.",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136211731",
+      "timestamp": "2026-12-01T14:43:31.731Z"
+    },
+    {
+      "type": "order",
+      "action": "Wallet Credited",
+      "detail": "Credited ₹5,000 to Audit Test Customer's wallet via UPI.",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136211224",
+      "timestamp": "2026-12-01T14:43:31.224Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-43434-061 (PAID) by Audit Test Customer for ₹589.",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136211067",
+      "timestamp": "2026-12-01T14:43:31.067Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Payment Failed",
+      "detail": "Order #ORD-86264-006 (FAILED) by Audit Test Customer for ₹589.",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136211008",
+      "timestamp": "2026-12-01T14:43:31.008Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Audit Test Customer (audit_cust_1796136209866@example.in) registered in MongoDB Atlas.",
+      "actor": "Audit Test Customer",
+      "id": "log_1796136210336",
+      "timestamp": "2026-12-01T14:43:30.336Z"
+    },
+    {
+      "type": "crm",
+      "action": "CRM Client Created",
+      "detail": "New client/lead n nm mn  (n nm mn 's Organization) added to LEAD in MongoDB Atlas.",
+      "actor": "Admin",
+      "id": "log_1796135757555",
+      "timestamp": "2026-12-01T14:35:57.555Z"
+    },
+    {
+      "type": "crm",
+      "action": "CRM Client Created",
+      "detail": "New client/lead n (n's Organization) added to LEAD in MongoDB Atlas.",
+      "actor": "Admin",
+      "id": "log_1796135650854",
+      "timestamp": "2026-12-01T14:34:10.854Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796135078651",
+      "timestamp": "2026-12-01T14:24:38.651Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796134240110",
+      "timestamp": "2026-12-01T14:10:40.110Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796134239359",
+      "timestamp": "2026-12-01T14:10:39.359Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged Out",
+      "detail": "Session terminated cleanly for rahul@vermatech.in.",
+      "actor": "Rahul Verma",
+      "id": "log_1796134230147",
+      "timestamp": "2026-12-01T14:10:30.147Z"
+    },
+    {
+      "type": "order",
+      "action": "Service Renewed",
+      "detail": "Renewed pro-5547.cloud for 12 month(s) until 2028-11-10 (₹18,042 incl. GST).",
+      "actor": "Rahul Verma",
+      "id": "log_1796134203187",
+      "timestamp": "2026-12-01T14:10:03.187Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-22950-173 (PAID) by Rahul Verma for ₹18,042.",
+      "actor": "Rahul Verma",
+      "id": "log_1796134203180",
+      "timestamp": "2026-12-01T14:10:03.180Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796133656546",
+      "timestamp": "2026-12-01T14:00:56.546Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1796133649997",
+      "timestamp": "2026-12-01T14:00:49.997Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1796133234029",
+      "timestamp": "2026-12-01T13:53:54.029Z"
+    },
+    {
+      "type": "plan",
+      "action": "Category Deleted",
+      "detail": "Service category cat_edge-audit-3523_3614 was deleted from catalog.",
+      "actor": "Admin",
+      "id": "log_1796131304345",
+      "timestamp": "2026-12-01T13:21:44.345Z"
+    },
+    {
+      "type": "plan",
+      "action": "New Service Created in MongoDB Atlas",
+      "detail": "New service \"Dynamic Edge Test Node\" (edge-audit-3523) added at ₹599/mo.",
+      "actor": "Admin",
+      "id": "log_1796131283813",
+      "timestamp": "2026-12-01T13:21:23.813Z"
+    },
+    {
+      "type": "plan",
+      "action": "Category Created",
+      "detail": "New service category \"Audit Edge Compute\" (slug: edge-audit-3523) created.",
+      "actor": "Admin",
+      "id": "log_1796131283619",
+      "timestamp": "2026-12-01T13:21:23.619Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1796131283505",
+      "timestamp": "2026-12-01T13:21:23.505Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged Out",
+      "detail": "Session terminated cleanly for rahul@vermatech.in.",
+      "actor": "Rahul Verma",
+      "id": "log_1794587395540",
+      "timestamp": "2026-11-13T16:29:55.540Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476783629",
+      "timestamp": "2026-11-12T09:46:23.629Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for audit_cust_1794476748226@example.in (CLIENT).",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476763562",
+      "timestamp": "2026-11-12T09:46:03.562Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794476757860",
+      "timestamp": "2026-11-12T09:45:57.860Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for audit_cust_1794476748226@example.in (CLIENT).",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476754710",
+      "timestamp": "2026-11-12T09:45:54.710Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged Out",
+      "detail": "Session terminated cleanly for audit_cust_1794476748226@example.in.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476754285",
+      "timestamp": "2026-11-12T09:45:54.285Z"
+    },
+    {
+      "type": "auth",
+      "action": "Password Changed",
+      "detail": "Password updated securely for audit_cust_1794476748226@example.in.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476754084",
+      "timestamp": "2026-11-12T09:45:54.084Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794476752303",
+      "timestamp": "2026-11-12T09:45:52.303Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Credentials / Configuration Updated",
+      "detail": "Server credentials/configuration updated for audit-app.in (103.182.231.225) by Admin.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476751922",
+      "timestamp": "2026-11-12T09:45:51.922Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476751551",
+      "timestamp": "2026-11-12T09:45:51.551Z"
+    },
+    {
+      "type": "order",
+      "action": "Service Renewed",
+      "detail": "Renewed audit-app.in for 6 month(s) until 2027-06-11 (₹3,180 incl. GST).",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476750830",
+      "timestamp": "2026-11-12T09:45:50.830Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-87874-744 (PAID) by Audit Test Customer for ₹3,180.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476750787",
+      "timestamp": "2026-11-12T09:45:50.787Z"
+    },
+    {
+      "type": "order",
+      "action": "Wallet Credited",
+      "detail": "Credited ₹5,000 to Audit Test Customer's wallet via UPI.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476750256",
+      "timestamp": "2026-11-12T09:45:50.256Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-20641-463 (PAID) by Audit Test Customer for ₹589.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476749579",
+      "timestamp": "2026-11-12T09:45:49.579Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Payment Failed",
+      "detail": "Order #ORD-68194-090 (FAILED) by Audit Test Customer for ₹589.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476749142",
+      "timestamp": "2026-11-12T09:45:49.142Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Audit Test Customer (audit_cust_1794476748226@example.in) registered in MongoDB Atlas.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476748474",
+      "timestamp": "2026-11-12T09:45:48.474Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476714881",
+      "timestamp": "2026-11-12T09:45:14.881Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for audit_cust_1794476660320@example.in (CLIENT).",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476682122",
+      "timestamp": "2026-11-12T09:44:42.122Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794476673886",
+      "timestamp": "2026-11-12T09:44:33.886Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for audit_cust_1794476660320@example.in (CLIENT).",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476668888",
+      "timestamp": "2026-11-12T09:44:28.888Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged Out",
+      "detail": "Session terminated cleanly for audit_cust_1794476660320@example.in.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476668470",
+      "timestamp": "2026-11-12T09:44:28.470Z"
+    },
+    {
+      "type": "auth",
+      "action": "Password Changed",
+      "detail": "Password updated securely for audit_cust_1794476660320@example.in.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476668165",
+      "timestamp": "2026-11-12T09:44:28.166Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794476665856",
+      "timestamp": "2026-11-12T09:44:25.856Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Credentials / Configuration Updated",
+      "detail": "Server credentials/configuration updated for audit-app.in (103.182.211.157) by Admin.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476665507",
+      "timestamp": "2026-11-12T09:44:25.507Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476664859",
+      "timestamp": "2026-11-12T09:44:24.859Z"
+    },
+    {
+      "type": "order",
+      "action": "Service Renewed",
+      "detail": "Renewed audit-app.in for 6 month(s) until 2027-06-11 (₹3,180 incl. GST).",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476663100",
+      "timestamp": "2026-11-12T09:44:23.100Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-96073-006 (PAID) by Audit Test Customer for ₹3,180.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476663055",
+      "timestamp": "2026-11-12T09:44:23.055Z"
+    },
+    {
+      "type": "order",
+      "action": "Wallet Credited",
+      "detail": "Credited ₹5,000 to Audit Test Customer's wallet via UPI.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476662428",
+      "timestamp": "2026-11-12T09:44:22.428Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-69713-775 (PAID) by Audit Test Customer for ₹589.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476661859",
+      "timestamp": "2026-11-12T09:44:21.859Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Payment Failed",
+      "detail": "Order #ORD-44739-428 (FAILED) by Audit Test Customer for ₹589.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476661478",
+      "timestamp": "2026-11-12T09:44:21.478Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Audit Test Customer (audit_cust_1794476660320@example.in) registered in MongoDB Atlas.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476660654",
+      "timestamp": "2026-11-12T09:44:20.654Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476497647",
+      "timestamp": "2026-11-12T09:41:37.647Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794476467854",
+      "timestamp": "2026-11-12T09:41:07.854Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for audit_cust_1794476435245@example.in (CLIENT).",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476447976",
+      "timestamp": "2026-11-12T09:40:47.976Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged Out",
+      "detail": "Session terminated cleanly for audit_cust_1794476435245@example.in.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476447545",
+      "timestamp": "2026-11-12T09:40:47.545Z"
+    },
+    {
+      "type": "auth",
+      "action": "Password Changed",
+      "detail": "Password updated securely for audit_cust_1794476435245@example.in.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476447089",
+      "timestamp": "2026-11-12T09:40:47.089Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794476444051",
+      "timestamp": "2026-11-12T09:40:44.051Z"
+    },
+    {
+      "type": "server",
+      "action": "Server Credentials / Configuration Updated",
+      "detail": "Server credentials/configuration updated for audit-app.in (103.182.246.94) by Admin.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476443551",
+      "timestamp": "2026-11-12T09:40:43.551Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794476442926",
+      "timestamp": "2026-11-12T09:40:42.926Z"
+    },
+    {
+      "type": "order",
+      "action": "Service Renewed",
+      "detail": "Renewed audit-app.in for 6 month(s) until 2027-06-11 (₹3,180 incl. GST).",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476439704",
+      "timestamp": "2026-11-12T09:40:39.704Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-65551-620 (PAID) by Audit Test Customer for ₹3,180.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476439660",
+      "timestamp": "2026-11-12T09:40:39.660Z"
+    },
+    {
+      "type": "order",
+      "action": "Wallet Credited",
+      "detail": "Credited ₹5,000 to Audit Test Customer's wallet via UPI.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476437922",
+      "timestamp": "2026-11-12T09:40:37.922Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-84668-178 (PAID) by Audit Test Customer for ₹589.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476437259",
+      "timestamp": "2026-11-12T09:40:37.259Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Payment Failed",
+      "detail": "Order #ORD-31502-792 (FAILED) by Audit Test Customer for ₹589.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476436872",
+      "timestamp": "2026-11-12T09:40:36.872Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Audit Test Customer (audit_cust_1794476435245@example.in) registered in MongoDB Atlas.",
+      "actor": "Audit Test Customer",
+      "id": "log_1794476435757",
+      "timestamp": "2026-11-12T09:40:35.757Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794475379029",
+      "timestamp": "2026-11-12T09:22:59.029Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794473906314",
+      "timestamp": "2026-11-12T08:58:26.314Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794473583326",
+      "timestamp": "2026-11-12T08:53:03.326Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794342898266",
+      "timestamp": "2026-11-10T20:34:58.266Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794342888194",
+      "timestamp": "2026-11-10T20:34:48.194Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794342884422",
+      "timestamp": "2026-11-10T20:34:44.422Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for rahul@vermatech.in (CLIENT).",
+      "actor": "Rahul Verma",
+      "id": "log_1794342846262",
+      "timestamp": "2026-11-10T20:34:06.262Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794342818250",
+      "timestamp": "2026-11-10T20:33:38.250Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Logged In",
+      "detail": "Authenticated session initiated for admin@neurahost.in (ADMIN).",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "id": "log_1794342786750",
+      "timestamp": "2026-11-10T20:33:06.750Z"
+    },
+    {
+      "type": "server",
+      "action": "Domain Provisioned by Admin",
+      "detail": "Domain fintech-core.in allocated to client Rahul Verma (Expires: 2027-11-10) in Atlas.",
+      "actor": "Admin NOC",
+      "id": "log_1794341239816",
+      "timestamp": "2026-11-10T20:07:19.816Z"
+    },
+    {
+      "type": "server",
+      "action": "Service Renewal/Expiry Updated",
+      "detail": "Service api.payindic.com (Cloud VPS Bahubali (16GB RAM)) updated: Renewal Date -> 2026-11-29, Status -> active.",
+      "actor": "Admin Desk",
+      "id": "log_1794340979002",
+      "timestamp": "2026-11-10T20:02:59.002Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_renewed",
+      "detail": "Renewed asset VND-7215 (OVHcloud Advance-1 NVMe Storage Node) for +1 months until 2026-12-15",
+      "actor": "Admin",
+      "id": "log_1794340486767",
+      "timestamp": "2026-11-10T19:54:46.767Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-90301 placed by Rahul Verma for ₹5,650. Stored in MongoDB Atlas.",
+      "actor": "Rahul Verma",
+      "id": "log_1794339274847",
+      "timestamp": "2026-11-10T19:34:34.847Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-13450 placed by Rahul Verma for ₹5,650. Stored in MongoDB Atlas.",
+      "actor": "Rahul Verma",
+      "id": "log_1794339158584",
+      "timestamp": "2026-11-10T19:32:38.584Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-96457 placed by Rahul Verma for ₹26,876. Stored in MongoDB Atlas.",
+      "actor": "Rahul Verma",
+      "id": "log_1794338655659",
+      "timestamp": "2026-11-10T19:24:15.659Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_deleted",
+      "detail": "Deleted third-party asset VND-6736",
+      "actor": "Admin",
+      "id": "log_1794336541233",
+      "timestamp": "2026-11-10T18:49:01.233Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_renewed",
+      "detail": "Renewed asset VND-6736 (Leaseweb 10Gbps Bare Metal Node) for +2 months until 2027-04-09",
+      "actor": "Admin",
+      "id": "log_1794336541126",
+      "timestamp": "2026-11-10T18:49:01.126Z"
+    },
+    {
+      "type": "system",
+      "action": "reseller_asset_created",
+      "detail": "Procured Leaseweb 10Gbps Bare Metal Node from Leaseweb Netherlands (₹6500) and allocated to Acme Media Labs (₹14000)",
+      "actor": "Admin",
+      "id": "log_1794336540976",
+      "timestamp": "2026-11-10T18:49:00.976Z"
+    },
+    {
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-85537 placed by Dynamic Test User for ₹1,061. Stored in MongoDB Atlas.",
+      "actor": "Dynamic Test User",
+      "id": "log_1794334442158",
+      "timestamp": "2026-11-10T18:14:02.158Z"
+    },
+    {
+      "type": "auth",
+      "action": "User Registered",
+      "detail": "New client Dynamic Test User (test_1794334441635@autotest.in) registered in MongoDB Atlas.",
+      "actor": "Dynamic Test User",
+      "id": "log_1794334441898",
+      "timestamp": "2026-11-10T18:14:01.898Z"
+    },
+    {
+      "type": "crm",
+      "action": "CRM Client Created",
+      "detail": "New client/lead Karan Mehra (CloudNative Systems Pvt Ltd) added to PROPOSAL in MongoDB Atlas.",
+      "actor": "Admin",
+      "id": "log_1794333007764",
+      "timestamp": "2026-11-10T17:50:07.764Z"
+    },
+    {
+      "type": "plan",
+      "action": "New Service Created in MongoDB Atlas",
+      "detail": "New service \"Enterprise GPU Node\" (cloud) added at ₹7999/mo.",
+      "actor": "Admin",
+      "id": "log_1794333007428",
+      "timestamp": "2026-11-10T17:50:07.428Z"
+    },
+    {
+      "id": "log_1794331696723",
+      "type": "plan",
+      "action": "New Service Created",
+      "detail": "New service \"AI GPU Inference Node\" (cloud) added at ₹9999/mo.",
+      "actor": "Admin",
+      "timestamp": "2026-11-10T17:28:16.723Z"
+    },
+    {
+      "id": "log_1794331325140",
+      "type": "server",
+      "action": "Server Node STOPPED",
+      "detail": "Node testdeploy.in (103.182.219.215) was set to stopped.",
+      "actor": "Admin",
+      "timestamp": "2026-11-10T17:22:05.140Z"
+    },
+    {
+      "id": "log_1794330622103",
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-83461 placed by Rahul Verma for ₹5,650. Node provisioned automatically.",
+      "actor": "Rahul Verma",
+      "timestamp": "2026-11-10T17:10:22.103Z"
+    },
+    {
+      "id": "log-1",
+      "type": "order",
+      "action": "Order Placed & Provisioned",
+      "detail": "Order #ORD-84920 processed for vermatech.in on Mumbai BOM-1.",
+      "actor": "System Auto-Provisioner",
+      "timestamp": "2026-11-01T10:15:00Z"
+    },
+    {
+      "id": "log-2",
+      "type": "server",
+      "action": "Node BGP Transit Optimised",
+      "detail": "Routed AS138240 for api.payindic.com via NIXI Mumbai direct exchange.",
+      "actor": "Aditya Vardhan (NOC Lead)",
+      "timestamp": "2026-11-06T02:43:18Z"
+    },
+    {
+      "id": "log-3",
+      "type": "ticket",
+      "action": "Ticket Created",
+      "detail": "Ticket #TCK-203 opened by Vikramaditya Sharma (Critical Priority).",
+      "actor": "Vikramaditya Sharma",
+      "timestamp": "2026-11-10T16:15:00Z"
+    }
+  ],
+  "crmClients": [
+    {
+      "name": "n nm mn ",
+      "email": "qqqqq@ggi.mm",
+      "phone": "12345678",
+      "company": "n nm mn 's Organization",
+      "gstin": "",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "stage": "lead",
+      "leadSource": "Contact Us Form (Inbound)",
+      "dealValueINR": 20000,
+      "assignedRep": "Aditya Vardhan (NOC Lead)",
+      "id": "crm_1796135757551",
+      "totalSpendINR": 0,
+      "activeServicesCount": 0,
+      "notes": [
+        {
+          "id": "note_1796135757559",
+          "text": "Inbound inquiry: \"General Technical Query\". Message: kjkjqqqqqq",
+          "author": "Aditya Vardhan (NOC Lead)",
+          "timestamp": "2026-12-01T14:35:57.560Z"
+        }
+      ],
+      "createdAt": "2026-12-01T14:35:57.551Z",
+      "updatedAt": "2026-12-01T14:35:57.561Z"
+    },
+    {
+      "name": "n",
+      "email": "knnlk@gjhg.nnini",
+      "phone": "1234567890",
+      "company": "n's Organization",
+      "gstin": "",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "stage": "lead",
+      "leadSource": "Contact Us Form (Inbound)",
+      "dealValueINR": 20000,
+      "assignedRep": "Aditya Vardhan (NOC Lead)",
+      "id": "crm_1796135650848",
+      "totalSpendINR": 0,
+      "activeServicesCount": 0,
+      "notes": [
+        {
+          "id": "note_1796135650860",
+          "text": "Inbound inquiry: \"Free White-Glove Migration\". Message: mbjhb",
+          "author": "Aditya Vardhan (NOC Lead)",
+          "timestamp": "2026-12-01T14:34:10.860Z"
+        }
+      ],
+      "createdAt": "2026-12-01T14:34:10.848Z",
+      "updatedAt": "2026-12-01T14:34:10.864Z"
+    },
+    {
+      "name": "Karan Mehra",
+      "email": "karan@cloudnative.in",
+      "phone": "+91 98200 12345",
+      "company": "CloudNative Systems Pvt Ltd",
+      "gstin": "27AAACK1234F1Z5",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "stage": "proposal",
+      "leadSource": "Direct Inbound",
+      "dealValueINR": 85000,
+      "assignedRep": "Aditya Vardhan (NOC Lead)",
+      "id": "crm_1794333007710",
+      "totalSpendINR": 0,
+      "activeServicesCount": 0,
+      "notes": [],
+      "createdAt": "2026-11-10T17:50:07.710Z",
+      "updatedAt": "2026-11-10T17:50:07.710Z"
+    },
+    {
+      "id": "crm_1",
+      "name": "Vikramaditya Sharma",
+      "email": "vikram@urbanbazaar.in",
+      "phone": "+91 98199 55663",
+      "company": "UrbanBazaar Retail Commerce Ltd",
+      "gstin": "27AAACU7843L1ZM",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "stage": "vip",
+      "leadSource": "Festive Sale Migration Webinar",
+      "dealValueINR": 120000,
+      "totalSpendINR": 84900,
+      "activeServicesCount": 2,
+      "assignedRep": "Aditya Vardhan (NOC Lead)",
+      "notes": [
+        {
+          "id": "note_1",
+          "text": "Migrated 42 WooCommerce stores from AWS EC2 Mumbai. Requested dedicated /29 subnet for Diwali traffic spike.",
+          "author": "Aditya Vardhan",
+          "timestamp": "2026-11-08T16:00:00Z"
+        },
+        {
+          "id": "note_2",
+          "text": "High-value account. B2B GST invoices must be dispatched by 1st of every month without fail.",
+          "author": "Finance Desk",
+          "timestamp": "2026-11-09T10:15:00Z"
+        }
+      ],
+      "createdAt": "2026-05-02T16:15:00Z",
+      "updatedAt": "2026-11-09T10:15:00Z"
+    },
+    {
+      "id": "crm_2",
+      "name": "Sneha Narang",
+      "email": "sneha@payindic.com",
+      "phone": "+91 97410 44552",
+      "company": "PayIndic Labs Pvt Ltd",
+      "gstin": "29AAACP9981D1ZN",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "stage": "active",
+      "leadSource": "Direct Tech Inbound (NIXI Peering)",
+      "dealValueINR": 54000,
+      "totalSpendINR": 42466,
+      "activeServicesCount": 1,
+      "assignedRep": "Aditya Vardhan (NOC Lead)",
+      "notes": [
+        {
+          "id": "note_3",
+          "text": "Fintech API backend running on KVM VPS with NIXI Mumbai direct peering transit. Very sensitive to jitter.",
+          "author": "Aditya Vardhan",
+          "timestamp": "2026-11-06T03:00:00Z"
+        }
+      ],
+      "createdAt": "2026-04-18T14:40:00Z",
+      "updatedAt": "2026-11-06T03:00:00Z"
+    },
+    {
+      "id": "crm_3",
+      "name": "Rahul Verma",
+      "email": "rahul@vermatech.in",
+      "phone": "+91 98201 88442",
+      "company": "VermaTech Digital Solutions LLP",
+      "gstin": "27AABCV1029K1ZX",
+      "city": "Pune",
+      "state": "Maharashtra",
+      "stage": "active",
+      "leadSource": "Google Search (Indian Web Hosting)",
+      "dealValueINR": 15000,
+      "totalSpendINR": 11300,
+      "activeServicesCount": 2,
+      "assignedRep": "Sanjay Rawat (Migration)",
+      "notes": [
+        {
+          "id": "note_4",
+          "text": "Agency running 3 client portals. Upgraded from Starter to Business Pro.",
+          "author": "Sanjay Rawat",
+          "timestamp": "2026-11-02T11:00:00Z"
+        }
+      ],
+      "createdAt": "2026-03-10T11:20:00Z",
+      "updatedAt": "2026-11-02T11:00:00Z"
+    },
+    {
+      "id": "crm_4",
+      "name": "Ananya Roy",
+      "email": "ananya@digitalmatrix.in",
+      "phone": "+91 98110 33221",
+      "company": "Digital Matrix Media Agency",
+      "gstin": "07AAACD4412F1Z9",
+      "city": "New Delhi",
+      "state": "Delhi NCR",
+      "stage": "proposal",
+      "leadSource": "Referral by UrbanBazaar",
+      "dealValueINR": 85000,
+      "totalSpendINR": 0,
+      "activeServicesCount": 0,
+      "assignedRep": "Aditya Vardhan (NOC Lead)",
+      "notes": [
+        {
+          "id": "note_5",
+          "text": "Looking to migrate 80 WordPress client sites onto a managed multi-node cluster. Sent proposal for ₹6,999/mo.",
+          "author": "Aditya Vardhan",
+          "timestamp": "2026-11-09T18:30:00Z"
+        }
+      ],
+      "createdAt": "2026-11-07T14:00:00Z",
+      "updatedAt": "2026-11-09T18:30:00Z"
+    },
+    {
+      "id": "crm_5",
+      "name": "Karthik Sundaram",
+      "email": "karthik@finveda.tech",
+      "phone": "+91 94440 88991",
+      "company": "FinVeda Payment Solutions",
+      "gstin": "33AAACF6652K1ZQ",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "stage": "contacted",
+      "leadSource": "LinkedIn B2B Campaign",
+      "dealValueINR": 150000,
+      "totalSpendINR": 0,
+      "activeServicesCount": 0,
+      "assignedRep": "Aditya Vardhan",
+      "notes": [
+        {
+          "id": "note_6",
+          "text": "Evaluating Bare-Metal Dual AMD EPYC server with 10Gbps redundant uplinks in Mumbai BOM-1.",
+          "author": "Aditya Vardhan",
+          "timestamp": "2026-11-10T12:00:00Z"
+        }
+      ],
+      "createdAt": "2026-11-10T11:30:00Z",
+      "updatedAt": "2026-11-10T12:00:00Z"
+    }
+  ],
+  "coupons": [
+    {
+      "id": "cpn_neura20",
+      "code": "NEURA20",
+      "discountType": "percentage",
+      "discountValue": 20,
+      "minOrderValueINR": 300,
+      "maxUsageLimit": 500,
+      "timesUsed": 18,
+      "expiryDate": "2027-12-31",
+      "isActive": true,
+      "createdAt": "2026-11-10T18:27:35.125Z",
+      "_id": "6af362179d31b1c448b4bc09"
+    },
+    {
+      "id": "cpn_diwali50",
+      "code": "DIWALI50",
+      "discountType": "percentage",
+      "discountValue": 50,
+      "minOrderValueINR": 400,
+      "maxUsageLimit": 100,
+      "timesUsed": 42,
+      "expiryDate": "2027-12-31",
+      "isActive": true,
+      "createdAt": "2026-11-10T18:27:35.126Z",
+      "_id": "6af362179d31b1c448b4bc0a"
+    },
+    {
+      "id": "cpn_welcome100",
+      "code": "WELCOME100",
+      "discountType": "fixed_inr",
+      "discountValue": 100,
+      "minOrderValueINR": 200,
+      "maxUsageLimit": 1000,
+      "timesUsed": 89,
+      "expiryDate": "2027-12-31",
+      "isActive": true,
+      "createdAt": "2026-11-10T18:27:35.126Z",
+      "_id": "6af362179d31b1c448b4bc0b"
+    },
+    {
+      "id": "cpn_startup500",
+      "code": "STARTUP500",
+      "discountType": "fixed_inr",
+      "discountValue": 500,
+      "minOrderValueINR": 1000,
+      "maxUsageLimit": 250,
+      "timesUsed": 15,
+      "expiryDate": "2027-12-31",
+      "isActive": true,
+      "createdAt": "2026-11-10T18:27:35.126Z",
+      "_id": "6af362179d31b1c448b4bc0c"
+    }
+  ],
+  "resellerAssets": [
+    {
+      "id": "VND-4819",
+      "serviceName": "Hetzner EX44 Dedicated Root Server",
+      "category": "dedicated",
+      "vendorName": "Hetzner Online GmbH (Germany)",
+      "vendorOrderId": "HTZ-DE-883910",
+      "vendorCostINR": 3400,
+      "vendorBillingCycle": "monthly",
+      "vendorPurchaseDate": "2026-10-01",
+      "vendorRenewalDate": "2026-12-01",
+      "serverIpOrHost": "195.201.88.140",
+      "datacenterLocation": "Falkenstein (FSN1-DC14), Germany",
+      "specs": {
+        "cpu": "AMD Ryzen 5 3600 (6c/12t)",
+        "ram": "64 GB DDR4 ECC",
+        "storage": "2x 512 GB NVMe SSD",
+        "bandwidth": "1 Gbit/s Guaranteed",
+        "os": "Ubuntu 22.04 LTS"
+      },
+      "clientName": "Rahul Verma",
+      "clientEmail": "rahul@vermatech.in",
+      "clientCompany": "VermaTech Solutions Pvt Ltd",
+      "clientSellingPriceINR": 7200,
+      "clientBillingCycle": "monthly",
+      "clientDurationMonths": 6,
+      "allocationDate": "2026-10-01",
+      "serviceExpiryDate": "2027-04-01",
+      "status": "active",
+      "autoRenew": false,
+      "notes": "Resold to VermaTech for multi-tenant e-commerce backend. Uplink speed tested at 980Mbps.",
+      "createdAt": "2026-10-01T10:00:00.000Z",
+      "updatedAt": "2026-12-01T15:16:57.768Z"
+    },
+    {
+      "id": "VND-7215",
+      "serviceName": "OVHcloud Advance-1 NVMe Storage Node",
+      "category": "storage",
+      "vendorName": "OVHcloud (France)",
+      "vendorOrderId": "OVH-FR-542109",
+      "vendorCostINR": 5900,
+      "vendorBillingCycle": "monthly",
+      "vendorPurchaseDate": "2026-10-15",
+      "vendorRenewalDate": "2026-12-15",
+      "serverIpOrHost": "51.89.144.22",
+      "datacenterLocation": "Gravelines (GRA-1), France",
+      "specs": {
+        "cpu": "Intel Xeon-E 2386G (6c/12t)",
+        "ram": "32 GB ECC DDR4",
+        "storage": "2x 960 GB NVMe Enterprise",
+        "bandwidth": "1 Gbps Unmetered",
+        "os": "Debian 12 Bookworm"
+      },
+      "clientName": "Rohan Deshmukh",
+      "clientEmail": "rohan@saasforge.tech",
+      "clientCompany": "SaaSForge Technologies",
+      "clientSellingPriceINR": 11500,
+      "clientBillingCycle": "monthly",
+      "clientDurationMonths": 2,
+      "allocationDate": "2026-10-15",
+      "serviceExpiryDate": "2026-12-15",
+      "status": "active",
+      "autoRenew": false,
+      "notes": "CRITICAL: Service expires in 5 days. Remind Rohan for November invoice payment of ₹11,500.",
+      "createdAt": "2026-10-15T14:30:00.000Z",
+      "updatedAt": "2026-11-10T19:54:46.710Z"
+    },
+    {
+      "id": "VND-9032",
+      "serviceName": "AWS EC2 c6g.4xlarge High-Compute Node",
+      "category": "cloud",
+      "vendorName": "Amazon Web Services (AWS Mumbai)",
+      "vendorOrderId": "AWS-AP-SOUTH-1-987",
+      "vendorCostINR": 8200,
+      "vendorBillingCycle": "monthly",
+      "vendorPurchaseDate": "2026-09-01",
+      "vendorRenewalDate": "2027-09-01",
+      "serverIpOrHost": "13.235.19.88",
+      "datacenterLocation": "Mumbai BOM-1 (ap-south-1), India",
+      "specs": {
+        "cpu": "16 vCPUs Graviton3",
+        "ram": "32 GB DDR5",
+        "storage": "500 GB EBS gp3 (6,000 IOPS)",
+        "bandwidth": "12.5 Gbps Enhanced",
+        "os": "Amazon Linux 2023"
+      },
+      "clientName": "Sneha Narang",
+      "clientEmail": "sneha@payindic.io",
+      "clientCompany": "PayIndic Labs Pvt Ltd",
+      "clientSellingPriceINR": 16000,
+      "clientBillingCycle": "annual",
+      "clientDurationMonths": 12,
+      "allocationDate": "2026-09-01",
+      "serviceExpiryDate": "2027-09-01",
+      "status": "active",
+      "autoRenew": true,
+      "notes": "Annual prepaid contract. Direct NIXI routing with sub-5ms latency across Indian banking gateways.",
+      "createdAt": "2026-09-01T09:15:00.000Z",
+      "updatedAt": "2026-11-10T12:00:00.000Z"
+    },
+    {
+      "id": "VND-3184",
+      "serviceName": "Airtel Nxtra AMD EPYC Bare Metal",
+      "category": "dedicated",
+      "vendorName": "Airtel Nxtra Data Centers (India)",
+      "vendorOrderId": "NXTRA-DEL-00412",
+      "vendorCostINR": 12000,
+      "vendorBillingCycle": "monthly",
+      "vendorPurchaseDate": "2026-08-10",
+      "vendorRenewalDate": "2027-02-10",
+      "serverIpOrHost": "103.180.122.95",
+      "datacenterLocation": "Manesar / Delhi NCR (DEL-1), India",
+      "specs": {
+        "cpu": "AMD EPYC 7543 (32c/64t)",
+        "ram": "128 GB ECC DDR4",
+        "storage": "2x 1.92TB NVMe Gen4",
+        "bandwidth": "10 Gbps Tier-1 NIXI",
+        "os": "RHEL 9.2"
+      },
+      "clientName": "Vikramaditya Sharma",
+      "clientEmail": "vikram@urbanbazaar.com",
+      "clientCompany": "UrbanBazaar Retail Group",
+      "clientSellingPriceINR": 24500,
+      "clientBillingCycle": "quarterly",
+      "clientDurationMonths": 6,
+      "allocationDate": "2026-08-10",
+      "serviceExpiryDate": "2027-02-10",
+      "status": "active",
+      "autoRenew": true,
+      "notes": "Handling 42 WooCommerce stores during festive sales. High-margin quarterly lease.",
+      "createdAt": "2026-08-10T11:00:00.000Z",
+      "updatedAt": "2026-11-10T12:00:00.000Z"
+    },
+    {
+      "id": "VND-1050",
+      "serviceName": "DigitalOcean Dedicated CPU 8 vCPU Droplet",
+      "category": "vps",
+      "vendorName": "DigitalOcean LLC (Singapore)",
+      "vendorOrderId": "DO-SGP-109923",
+      "vendorCostINR": 2100,
+      "vendorBillingCycle": "monthly",
+      "vendorPurchaseDate": "2026-11-01",
+      "vendorRenewalDate": "2026-12-01",
+      "serverIpOrHost": "128.199.201.44",
+      "datacenterLocation": "Singapore (SGP1), Asia-Pacific",
+      "specs": {
+        "cpu": "8 Dedicated vCPUs",
+        "ram": "16 GB DDR4",
+        "storage": "100 GB NVMe SSD",
+        "bandwidth": "5 TB Outbound",
+        "os": "Ubuntu 24.04 LTS"
+      },
+      "clientName": "Unallocated Inventory",
+      "clientEmail": "",
+      "clientCompany": "",
+      "clientSellingPriceINR": 0,
+      "clientBillingCycle": "monthly",
+      "clientDurationMonths": 0,
+      "allocationDate": "",
+      "serviceExpiryDate": "2026-12-01",
+      "status": "unallocated_stock",
+      "autoRenew": false,
+      "notes": "In-stock server available for immediate allocation. Target resale price: ₹4,500/mo.",
+      "createdAt": "2026-11-01T15:20:00.000Z",
+      "updatedAt": "2026-11-10T15:20:00.000Z"
+    }
+  ],
+  "serviceCategories": [
+    {
+      "id": "cat_shared",
+      "slug": "shared",
+      "name": "Shared NVMe Hosting",
+      "description": "Ultra-fast cPanel/LiteSpeed shared web hosting for blogs & small sites",
+      "icon": "Server",
+      "isSystem": true,
+      "order": 1
+    },
+    {
+      "id": "cat_wordpress",
+      "slug": "wordpress",
+      "name": "Managed WordPress",
+      "description": "Isolated PHP workers, Redis object caching & staging for WP",
+      "icon": "Sparkles",
+      "isSystem": true,
+      "order": 2
+    },
+    {
+      "id": "cat_vps",
+      "slug": "vps",
+      "name": "Cloud VPS",
+      "description": "Root-access KVM virtual servers with NVMe RAID-10 in Mumbai",
+      "icon": "Cpu",
+      "isSystem": true,
+      "order": 3
+    },
+    {
+      "id": "cat_dedicated",
+      "slug": "dedicated",
+      "name": "Bare-Metal Dedicated",
+      "description": "Single-tenant 100% dedicated hardware with 10Gbps unmetered uplink",
+      "icon": "HardDrive",
+      "isSystem": true,
+      "order": 4
+    },
+    {
+      "id": "cat_cloud",
+      "slug": "cloud",
+      "name": "Cloud & AI Compute",
+      "description": "Scalable GPU/CPU cloud compute clusters with hourly billing",
+      "icon": "Layers",
+      "isSystem": true,
+      "order": 5
+    },
+    {
+      "id": "cat_security",
+      "slug": "security",
+      "name": "Security & SSL",
+      "description": "Enterprise DDoS mitigation, WAF rules & PositiveSSL certificates",
+      "icon": "ShieldCheck",
+      "isSystem": true,
+      "order": 6
+    },
+    {
+      "id": "cat_domains",
+      "slug": "domains",
+      "name": "Domain Names & DNS",
+      "description": ".IN, .COM registration with global Anycast DNS management",
+      "icon": "Globe",
+      "isSystem": false,
+      "order": 7
+    },
+    {
+      "id": "cat_email",
+      "slug": "email",
+      "name": "Email & Google Workspace",
+      "description": "Business mailboxes, Google Workspace & Microsoft 365 migration",
+      "icon": "Mail",
+      "isSystem": false,
+      "order": 8
+    },
+    {
+      "id": "cat_licenses",
+      "slug": "licenses",
+      "name": "Control Panel Licenses",
+      "description": "cPanel/WHM, Plesk, LiteSpeed & CloudLinux official licenses",
+      "icon": "Key",
+      "isSystem": false,
+      "order": 9
+    },
+    {
+      "id": "cat_backups",
+      "slug": "backups",
+      "name": "Backup & Disaster Recovery",
+      "description": "Acronis Cyber Protect cloud snapshots & bare-metal restore",
+      "icon": "Archive",
+      "isSystem": false,
+      "order": 10
+    }
+  ],
+  "domains": [
+    {
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "domain": "fintech-core.in",
+      "status": "active",
+      "registrationDate": "2026-11-10",
+      "expiryDate": "2027-11-10",
+      "autoRenew": true,
+      "whoisPrivacy": true,
+      "nameservers": [
+        "ns1.neurahost.in",
+        "ns2.neurahost.in"
+      ],
+      "dnsRecords": [
+        {
+          "id": "rec-1794341239751-1",
+          "type": "A",
+          "name": "@",
+          "value": "103.182.204.14",
+          "ttl": 3600
+        },
+        {
+          "id": "rec-1794341239751-2",
+          "type": "CNAME",
+          "name": "www",
+          "value": "fintech-core.in",
+          "ttl": 3600
+        },
+        {
+          "id": "rec-1794341239751-3",
+          "type": "MX",
+          "name": "@",
+          "value": "mail.fintech-core.in",
+          "ttl": 14400,
+          "priority": 10
+        },
+        {
+          "id": "rec-1794341239751-4",
+          "type": "TXT",
+          "name": "@",
+          "value": "v=spf1 a mx include:_spf.neurahost.in ~all",
+          "ttl": 3600
+        }
+      ],
+      "sslStatus": "active",
+      "id": "dom-1794341239751",
+      "createdAt": "2026-11-10T20:07:19.751Z"
+    },
+    {
+      "userId": "usr_rahul",
+      "userName": "Rahul Verma",
+      "domain": "khgjhjg.jj",
+      "status": "active",
+      "registrationDate": "2026-11-10",
+      "expiryDate": "2027-11-10",
+      "autoRenew": true,
+      "whoisPrivacy": true,
+      "nameservers": [
+        "ns1.neurahost.in",
+        "ns2.neurahost.in"
+      ],
+      "dnsRecords": [
+        {
+          "id": "rec-1794340388328-1",
+          "type": "A",
+          "name": "@",
+          "value": "103.182.204.14",
+          "ttl": 3600
+        },
+        {
+          "id": "rec-1794340388328-2",
+          "type": "CNAME",
+          "name": "www",
+          "value": "khgjhjg.jj",
+          "ttl": 3600
+        },
+        {
+          "id": "rec-1794340388328-3",
+          "type": "MX",
+          "name": "@",
+          "value": "mail.khgjhjg.jj",
+          "ttl": 14400,
+          "priority": 10
+        },
+        {
+          "id": "rec-1794340388328-4",
+          "type": "TXT",
+          "name": "@",
+          "value": "v=spf1 a mx include:_spf.neurahost.in ~all",
+          "ttl": 3600
+        }
+      ],
+      "sslStatus": "active",
+      "id": "dom-1794340388328",
+      "createdAt": "2026-11-10T19:53:08.328Z"
+    }
+  ],
+  "walletTransactions": [
+    {
+      "userId": "usr_1796136210332",
+      "type": "debit",
+      "amountINR": 3180,
+      "description": "Service Renewal (6M): audit-app.in (Karmachari (WP Business))",
+      "paymentMethod": "wallet",
+      "status": "completed",
+      "referenceId": "srv-1796136211064-247",
+      "idempotencyKey": "ren_1796136211231",
+      "id": "TXN-1796136211716-234",
+      "createdAt": "2026-12-01T14:43:31.716Z"
+    },
+    {
+      "userId": "usr_1796136210332",
+      "type": "credit",
+      "amountINR": 5000,
+      "description": "Wallet Top-Up via UPI",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "PAY-211216",
+      "idempotencyKey": "top_1796136211190",
+      "id": "TXN-1796136211216-246",
+      "createdAt": "2026-12-01T14:43:31.216Z"
+    },
+    {
+      "userId": "usr_1796136210332",
+      "type": "credit",
+      "amountINR": 5000,
+      "description": "Failed Wallet Top-Up Attempt (UPI)",
+      "paymentMethod": "upi",
+      "status": "failed",
+      "referenceId": "PAY-211183",
+      "id": "TXN-1796136211183-244",
+      "createdAt": "2026-12-01T14:43:31.183Z"
+    },
+    {
+      "userId": "usr_1796136210332",
+      "type": "debit",
+      "amountINR": 589,
+      "description": "Order #ORD-43434-061 (Karmachari (WP Business))",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "ORD-43434-061",
+      "idempotencyKey": "order_key_1796136211039",
+      "id": "TXN-1796136211070-382",
+      "createdAt": "2026-12-01T14:43:31.070Z"
+    },
+    {
+      "userId": "usr_rahul",
+      "type": "debit",
+      "amountINR": 18042,
+      "description": "Direct Gateway Renewal (12M via UPI): pro-5547.cloud",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "srv-1794338655547",
+      "idempotencyKey": "renew_srv-1794338655547_12_1796134203060",
+      "id": "TXN-1796134203151-223",
+      "createdAt": "2026-12-01T14:10:03.151Z"
+    },
+    {
+      "userId": "usr_1794476748429",
+      "type": "debit",
+      "amountINR": 3180,
+      "description": "Service Renewal (6M): audit-app.in (Karmachari (WP Business))",
+      "paymentMethod": "wallet",
+      "status": "completed",
+      "referenceId": "srv-1794476749518-909",
+      "idempotencyKey": "ren_1794476750303",
+      "id": "TXN-1794476750579-932",
+      "createdAt": "2026-11-12T09:45:50.579Z"
+    },
+    {
+      "userId": "usr_1794476748429",
+      "type": "credit",
+      "amountINR": 5000,
+      "description": "Wallet Top-Up via UPI",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "PAY-750127",
+      "idempotencyKey": "top_1794476750022",
+      "id": "TXN-1794476750127-925",
+      "createdAt": "2026-11-12T09:45:50.127Z"
+    },
+    {
+      "userId": "usr_1794476748429",
+      "type": "credit",
+      "amountINR": 5000,
+      "description": "Failed Wallet Top-Up Attempt (UPI)",
+      "paymentMethod": "upi",
+      "status": "failed",
+      "referenceId": "PAY-749958",
+      "id": "TXN-1794476749958-416",
+      "createdAt": "2026-11-12T09:45:49.958Z"
+    },
+    {
+      "userId": "usr_1794476748429",
+      "type": "debit",
+      "amountINR": 589,
+      "description": "Order #ORD-20641-463 (Karmachari (WP Business))",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "ORD-20641-463",
+      "idempotencyKey": "order_key_1794476749279",
+      "id": "TXN-1794476749630-662",
+      "createdAt": "2026-11-12T09:45:49.630Z"
+    },
+    {
+      "userId": "usr_1794476660588",
+      "type": "debit",
+      "amountINR": 3180,
+      "description": "Service Renewal (6M): audit-app.in (Karmachari (WP Business))",
+      "paymentMethod": "wallet",
+      "status": "completed",
+      "referenceId": "srv-1794476661818-222",
+      "idempotencyKey": "ren_1794476662471",
+      "id": "TXN-1794476662856-916",
+      "createdAt": "2026-11-12T09:44:22.856Z"
+    },
+    {
+      "userId": "usr_1794476660588",
+      "type": "credit",
+      "amountINR": 5000,
+      "description": "Wallet Top-Up via UPI",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "PAY-662314",
+      "idempotencyKey": "top_1794476662224",
+      "id": "TXN-1794476662314-107",
+      "createdAt": "2026-11-12T09:44:22.314Z"
+    },
+    {
+      "userId": "usr_1794476660588",
+      "type": "credit",
+      "amountINR": 5000,
+      "description": "Failed Wallet Top-Up Attempt (UPI)",
+      "paymentMethod": "upi",
+      "status": "failed",
+      "referenceId": "PAY-662184",
+      "id": "TXN-1794476662184-148",
+      "createdAt": "2026-11-12T09:44:22.184Z"
+    },
+    {
+      "userId": "usr_1794476660588",
+      "type": "debit",
+      "amountINR": 589,
+      "description": "Order #ORD-69713-775 (Karmachari (WP Business))",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "ORD-69713-775",
+      "idempotencyKey": "order_key_1794476661591",
+      "id": "TXN-1794476661901-848",
+      "createdAt": "2026-11-12T09:44:21.901Z"
+    },
+    {
+      "userId": "usr_1794476435700",
+      "type": "debit",
+      "amountINR": 3180,
+      "description": "Service Renewal (6M): audit-app.in (Karmachari (WP Business))",
+      "paymentMethod": "wallet",
+      "status": "completed",
+      "referenceId": "srv-1794476437219-912",
+      "idempotencyKey": "ren_1794476437964",
+      "id": "TXN-1794476439448-719",
+      "createdAt": "2026-11-12T09:40:39.448Z"
+    },
+    {
+      "userId": "usr_1794476435700",
+      "type": "credit",
+      "amountINR": 5000,
+      "description": "Wallet Top-Up via UPI",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "PAY-437809",
+      "idempotencyKey": "top_1794476437702",
+      "id": "TXN-1794476437809-644",
+      "createdAt": "2026-11-12T09:40:37.809Z"
+    },
+    {
+      "userId": "usr_1794476435700",
+      "type": "credit",
+      "amountINR": 5000,
+      "description": "Failed Wallet Top-Up Attempt (UPI)",
+      "paymentMethod": "upi",
+      "status": "failed",
+      "referenceId": "PAY-437655",
+      "id": "TXN-1794476437655-648",
+      "createdAt": "2026-11-12T09:40:37.655Z"
+    },
+    {
+      "userId": "usr_1794476435700",
+      "type": "debit",
+      "amountINR": 589,
+      "description": "Order #ORD-84668-178 (Karmachari (WP Business))",
+      "paymentMethod": "upi",
+      "status": "completed",
+      "referenceId": "ORD-84668-178",
+      "idempotencyKey": "order_key_1794476436997",
+      "id": "TXN-1794476437297-196",
+      "createdAt": "2026-11-12T09:40:37.297Z"
+    }
+  ]
+}

@@ -1,0 +1,246 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #14110F;
+  --muted: #5B5F66;
+  --hairline: #E5E7EB;
+  --crimson: #B21236;
+  --crimson-hover: #8E0E2B;
+  --crimson-tint: #FCEEF1;
+  --success: #1E7B4F;
+  --neutral-bg: #F6F7F8;
+  --white: #FFFFFF;
+
+  --font-display: var(--font-portal-display), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: var(--font-portal-body), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-portal-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-hand: var(--font-portal-display), "Plus Jakarta Sans", sans-serif;
+
+  /* UI/UX Spatial & Motion Tokens */
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-drawer: 320ms;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: #FFFFFF;
+  color: #14110F;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: #14110F;
+  font-family: var(--font-body);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Global crisp UI font across inputs, forms, badges, and pricing labels; reserve monospace strictly for code/terminal elements */
+.font-mono {
+  font-family: var(--font-body);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.005em;
+}
+
+code, pre, kbd, .font-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible High-Contrast Focus Ring */
+:focus-visible {
+  outline: 2px solid #B21236 !important;
+  outline-offset: 2px !important;
+}
+
+::selection {
+  background-color: #B21236;
+  color: #FFFFFF;
+}
+
+/* Premium Buttons: 6px radius, 44px height, >=44px touch targets */
+@layer components {
+.btn-primary, .btn-pukka {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 6px;
+  background-color: #B21236;
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  transition: background-color var(--duration-fast) var(--ease-out-quint),
+              transform var(--duration-fast) var(--ease-out-quint);
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+}
+
+.btn-primary:hover, .btn-pukka:hover {
+  background-color: #8E0E2B;
+  color: #FFFFFF;
+}
+
+.btn-primary:active, .btn-pukka:active {
+  transform: scale(0.985);
+}
+
+.btn-secondary, .btn-paper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  color: #14110F;
+  border: 1px solid #14110F;
+  transition: background-color var(--duration-fast) var(--ease-out-quint),
+              border-color var(--duration-fast) var(--ease-out-quint),
+              transform var(--duration-fast) var(--ease-out-quint);
+  cursor: pointer;
+  text-decoration: none;
+  user-select: none;
+}
+
+.btn-secondary:hover, .btn-paper:hover {
+  background-color: #F6F7F8;
+  color: #14110F;
+}
+
+.btn-secondary:active, .btn-paper:active {
+  transform: scale(0.985);
+}
+
+.btn-outline-hairline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.875rem;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  color: #14110F;
+  border: 1px solid #E5E7EB;
+  transition: all var(--duration-fast) var(--ease-out-quint);
+}
+
+.btn-outline-hairline:hover {
+  background-color: #F6F7F8;
+  border-color: #D1D5DB;
+}
+
+/* Premium Cards: white, 1px hairline border, 8px radius, no heavy outlines */
+.card-pukka, .card-clean {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: box-shadow var(--duration-normal) var(--ease-out-quint),
+              border-color var(--duration-normal) var(--ease-out-quint),
+              transform var(--duration-normal) var(--ease-out-quint);
+}
+
+.card-pukka:hover, .card-clean:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  border-color: #D1D5DB;
+}
+}
+
+/* Tabular figures for crisp financial & metric alignment */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* WCAG Accessibility: Prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Enterprise Portal Typography (Admin & Customer Dashboards) */
+.portal-shell {
+  --font-display: var(--font-portal-display), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: var(--font-portal-body), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-portal-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  font-family: var(--font-body);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.portal-shell h1,
+.portal-shell h2,
+.portal-shell h3,
+.portal-shell h4,
+.portal-shell .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Replace heavy typewriter mono UI labels in portals with crisp tabular Inter, preserving code tags in JetBrains Mono */
+.portal-shell .font-mono {
+  font-family: var(--font-body);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.005em;
+}
+
+.portal-shell code,
+.portal-shell pre,
+.portal-shell kbd,
+.portal-shell .font-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
