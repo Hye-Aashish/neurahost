@@ -5,28 +5,15 @@ import {
   Users2,
   Search,
   Plus,
-  X,
-  Phone,
-  Mail,
-  Building2,
-  MapPin,
-  TrendingUp,
-  MessageSquare,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  RefreshCw,
+  X, MapPin, MessageSquare, RefreshCw,
   ExternalLink,
   Trash2,
-  Send,
-  UserCheck,
-  ShieldCheck,
+  Send
 } from 'lucide-react';
-import { CrmClient } from '@/lib/db';
+import type { CrmClient } from '@/lib/db';
 
 export default function AdminCrmPage() {
   const [clients, setClients] = useState<CrmClient[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStage, setFilterStage] = useState<string>('all');
   const [selectedClient, setSelectedClient] = useState<CrmClient | null>(null);
@@ -40,10 +27,11 @@ export default function AdminCrmPage() {
   const [newPhone, setNewPhone] = useState('');
   const [newCompany, setNewCompany] = useState('');
   const [newGstin, setNewGstin] = useState('');
-  const [newCity, setNewCity] = useState('Mumbai');
-  const [newState, setNewState] = useState('Maharashtra');
+  const [newCity, setNewCity] = useState('');
+  const [newState, setNewState] = useState('');
   const [newStage, setNewStage] = useState<CrmClient['stage']>('lead');
-  const [newDealValue, setNewDealValue] = useState<number>(25000);
+  const [newDealValue, setNewDealValue] = useState<number>(0);
+  const [formError, setFormError] = useState('');
   const [newInitialNote, setNewInitialNote] = useState('');
 
   const fetchClients = async () => {
@@ -59,8 +47,6 @@ export default function AdminCrmPage() {
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -94,7 +80,6 @@ export default function AdminCrmPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text: noteText.trim(),
-          author: 'Aditya Vardhan (NOC Lead)',
         }),
       });
       if (res.ok) {
@@ -111,6 +96,7 @@ export default function AdminCrmPage() {
   const handleCreateClient = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName || !newEmail) return;
+    setFormError('');
 
     try {
       const res = await fetch('/api/crm/clients', {
@@ -138,9 +124,9 @@ export default function AdminCrmPage() {
         setNewGstin('');
         setNewInitialNote('');
         fetchClients();
-      }
-    } catch (err) {
-      console.error(err);
+      } else setFormError((await res.json()).error || 'The client could not be added.');
+    } catch {
+      setFormError('Network error. The client was not added.');
     }
   };
 
@@ -221,7 +207,7 @@ export default function AdminCrmPage() {
             ₹{totalPipelineValue.toLocaleString('en-IN')}
           </div>
           <span className="font-mono text-[11px] text-emerald-700 font-semibold mt-1 block">
-            {clients.length} active opportunities
+            {clients.length} records
           </span>
         </div>
 
@@ -286,6 +272,7 @@ export default function AdminCrmPage() {
             { id: 'proposal', label: 'Proposals' },
             { id: 'contacted', label: 'Contacted' },
             { id: 'lead', label: 'New Leads' },
+            { id: 'inactive', label: 'Inactive' },
           ].map((st) => (
             <button
               key={st.id}
@@ -338,7 +325,7 @@ export default function AdminCrmPage() {
                       </div>
                       <div className="text-[11px] font-mono text-ink-muted flex items-center gap-1 mt-0.5">
                         <MapPin className="w-3 h-3 text-crimson" />
-                        <span>{client.city}, {client.state}</span>
+                        <span>{[client.city, client.state].filter(Boolean).join(', ') || 'No location'}</span>
                       </div>
                     </td>
 
@@ -428,7 +415,7 @@ export default function AdminCrmPage() {
               <div className="flex items-center gap-2">
                 <Users2 className="w-4 h-4 text-crimson" />
                 <span className="font-mono font-bold text-ink text-sm">
-                  Client 360°: {selectedClient.name} ({selectedClient.company})
+                  Client 360°: {selectedClient.name} ({selectedClient.company || selectedClient.email})
                 </span>
               </div>
               <button
@@ -652,13 +639,11 @@ export default function AdminCrmPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-ink font-semibold mb-1">City / Region</label>
-                  <input
-                    type="text"
-                    value={newCity}
-                    onChange={(e) => setNewCity(e.target.value)}
-                    className="w-full h-10 px-3 rounded-md bg-neutral-surface border border-hairline text-xs text-ink focus:border-crimson focus:outline-none"
-                  />
+                  <label className="block text-ink font-semibold mb-1">City and State</label>
+                  <div className="flex gap-2">
+                    <input type="text" aria-label="City" placeholder="City" value={newCity} onChange={(e) => setNewCity(e.target.value)} className="w-full min-w-0 h-10 px-3 rounded-md bg-neutral-surface border border-hairline text-xs text-ink focus:border-crimson focus:outline-none" />
+                    <input type="text" aria-label="State" placeholder="State" value={newState} onChange={(e) => setNewState(e.target.value)} className="w-full min-w-0 h-10 px-3 rounded-md bg-neutral-surface border border-hairline text-xs text-ink focus:border-crimson focus:outline-none" />
+                  </div>
                 </div>
                 <div>
                   <label className="block text-ink font-semibold mb-1">Lifecycle Stage</label>
@@ -686,6 +671,8 @@ export default function AdminCrmPage() {
                   className="w-full p-2.5 rounded-md bg-neutral-surface border border-hairline text-xs text-ink focus:border-crimson focus:outline-none resize-none font-body"
                 />
               </div>
+
+              {formError && <p role="alert" className="text-rose-700">{formError}</p>}
 
               <div className="pt-4 border-t border-hairline flex items-center justify-end gap-3">
                 <button

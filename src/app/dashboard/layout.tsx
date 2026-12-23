@@ -16,6 +16,10 @@ import {
   RefreshCw,
   Menu,
   X,
+  Rocket,
+  Database,
+  KeyRound,
+  Globe,
 } from 'lucide-react';
 import NeuraHostLogo from '@/components/NeuraHostLogo';
 
@@ -27,9 +31,10 @@ interface NavItem {
   dynamicBadge?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
+const CORE_NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Services / My Services', href: '/dashboard/services', icon: Server },
+  { label: 'Domains', href: '/dashboard/domains', icon: Globe },
   { label: 'Order / Purchase', href: '/dashboard/purchase', icon: ShoppingBag },
   { label: 'Renewals', href: '/dashboard/renewals', icon: RefreshCw },
   { label: 'Invoices', href: '/dashboard/invoices', icon: FileText },
@@ -43,6 +48,8 @@ export default function ClientDashboardLayout({ children }: { children: React.Re
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openTicketsCount, setOpenTicketsCount] = useState<number | null>(null);
+  const [extraNav, setExtraNav] = useState<NavItem[]>([]);
+  const [impersonating, setImpersonating] = useState(false);
   const [user, setUser] = useState<{
     name?: string;
     email?: string;
@@ -64,6 +71,7 @@ export default function ClientDashboardLayout({ children }: { children: React.Re
       .then((data) => {
         if (data.authenticated && data.user) {
           setUser(data.user);
+          setImpersonating(Boolean(data.impersonating));
         } else {
           router.push('/login');
         }
@@ -81,7 +89,33 @@ export default function ClientDashboardLayout({ children }: { children: React.Re
         }
       })
       .catch(() => {});
+
+    fetch('/api/nexdeploy/client')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.success) return;
+        const dynamic: NavItem[] = [];
+        if (data.filesEnabled || ['applications', 'zones', 'backups'].some((k) => (data[k] || []).length > 0)) {
+          dynamic.push({ label: 'My Applications', href: '/dashboard/apps', icon: Rocket });
+        }
+        if (data.permission?.actions?.canManageDatabases || data.permission?.actions?.canExecuteDbQueries) {
+          dynamic.push({ label: 'Databases', href: '/dashboard/databases', icon: Database });
+        }
+        if ((data.credentials || []).length > 0) {
+          dynamic.push({ label: 'Credentials', href: '/dashboard/vault', icon: KeyRound });
+        }
+        setExtraNav(dynamic);
+      })
+      .catch(() => {});
   }, [pathname, router]);
+
+  const NAV_ITEMS = [...CORE_NAV_ITEMS.slice(0, 2), ...extraNav, ...CORE_NAV_ITEMS.slice(2)];
+
+  const endImpersonation = async () => {
+    const res = await fetch('/api/impersonate', { method: 'DELETE' });
+    const data = await res.json().catch(() => ({}));
+    window.location.href = data.redirect || '/admin/login';
+  };
 
   const handleSignOut = async () => {
     try {
@@ -230,6 +264,16 @@ export default function ClientDashboardLayout({ children }: { children: React.Re
       </aside>
 
       <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full min-w-0 overflow-y-auto">
+        {impersonating && (
+          <div className="mb-5 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span>
+              You are viewing the portal as <strong>{user.name}</strong>. Your actions are recorded in the audit log.
+            </span>
+            <button type="button" onClick={endImpersonation} className="btn-secondary text-xs py-1.5 px-3">
+              Return to admin
+            </button>
+          </div>
+        )}
         {children}
       </main>
     </div>

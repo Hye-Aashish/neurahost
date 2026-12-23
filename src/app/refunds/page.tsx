@@ -1,12 +1,14 @@
 'use client';
 
-import React from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
-import { ShieldCheck, Check } from 'lucide-react';
+import Link from 'next/link';
+import { Check } from 'lucide-react';
+import { useBranding } from '@/components/BrandingProvider';
 
 export default function RefundsPage() {
+  const { supportEmail } = useBranding();
   return (
     <div className="min-h-screen bg-white text-ink">
       <Navbar />
@@ -25,18 +27,18 @@ export default function RefundsPage() {
 
           <div className="prose font-body text-sm text-ink leading-relaxed space-y-6">
             <p className="text-base font-medium text-ink">
-              We stand behind our Mumbai infrastructure with absolute confidence. If you aren't completely satisfied with the speed, uptime, or support of your hosting plan within the first 30 days, we will refund your hosting fees in full.
+              We stand behind our Mumbai infrastructure with absolute confidence. If you aren&apos;t completely satisfied with the speed, uptime, or support of your hosting plan within the first 30 days, we will refund your hosting fees in full.
             </p>
 
             <h3 className="font-display font-black text-lg uppercase text-ink">What is 100% Refundable</h3>
             <ul className="space-y-2">
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-success" />
-                <span>All Shared Hosting plans (Chota Packet, Dost, Ustad)</span>
+                <span>All Shared Hosting plans</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-success" />
-                <span>Managed WordPress plans (Karmachari, WP Shuruwat, WP Karkhana)</span>
+                <span>All Managed WordPress plans</span>
               </li>
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-success" />
@@ -51,7 +53,7 @@ export default function RefundsPage() {
 
             <h3 className="font-display font-black text-lg uppercase text-ink">How to Claim</h3>
             <p>
-              Simply email <code>billing@neurahost.in</code> or click "Request Refund" in your client dashboard within 30 days of purchase. Your refund is processed back to your original UPI, RuPay, or card account within 4-7 business days.
+              Within 30 days of purchase, open a <Link href="/dashboard/tickets" className="text-crimson hover:underline">support ticket</Link> with the department &ldquo;Billing &amp; GST&rdquo;{supportEmail && <> or write to <a href={`mailto:${supportEmail}`} className="text-crimson hover:underline">{supportEmail}</a></>}. Your refund is processed back to your original UPI, RuPay, or card account within 4-7 business days.
             </p>
           </div>
         </div>

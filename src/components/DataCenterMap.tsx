@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Server, Activity, ShieldCheck, MapPin, RefreshCw, Clock } from 'lucide-react';
+import { useState } from 'react';
+import { RefreshCw, Clock } from 'lucide-react';
 import { DataCenterNode } from '@/types';
 
 const NODES: DataCenterNode[] = [
@@ -54,26 +54,25 @@ const NODES: DataCenterNode[] = [
 export default function DataCenterMap() {
   const [selectedNode, setSelectedNode] = useState<DataCenterNode>(NODES[0]);
   const [isPinging, setIsPinging] = useState(false);
-  const [pingResults, setPingResults] = useState<{ [key: string]: number }>({
-    'BOM-1': 0.8,
-    'BLR-1': 1.4,
-    'DEL-1': 8.6,
-    'HYD-1': 5.2,
-  });
+  const [result, setResult] = useState('Response time from your device to this website');
 
-  const runLivePingTest = () => {
+  /** Median of five requests. The first one also opens the connection, so it is not counted. */
+  const runLivePingTest = async () => {
     setIsPinging(true);
-    setTimeout(() => {
-      setPingResults({
-        'BOM-1': +(0.6 + Math.random() * 0.4).toFixed(1),
-        'BLR-1': +(1.1 + Math.random() * 0.4).toFixed(1),
-        'DEL-1': +(7.8 + Math.random() * 1.2).toFixed(1),
-        'HYD-1': +(4.7 + Math.random() * 0.7).toFixed(1),
-      });
+    try {
+      const times: number[] = [];
+      for (let i = 0; i < 6; i++) {
+        const start = performance.now();
+        await fetch(`/favicon.ico?ping=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+        if (i > 0) times.push(performance.now() - start);
+      }
+      setResult(`This website answered in ${Math.round(times.sort((a, b) => a - b)[2])} ms`);
+    } catch {
+      setResult('The test failed. Please check your connection.');
+    } finally {
       setIsPinging(false);
-    }, 400);
+    }
   };
-
   return (
     <section id="datacenters" className="py-24 bg-white border-b border-hairline">
       <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
@@ -177,9 +176,7 @@ export default function DataCenterMap() {
 
             {/* Test Ping Runner Bar */}
             <div className="w-full pt-4 border-t border-hairline flex items-center justify-between">
-              <span className="text-xs font-mono text-ink-muted">
-                Tested latency to your IP
-              </span>
+              <span className="text-xs text-ink-muted" aria-live="polite">{result}</span>
               <button
                 type="button"
                 onClick={runLivePingTest}
@@ -187,7 +184,7 @@ export default function DataCenterMap() {
                 className="btn-outline-hairline text-xs h-8 px-3 flex items-center gap-1.5"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isPinging ? 'animate-spin text-crimson' : ''}`} />
-                <span>{isPinging ? 'Testing...' : 'Test Network Ping'}</span>
+                <span>{isPinging ? 'Testing...' : 'Test speed'}</span>
               </button>
             </div>
           </div>
@@ -196,7 +193,6 @@ export default function DataCenterMap() {
           <div className="lg:col-span-6 space-y-4">
             {NODES.map((node) => {
               const isSelected = selectedNode.code === node.code;
-              const currentPing = pingResults[node.code] || node.latencyMs;
 
               return (
                 <div
@@ -218,9 +214,6 @@ export default function DataCenterMap() {
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded text-[11px] font-mono text-ink-muted bg-neutral-surface border border-hairline">
                         {node.tier}
-                      </span>
-                      <span className="font-mono text-xs font-bold text-success bg-success-bg px-2 py-0.5 rounded">
-                        {currentPing} ms
                       </span>
                     </div>
                   </div>

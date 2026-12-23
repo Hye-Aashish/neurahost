@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -21,6 +21,7 @@ export default function CustomerPurchasePage() {
   const billingCycle = useAppStore((s) => s.billingCycle);
   const setBillingCycle = useAppStore((s) => s.setBillingCycle);
   const addToCart = useAppStore((s) => s.addToCart);
+  const closeCart = useAppStore((s) => s.closeCart);
   const cartItems = useAppStore((s) => s.cartItems);
 
   const [plans, setPlans] = useState<PlanItem[]>([]);
@@ -49,21 +50,23 @@ export default function CustomerPurchasePage() {
   );
 
   const handleOrderPlan = (plan: PlanItem, goToCheckout = false) => {
+    const cycle = plan.billingInterval === 'one-time' ? 'monthly' : billingCycle;
     const unitPrice =
-      billingCycle === 'annual'
+      cycle === 'annual'
         ? plan.priceAnnualMonthly || Math.round(plan.priceMonthly * 0.8)
         : plan.priceMonthly;
 
     addToCart({
       planId: plan.id,
       planName: plan.name,
-      billingCycle,
+      billingCycle: cycle,
       unitPrice,
       addOns: {
         dedicatedIP: false,
         prioritySupport: false,
       },
     });
+    closeCart(); // The portal has its own checkout button instead of the storefront cart drawer.
     setAddedId(plan.id);
     setTimeout(() => setAddedId(null), 2000);
 
@@ -168,7 +171,7 @@ export default function CustomerPurchasePage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredPlans.map((plan) => {
             const displayPrice =
-              billingCycle === 'annual'
+              billingCycle === 'annual' && plan.billingInterval !== 'one-time'
                 ? plan.priceAnnualMonthly || Math.round(plan.priceMonthly * 0.8)
                 : plan.priceMonthly;
 
@@ -196,8 +199,8 @@ export default function CustomerPurchasePage() {
                     <span className="font-display font-black text-3xl text-ink">
                       ₹{displayPrice.toLocaleString('en-IN')}
                     </span>
-                    <span className="text-xs text-ink-muted">/mo</span>
-                    {billingCycle === 'annual' && (
+                    <span className="text-xs text-ink-muted">{plan.billingInterval === 'one-time' ? 'one-time' : '/mo'}</span>
+                    {billingCycle === 'annual' && plan.billingInterval !== 'one-time' && (
                       <span className="text-[10px] text-emerald-700 font-bold ml-1.5">Billed annually</span>
                     )}
                   </div>
@@ -252,7 +255,7 @@ export default function CustomerPurchasePage() {
 
       <div className="p-4 rounded-xl bg-white border border-hairline flex items-center gap-3 font-mono text-xs text-ink-muted">
         <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-        <span>All orders include 18% GST Tax Invoices and automatic service provisioning upon verified payment.</span>
+        <span>All orders include 18% GST Tax Invoices and are set up by our team once payment is verified.</span>
       </div>
     </div>
   );

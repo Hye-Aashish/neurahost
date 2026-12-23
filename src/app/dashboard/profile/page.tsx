@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { User, CheckCircle2, Save, Lock, RefreshCw, AlertCircle } from 'lucide-react';
+import TwoFactorSettings from '@/components/TwoFactorSettings';
 
 const INDIAN_STATES = [
   'Maharashtra',
@@ -120,8 +121,8 @@ export default function ProfileDashboardPage() {
       return;
     }
 
-    if (newPass.length < 6) {
-      setPassError('New password must be at least 6 characters.');
+    if (newPass.length < 8) {
+      setPassError('New password must be at least 8 characters.');
       return;
     }
 
@@ -372,10 +373,10 @@ export default function ProfileDashboardPage() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
-              placeholder="Min 6 characters"
+              placeholder="Min 8 characters"
               className="w-full px-3 py-2 rounded-lg bg-neutral-surface border border-hairline text-ink focus:border-crimson focus:outline-none"
             />
           </div>
@@ -385,7 +386,7 @@ export default function ProfileDashboardPage() {
             <input
               type="password"
               required
-              minLength={6}
+              minLength={8}
               value={confirmPass}
               onChange={(e) => setConfirmPass(e.target.value)}
               placeholder="Re-enter new password"
@@ -404,6 +405,8 @@ export default function ProfileDashboardPage() {
           </button>
         </div>
       </form>
+
+      <TwoFactorSettings />
     </div>
   );
 }

@@ -1,7 +1,12 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { demoPasswordFor, isPublicDemoPassword } from '@/lib/demo-accounts';
+import { decryptVaultSecret, verifyTotpCode } from '@/lib/nexdeploy/crypto';
 import {
-  signToken,
+  SESSION_COOKIE,
+  createSession,
+  recordLogin,
+  sessionCookieOptions,
   hashPassword,
   verifyPassword,
   checkRateLimit,
@@ -10,13 +15,6 @@ import {
   isPlainString,
   isValidEmail,
 } from '@/lib/auth';
-
-const LEGACY_DEMO_PASSWORDS: Record<string, string> = {
-  'admin@neurahost.in': 'admin123',
-  'rahul@vermatech.in': 'client123',
-  'sneha@payindic.com': 'client123',
-  'vikram@urbanbazaar.in': 'client123',
-};
 
 export async function POST(request: Request) {
   try {
@@ -32,7 +30,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { email, password, portalType } = body;
+    const { email, password, portalType, totpCode } = body;
 
     if (!isValidEmail(email) || !isPlainString(password, 200) || !password) {
       return NextResponse.json(
@@ -42,9 +40,27 @@ export async function POST(request: Request) {
     }
 
     const cleanEmail = email.trim().toLowerCase();
+    // The client address can be forged through proxy headers, so also limit per account.
+    const accountKey = `login_acct_${cleanEmail}`;
+    if (!checkRateLimit(accountKey, 10, 5 * 60 * 1000).allowed) {
+      return NextResponse.json(
+        { error: 'Too many login attempts. Please wait 5 minutes before trying again.' },
+        { status: 429 }
+      );
+    }
     const user = await db.getUserByEmail(cleanEmail);
 
     if (!user) {
+      await recordLogin(request, { userId: '', email: cleanEmail, success: false, reason: 'Unknown account' });
+      return NextResponse.json(
+        { error: 'Invalid email or password' },
+        { status: 401 }
+      );
+    }
+
+    const storedCredential = user.password || demoPasswordFor(cleanEmail);
+    if (!verifyPassword(password, storedCredential)) {
+      await recordLogin(request, { userId: user.id, email: cleanEmail, success: false, reason: 'Wrong password' });
       return NextResponse.json(
         { error: 'Invalid email or password' },
         { status: 401 }
@@ -58,14 +74,23 @@ export async function POST(request: Request) {
       );
     }
 
-    const storedCredential = user.password || LEGACY_DEMO_PASSWORDS[cleanEmail] || '';
-    const isPasswordValid = verifyPassword(password, storedCredential);
-
-    if (!isPasswordValid) {
+    if (process.env.NODE_ENV === 'production' && user.role === 'admin' && isPublicDemoPassword(password)) {
+      await recordLogin(request, { userId: user.id, email: cleanEmail, success: false, reason: 'Public demo password' });
       return NextResponse.json(
-        { error: 'Invalid email or password' },
-        { status: 401 }
+        { error: 'This account still uses a public demo password. Set a new one with "npm run admin:set-password".' },
+        { status: 403 }
       );
+    }
+
+    const needsTotp = Boolean(user.twoFactorEnabled && user.totpSecretEnc);
+    if (needsTotp) {
+      if (!totpCode) {
+        return NextResponse.json({ success: false, requiresTwoFactor: true, error: 'Enter your 6-digit authenticator code' });
+      }
+      if (!isPlainString(totpCode, 10) || !verifyTotpCode(decryptVaultSecret(user.totpSecretEnc), totpCode)) {
+        await recordLogin(request, { userId: user.id, email: cleanEmail, success: false, reason: 'Wrong 2FA code' });
+        return NextResponse.json({ error: 'Invalid authenticator code', requiresTwoFactor: true }, { status: 401 });
+      }
     }
 
     // Transparently upgrade plaintext or missing seed passwords to salted PBKDF2 SHA-512
@@ -74,13 +99,10 @@ export async function POST(request: Request) {
     }
 
     resetRateLimit(rateLimitKey);
+    resetRateLimit(accountKey);
 
-    const token = signToken({
-      id: user.id,
-      role: user.role,
-      name: user.name,
-      email: user.email,
-    });
+    const { token, maxAgeSec } = await createSession(user, request);
+    await recordLogin(request, { userId: user.id, email: cleanEmail, success: true, twoFactorUsed: needsTotp });
 
     const response = NextResponse.json({
       success: true,
@@ -97,13 +119,7 @@ export async function POST(request: Request) {
       },
     });
 
-    response.cookies.set('nh_session', token, {
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-    });
+    response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(maxAgeSec));
 
     await db.addLog({
       type: 'auth',

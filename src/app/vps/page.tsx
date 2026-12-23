@@ -1,12 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import DynamicCategoryPlans from '@/components/DynamicCategoryPlans';
-import { Terminal } from 'lucide-react';
 
 const OS_OPTIONS = ['Ubuntu 24.04 LTS', 'Debian 12', 'AlmaLinux 9', 'Rocky Linux 9', 'Arch Linux'];
 
@@ -29,7 +28,7 @@ export default function VPSHostingPage() {
               High-frequency NVMe Cloud VPS with dedicated vCPUs
             </h1>
             <p className="font-body text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed mb-8">
-              Zero noisy neighbors. Dedicated KVM compute, Gen4 NVMe RAID-10 arrays, and 10Gbps direct NIXI peering in Mumbai BOM-1. Full root SSH access in 45 seconds.
+              Zero noisy neighbors. Dedicated KVM compute, Gen4 NVMe RAID-10 arrays, and 10Gbps direct NIXI peering in Mumbai BOM-1. Full root SSH access.
             </p>
 
             {/* OS Selector Pills */}

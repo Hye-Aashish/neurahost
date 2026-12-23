@@ -12,17 +12,13 @@ export async function POST(
     const { session } = auth;
 
     const body = await request.json();
-    const { text, author } = body;
+    const { text } = body;
 
     if (!isPlainString(text, 2000) || !text.trim()) {
       return NextResponse.json({ error: 'Note text is required' }, { status: 400 });
     }
 
-    const updated = await db.addCrmNote(
-      params.id,
-      text.trim(),
-      isPlainString(author, 100) && author.trim() ? author.trim() : session.name
-    );
+    const updated = await db.addCrmNote(params.id, text.trim(), session.name);
     if (!updated) {
       return NextResponse.json({ error: 'Client not found' }, { status: 404 });
     }

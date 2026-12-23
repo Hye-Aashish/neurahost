@@ -5,23 +5,15 @@ import {
   Globe,
   Plus,
   Trash2,
-  Settings,
-  Lock,
-  ShieldCheck,
-  RefreshCw,
+  Settings, RefreshCw,
   Search,
-  CheckCircle2,
-  AlertCircle,
-  X,
+  CheckCircle2, X,
   Edit,
-  ArrowRight,
-  User,
-  Calendar,
-  Check,
-  Server,
-  Layers,
+  ArrowRight
 } from 'lucide-react';
-import { DomainItem, DnsRecord } from '@/lib/db';
+import Link from 'next/link';
+import type { DomainItem, DnsRecord, User as PortalUser } from '@/lib/db';
+import { addMonthsToDate } from '@/lib/billing-cycle';
 
 export default function AdminDomainsPage() {
   const [domains, setDomains] = useState<DomainItem[]>([]);
@@ -38,17 +30,15 @@ export default function AdminDomainsPage() {
 
   // Add Domain Form
   const [newDomain, setNewDomain] = useState('');
-  const [targetClient, setTargetClient] = useState('Rahul Verma');
+  const [targetClient, setTargetClient] = useState('');
+  const [clients, setClients] = useState<PortalUser[]>([]);
+  const [cloudflareZones, setCloudflareZones] = useState<string[]>([]);
   const [regDate, setRegDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [expDate, setExpDate] = useState(() => {
-    const d = new Date();
-    d.setFullYear(d.getFullYear() + 1);
-    return d.toISOString().split('T')[0];
-  });
-  const [whoisProtected, setWhoisProtected] = useState(true);
-  const [autoRenewActive, setAutoRenewActive] = useState(true);
-  const [nsPrimary, setNsPrimary] = useState('ns1.neurahost.in');
-  const [nsSecondary, setNsSecondary] = useState('ns2.neurahost.in');
+  const [expDate, setExpDate] = useState(() => addMonthsToDate(new Date().toISOString().split('T')[0], 12));
+  const [whoisProtected, setWhoisProtected] = useState(false);
+  const [autoRenewActive, setAutoRenewActive] = useState(false);
+  const [nsPrimary, setNsPrimary] = useState('');
+  const [nsSecondary, setNsSecondary] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // DNS Form in Modal
@@ -80,7 +70,12 @@ export default function AdminDomainsPage() {
 
   useEffect(() => {
     fetchDomains();
+    const load = (url: string) => fetch(url).then((r) => r.json()).catch(() => ({}));
+    load('/api/users').then((d) => setClients((d.users || []).filter((u: PortalUser) => u.role === 'client')));
+    load('/api/nexdeploy/cloudflare').then((d) => setCloudflareZones((d.zones || []).map((z: { name: string }) => z.name)));
   }, []);
+
+  const reportFailure = async (res: Response) => alert((await res.json().catch(() => ({}))).error || 'The change could not be saved.');
 
   const showNotification = (msg: string) => {
     setToastMsg(msg);
@@ -93,23 +88,18 @@ export default function AdminDomainsPage() {
     if (!newDomain.trim()) return;
 
     setIsSubmitting(true);
-    let userId = 'usr_rahul';
-    if (targetClient.toLowerCase().includes('sneha')) userId = 'usr_sneha';
-    if (targetClient.toLowerCase().includes('rohan')) userId = 'usr_rohan';
-
     try {
       const res = await fetch('/api/domains', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           domain: newDomain.trim(),
-          userId,
-          userName: targetClient,
+          userId: targetClient,
           registrationDate: regDate,
           expiryDate: expDate,
           whoisPrivacy: whoisProtected,
           autoRenew: autoRenewActive,
-          nameservers: [nsPrimary.trim(), nsSecondary.trim()],
+          nameservers: [nsPrimary.trim(), nsSecondary.trim()].filter(Boolean),
         }),
       });
       const data = await res.json();
@@ -117,11 +107,11 @@ export default function AdminDomainsPage() {
         setShowAddModal(false);
         setNewDomain('');
         fetchDomains();
-        showNotification(`Domain ${data.domain.domain} allocated to ${targetClient}.`);
+        showNotification(`Domain ${data.domain.domain} recorded for ${data.domain.userName}.`);
       } else {
         alert(data.error || 'Failed to add domain');
       }
-    } catch (err) {
+    } catch {
       alert('Network error adding domain');
     } finally {
       setIsSubmitting(false);
@@ -136,7 +126,7 @@ export default function AdminDomainsPage() {
       if (res.ok) {
         fetchDomains();
         showNotification(`Domain ${domainName} deleted.`);
-      }
+      } else await reportFailure(res);
     } catch (err) {
       console.error(err);
     }
@@ -168,7 +158,7 @@ export default function AdminDomainsPage() {
         setRecValue('');
         setRecPriority('');
         showNotification(`DNS Record (${recType}) added.`);
-      }
+      } else alert(data.error || 'The record could not be added.');
     } catch (err) {
       console.error(err);
     } finally {
@@ -210,7 +200,7 @@ export default function AdminDomainsPage() {
         setSelectedDomainForNs(null);
         fetchDomains();
         showNotification('Nameservers updated.');
-      }
+      } else await reportFailure(res);
     } catch (err) {
       console.error(err);
     } finally {
@@ -229,7 +219,7 @@ export default function AdminDomainsPage() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userName: selectedDomainForEdit.userName,
+          userId: selectedDomainForEdit.userId,
           status: selectedDomainForEdit.status,
           expiryDate: selectedDomainForEdit.expiryDate,
           autoRenew: selectedDomainForEdit.autoRenew,
@@ -240,7 +230,7 @@ export default function AdminDomainsPage() {
         setSelectedDomainForEdit(null);
         fetchDomains();
         showNotification('Domain configuration updated.');
-      }
+      } else await reportFailure(res);
     } catch (err) {
       console.error(err);
     } finally {
@@ -274,13 +264,14 @@ export default function AdminDomainsPage() {
         <div>
           <div className="text-xs font-mono font-semibold text-crimson uppercase tracking-wider mb-1 flex items-center gap-1.5">
             <Globe className="w-3.5 h-3.5" />
-            <span>ADMINISTRATIVE DOMAIN PROVISIONING &amp; DNS ENGINE</span>
+            <span>DOMAIN REGISTER</span>
           </div>
           <h1 className="font-display font-black text-2xl sm:text-3xl text-ink uppercase tracking-tight">
-            Domains &amp; Authoritative DNS
+            Domains
           </h1>
           <p className="font-body text-xs text-ink-muted mt-0.5">
-            Admin authoritative control: Provision, allocate domains to clients, configure nameservers, and manage DNS zone records.
+            A register of domains bought at your registrar: who they belong to and when they expire. Changes here are not sent to the registrar. Edit live DNS records on the{' '}
+            <Link href="/admin/cloudflare" className="text-crimson underline">Cloudflare page</Link>.
           </p>
         </div>
 
@@ -298,7 +289,7 @@ export default function AdminDomainsPage() {
             className="btn-primary text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-sm"
           >
             <Plus className="w-4 h-4" />
-            <span>+ Allocate Domain to Client</span>
+            <span>Record a Domain</span>
           </button>
         </div>
       </div>
@@ -308,7 +299,7 @@ export default function AdminDomainsPage() {
         <div className="card-clean p-4 bg-white border border-hairline rounded-xl shadow-xs">
           <span className="text-ink-muted uppercase block text-[10px]">Total Managed Domains</span>
           <div className="font-display font-bold text-2xl text-ink mt-0.5">{domains.length}</div>
-          <span className="text-[10px] text-ink-muted">Active Domains</span>
+          <span className="text-[10px] text-ink-muted">All records</span>
         </div>
 
         <div className="card-clean p-4 bg-white border border-hairline rounded-xl shadow-xs">
@@ -318,11 +309,11 @@ export default function AdminDomainsPage() {
         </div>
 
         <div className="card-clean p-4 bg-white border border-hairline rounded-xl shadow-xs">
-          <span className="text-ink-muted uppercase block text-[10px]">WHOIS Privacy Guards</span>
+          <span className="text-ink-muted uppercase block text-[10px]">WHOIS Privacy</span>
           <div className="font-display font-bold text-2xl text-emerald-700 mt-0.5">
-            {domains.filter((d) => d.whoisPrivacy).length} Protected
+            {domains.filter((d) => d.whoisPrivacy).length}
           </div>
-          <span className="text-[10px] text-ink-muted">ICANN Masking Active</span>
+          <span className="text-[10px] text-ink-muted">As recorded</span>
         </div>
 
         <div className="card-clean p-4 bg-white border border-hairline rounded-xl shadow-xs">
@@ -383,7 +374,7 @@ export default function AdminDomainsPage() {
               onClick={() => setShowAddModal(true)}
               className="text-crimson font-bold hover:underline"
             >
-              Allocate a new domain now &rarr;
+              Record a domain &rarr;
             </button>
           </div>
         ) : (
@@ -431,7 +422,7 @@ export default function AdminDomainsPage() {
                         </span>
                         {d.whoisPrivacy && (
                           <span className="block text-[10px] text-emerald-700 font-semibold">
-                            ✓ WHOIS Protected
+                            WHOIS privacy
                           </span>
                         )}
                       </div>
@@ -441,7 +432,7 @@ export default function AdminDomainsPage() {
                         <button
                           onClick={() => setSelectedDomainForDns(d)}
                           className="btn-primary text-xs py-1 px-2.5 flex items-center gap-1 shadow-xs"
-                          title="Open Authoritative DNS Zone Editor"
+                          title="DNS notes"
                         >
                           <Settings className="w-3 h-3" />
                           <span>DNS</span>
@@ -450,11 +441,11 @@ export default function AdminDomainsPage() {
                         <button
                           onClick={() => {
                             setSelectedDomainForNs(d);
-                            setNs1Input(d.nameservers?.[0] || 'ns1.neurahost.in');
-                            setNs2Input(d.nameservers?.[1] || 'ns2.neurahost.in');
+                            setNs1Input(d.nameservers?.[0] || '');
+                            setNs2Input(d.nameservers?.[1] || '');
                           }}
                           className="btn-secondary text-xs py-1 px-2.5"
-                          title="Change Nameservers"
+                          title="Record the nameservers"
                         >
                           NS
                         </button>
@@ -493,8 +484,8 @@ export default function AdminDomainsPage() {
           >
             <div className="flex items-center justify-between pb-3 border-b border-hairline">
               <div>
-                <span className="text-[11px] font-mono font-bold text-crimson uppercase">DOMAIN PROVISIONING</span>
-                <h3 className="font-display font-bold text-xl text-ink">Allocate Domain to Client</h3>
+                <span className="text-[11px] font-mono font-bold text-crimson uppercase">DOMAIN REGISTER</span>
+                <h3 className="font-display font-bold text-xl text-ink">Record a Domain</h3>
               </div>
               <button
                 type="button"
@@ -519,20 +510,19 @@ export default function AdminDomainsPage() {
               </div>
 
               <div>
-                <label className="block text-ink font-semibold mb-1">Assign to Client *</label>
+                <label className="block text-ink font-semibold mb-1">Customer</label>
                 <select
                   value={targetClient}
                   onChange={(e) => setTargetClient(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg bg-neutral-surface border border-hairline text-ink font-semibold focus:border-crimson focus:outline-none"
                 >
-                  <option value="Rahul Verma">Rahul Verma (VermaTech LLP)</option>
-                  <option value="Sneha Kapoor">Sneha Kapoor (UrbanBazaar India)</option>
-                  <option value="Rohan Mehta">Rohan Mehta (PayIndic Fintech)</option>
-                  <option value="Vikramaditya Rao">Vikramaditya Rao (InfraGlobal)</option>
-                  <option value="Unallocated Stock">NeuraHost Inventory (Unallocated)</option>
+                  <option value="">No customer (own domain)</option>
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name} ({c.email})</option>
+                  ))}
                 </select>
                 <span className="text-[10px] text-ink-muted mt-1 block">
-                  Only the assigned client will see this domain in their user panel.
+                  The customer sees this domain under Domains in the dashboard.
                 </span>
               </div>
 
@@ -586,7 +576,7 @@ export default function AdminDomainsPage() {
                     onChange={(e) => setWhoisProtected(e.target.checked)}
                     className="rounded text-crimson"
                   />
-                  <span>Enable WHOIS Identity Privacy Guard</span>
+                  <span>WHOIS privacy is on at the registrar</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -596,7 +586,7 @@ export default function AdminDomainsPage() {
                     onChange={(e) => setAutoRenewActive(e.target.checked)}
                     className="rounded text-crimson"
                   />
-                  <span>Enable Client Auto-Renew</span>
+                  <span>Auto-renew is on at the registrar</span>
                 </label>
               </div>
             </div>
@@ -614,7 +604,7 @@ export default function AdminDomainsPage() {
                 disabled={isSubmitting}
                 className="btn-primary text-xs py-2 px-5 flex items-center gap-1.5 shadow-sm"
               >
-                <span>{isSubmitting ? 'Provisioning...' : 'Allocate & Save Domain'}</span>
+                <span>{isSubmitting ? 'Saving...' : 'Save Domain'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -629,7 +619,7 @@ export default function AdminDomainsPage() {
             <div className="flex items-center justify-between pb-4 border-b border-hairline">
               <div>
                 <span className="text-[11px] font-mono font-bold text-crimson uppercase tracking-wider">
-                  AUTHORITATIVE DNS ZONE MANAGER
+                  DNS NOTES
                 </span>
                 <h2 className="font-display font-black text-2xl text-ink">
                   {selectedDomainForDns.domain}
@@ -646,10 +636,22 @@ export default function AdminDomainsPage() {
               </button>
             </div>
 
+            {cloudflareZones.includes(selectedDomainForDns.domain) ? (
+              <p className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-ink">
+                This domain is connected to Cloudflare. Change its live records on the{' '}
+                <Link href="/admin/cloudflare" className="text-crimson underline font-bold">Cloudflare page</Link>.
+              </p>
+            ) : (
+              <p className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                These records are notes and do not change live DNS. Make the change at the DNS provider, or connect the domain on the{' '}
+                <Link href="/admin/cloudflare" className="underline font-bold">Cloudflare page</Link> to edit live records from here.
+              </p>
+            )}
+
             {/* ADD RECORD FORM */}
             <form onSubmit={handleAddDnsRecord} className="p-4 rounded-xl bg-neutral-surface border border-hairline space-y-3 font-mono text-xs">
               <span className="font-bold text-ink block uppercase text-[11px] tracking-wider">
-                + Add Authoritative DNS Record
+                + Add a record
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
@@ -688,7 +690,7 @@ export default function AdminDomainsPage() {
                     required
                     value={recValue}
                     onChange={(e) => setRecValue(e.target.value)}
-                    placeholder="103.182.204.14 or mail.server.in"
+                    placeholder="203.0.113.10 or mail.example.in"
                     className="w-full px-2.5 py-2 rounded-lg bg-white border border-hairline text-ink focus:border-crimson focus:outline-none"
                   />
                 </div>
@@ -868,15 +870,17 @@ export default function AdminDomainsPage() {
               <div>
                 <label className="block text-ink font-semibold mb-1">Reassign Client</label>
                 <select
-                  value={selectedDomainForEdit.userName}
-                  onChange={(e) => setSelectedDomainForEdit({ ...selectedDomainForEdit, userName: e.target.value })}
+                  value={selectedDomainForEdit.userId}
+                  onChange={(e) => setSelectedDomainForEdit({ ...selectedDomainForEdit, userId: e.target.value })}
                   className="w-full px-3 py-2 rounded-lg bg-neutral-surface border border-hairline text-ink focus:border-crimson focus:outline-none"
                 >
-                  <option value="Rahul Verma">Rahul Verma</option>
-                  <option value="Sneha Kapoor">Sneha Kapoor</option>
-                  <option value="Rohan Mehta">Rohan Mehta</option>
-                  <option value="Vikramaditya Rao">Vikramaditya Rao</option>
-                  <option value="Unallocated Stock">Unallocated Stock</option>
+                  <option value="">No customer (own domain)</option>
+                  {selectedDomainForEdit.userId && !clients.some((c) => c.id === selectedDomainForEdit.userId) && (
+                    <option value={selectedDomainForEdit.userId}>{selectedDomainForEdit.userName}</option>
+                  )}
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name} ({c.email})</option>
+                  ))}
                 </select>
               </div>
 
@@ -912,7 +916,7 @@ export default function AdminDomainsPage() {
                     onChange={(e) => setSelectedDomainForEdit({ ...selectedDomainForEdit, whoisPrivacy: e.target.checked })}
                     className="rounded text-crimson"
                   />
-                  <span>WHOIS Privacy Guard</span>
+                  <span>WHOIS privacy is on at the registrar</span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">
@@ -922,7 +926,7 @@ export default function AdminDomainsPage() {
                     onChange={(e) => setSelectedDomainForEdit({ ...selectedDomainForEdit, autoRenew: e.target.checked })}
                     className="rounded text-crimson"
                   />
-                  <span>Auto-Renew Enabled</span>
+                  <span>Auto-renew is on at the registrar</span>
                 </label>
               </div>
             </div>

@@ -8,18 +8,12 @@ import {
   CheckCircle2,
   X,
   Trash2,
-  RefreshCw,
-  Clock,
-  Sparkles,
-  TrendingUp,
-  Percent,
-  IndianRupee,
-  ShieldCheck,
-  AlertCircle,
-  Copy,
-  Check,
+  RefreshCw, Sparkles,
+  TrendingUp, Copy,
+  Check
 } from 'lucide-react';
 import { Coupon } from '@/lib/db';
+import { api } from '@/components/portal-ui';
 
 export default function AdminCouponsPage() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -35,8 +29,8 @@ export default function AdminCouponsPage() {
   const [discountType, setDiscountType] = useState<Coupon['discountType']>('percentage');
   const [discountValue, setDiscountValue] = useState<number>(20);
   const [minOrderValue, setMinOrderValue] = useState<number>(300);
-  const [maxUsageLimit, setMaxUsageLimit] = useState<number>(250);
-  const [expiryDate, setExpiryDate] = useState('2027-12-31');
+  const [maxUsageLimit, setMaxUsageLimit] = useState('');
+  const [expiryDate, setExpiryDate] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -70,73 +64,52 @@ export default function AdminCouponsPage() {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const handleToggleActive = async (coupon: Coupon) => {
+  const attempt = async (fn: () => Promise<string>) => {
     try {
-      const res = await fetch('/api/coupons', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: coupon.id, isActive: !coupon.isActive }),
-      });
-      if (res.ok) {
-        triggerToast(`Coupon ${coupon.code} ${!coupon.isActive ? 'activated' : 'disabled'}.`);
-        fetchCoupons();
-      }
-    } catch (err) {
-      console.error(err);
+      triggerToast(await fn());
+      fetchCoupons();
+      return true;
+    } catch (err: any) {
+      triggerToast(err.message);
+      return false;
     }
   };
 
-  const handleDelete = async (id: string, cCode: string) => {
+  const handleToggleActive = (coupon: Coupon) =>
+    attempt(async () => {
+      await api('/api/coupons', { id: coupon.id, isActive: !coupon.isActive }, 'PATCH');
+      return `Coupon ${coupon.code} ${!coupon.isActive ? 'activated' : 'disabled'}.`;
+    });
+
+  const handleDelete = (id: string, cCode: string) => {
     if (!confirm(`Are you sure you want to permanently delete coupon "${cCode}"?`)) return;
-    try {
-      const res = await fetch(`/api/coupons?id=${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        triggerToast(`Coupon ${cCode} removed from database.`);
-        fetchCoupons();
-      }
-    } catch (err) {
-      console.error(err);
-    }
+    return attempt(async () => {
+      await api(`/api/coupons?id=${encodeURIComponent(id)}`, undefined, 'DELETE');
+      return `Coupon ${cCode} deleted.`;
+    });
   };
 
   const handleCreateCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!code || !discountValue) return;
-
     setSubmitting(true);
-    try {
-      const res = await fetch('/api/coupons', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code: code.trim().toUpperCase(),
-          discountType,
-          discountValue: Number(discountValue),
-          minOrderValueINR: Number(minOrderValue) || 0,
-          maxUsageLimit: Number(maxUsageLimit) || 500,
-          expiryDate,
-          isActive,
-        }),
+    const ok = await attempt(async () => {
+      const { coupon } = await api('/api/coupons', {
+        code: code.trim().toUpperCase(),
+        discountType,
+        discountValue: Number(discountValue),
+        minOrderValueINR: Number(minOrderValue) || 0,
+        maxUsageLimit: maxUsageLimit ? Number(maxUsageLimit) : undefined,
+        expiryDate: expiryDate || undefined,
+        isActive,
       });
-
-      const data = await res.json();
-      if (res.ok && data.success) {
-        triggerToast(`Coupon "${data.coupon.code}" created and published!`);
-        setShowAddModal(false);
-        setCode('');
-        setDiscountValue(20);
-        setMinOrderValue(300);
-        fetchCoupons();
-      } else {
-        alert(data.error || 'Failed to create coupon');
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSubmitting(false);
+      return `Coupon "${coupon.code}" created.`;
+    });
+    setSubmitting(false);
+    if (ok) {
+      setShowAddModal(false);
+      setCode('');
     }
   };
-
   const filteredCoupons = coupons.filter((c) => {
     const matchesSearch = c.code.toLowerCase().includes(search.toLowerCase());
     const matchesStatus =
@@ -146,6 +119,9 @@ export default function AdminCouponsPage() {
     return matchesSearch && matchesStatus;
   });
 
+  const biggest = coupons
+    .filter((c) => c.isActive && c.discountType === 'percentage')
+    .sort((a, b) => b.discountValue - a.discountValue)[0];
   const totalUsages = coupons.reduce((acc, c) => acc + (c.timesUsed || 0), 0);
   const activeCount = coupons.filter((c) => c.isActive).length;
 
@@ -154,7 +130,7 @@ export default function AdminCouponsPage() {
       {/* TOAST ALERT */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 p-4 rounded-xl bg-ink text-white shadow-2xl border border-white/10 flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          
           <span className="text-xs font-mono font-medium">{toastMsg}</span>
         </div>
       )}
@@ -228,8 +204,8 @@ export default function AdminCouponsPage() {
             <span>MAX DISCOUNT</span>
             <Sparkles className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="font-display font-bold text-2xl text-ink">50% OFF</div>
-          <span className="text-[10px] text-ink-muted">DIWALI50 Festive</span>
+          <div className="font-display font-bold text-2xl text-ink">{biggest ? `${biggest.discountValue}% OFF` : '—'}</div>
+          <span className="text-[10px] text-ink-muted">{biggest?.code || 'No active percentage code'}</span>
         </div>
       </div>
 
@@ -279,7 +255,7 @@ export default function AdminCouponsPage() {
             const isPercent = cpn.discountType === 'percentage';
             const usagePercent = Math.min(
               100,
-              Math.round(((cpn.timesUsed || 0) / (cpn.maxUsageLimit || 100)) * 100)
+              Math.round(((cpn.timesUsed || 0) / (cpn.maxUsageLimit || Infinity)) * 100)
             );
 
             return (
@@ -372,7 +348,7 @@ export default function AdminCouponsPage() {
                   <div className="flex justify-between text-ink-muted">
                     <span>Redemptions:</span>
                     <span className="text-ink font-bold">
-                      {cpn.timesUsed || 0} / {cpn.maxUsageLimit || '∞'} ({usagePercent}%)
+                      {cpn.timesUsed || 0} / {cpn.maxUsageLimit || '∞'} {cpn.maxUsageLimit ? `(${usagePercent}%)` : ''}
                     </span>
                   </div>
                   <div className="w-full h-1.5 bg-neutral-surface rounded-full overflow-hidden border border-hairline">
@@ -473,7 +449,8 @@ export default function AdminCouponsPage() {
                     type="number"
                     min="1"
                     value={maxUsageLimit}
-                    onChange={(e) => setMaxUsageLimit(Number(e.target.value))}
+                    placeholder="No limit"
+                    onChange={(e) => setMaxUsageLimit(e.target.value)}
                     className="w-full h-10 px-3 rounded-lg bg-neutral-surface border border-hairline text-ink focus:outline-none focus:border-crimson"
                   />
                 </div>
@@ -481,7 +458,7 @@ export default function AdminCouponsPage() {
 
               {/* EXPIRY DATE */}
               <div>
-                <label className="block text-ink font-semibold mb-1">Expiry Date</label>
+                <label className="block text-ink font-semibold mb-1">Expiry Date (empty = no expiry)</label>
                 <input
                   type="date"
                   value={expiryDate}

@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || 'neurahost-jwt-hmac-sha256-production-salt-2026-v991';
+import { readSessionSecret } from '@/lib/secrets';
 
-const BLOCKED_CUSTOMER_ROUTES = ['/dashboard/domains', '/dashboard/security', '/dashboard/backups'];
+const BLOCKED_CUSTOMER_ROUTES = ['/dashboard/security', '/dashboard/backups'];
 
 function base64UrlToUint8Array(base64url: string): Uint8Array {
   const base64 = base64url.replace(/-/g, '+').replace(/_/g, '/');
@@ -30,11 +29,14 @@ async function verifyEdgeSessionToken(cookieValue?: string): Promise<{
   const [payloadPart, sigPart] = parts;
   if (!payloadPart || !sigPart) return null;
 
+  const secret = readSessionSecret();
+  if (!secret) return null;
+
   try {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey(
       'raw',
-      encoder.encode(SESSION_SECRET),
+      encoder.encode(secret),
       { name: 'HMAC', hash: 'SHA-256' },
       false,
       ['verify']

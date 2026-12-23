@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
-import { Search, CheckCircle2, RefreshCw, Globe, ArrowRight } from 'lucide-react';
+import { Search, CheckCircle2, XCircle, RefreshCw, Globe, ArrowRight } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { PlanItem } from '@/lib/db';
 
@@ -16,11 +16,12 @@ export default function DomainsPage() {
   const [loading, setLoading] = useState(true);
   const [searchResult, setSearchResult] = useState<null | {
     domain: string;
-    available: boolean;
+    status: 'available' | 'registered' | 'unknown';
     plan: PlanItem;
     price: number;
   }>(null);
   const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const addToCart = useAppStore((s) => s.addToCart);
 
   useEffect(() => {
@@ -39,36 +40,40 @@ export default function DomainsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const matchDomainPlan = (formatted: string): PlanItem | undefined => {
-    const ext = formatted.includes('.') ? `.${formatted.split('.').slice(1).join('.')}` : '.in';
-    return (
-      domainPlans.find((p) => p.name.toLowerCase().includes(ext.toLowerCase())) ||
-      domainPlans[0]
-    );
+  const planFor = (domain: string): PlanItem | undefined => {
+    const ext = `.${domain.split('.').slice(1).join('.')}`;
+    return domainPlans.find((p) => p.name.toLowerCase().split(/[^a-z0-9.]+/).includes(ext));
   };
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchTerm.trim() || domainPlans.length === 0) return;
 
     setIsSearching(true);
-    setTimeout(() => {
-      setIsSearching(false);
-      const clean = searchTerm.toLowerCase().trim().replace(/^https?:\/\//, '');
-      const formatted = clean.includes('.') ? clean : `${clean}.in`;
-      const plan = matchDomainPlan(formatted);
-      if (!plan) return;
-      const annualRate = plan.priceAnnualMonthly
-        ? plan.priceAnnualMonthly * 12
-        : plan.priceMonthly * 12;
-
+    setSearchError(null);
+    setSearchResult(null);
+    try {
+      const typed = searchTerm.trim();
+      const query = typed.includes('.') ? typed : `${typed}.in`;
+      const res = await fetch(`/api/domains/check?domain=${encodeURIComponent(query)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      const plan = planFor(data.domain);
+      if (!plan) {
+        setSearchError(`We do not sell this extension yet. Available packages are listed below.`);
+        return;
+      }
       setSearchResult({
-        domain: formatted,
-        available: true,
+        domain: data.domain,
+        status: data.status,
         plan,
         price: plan.priceAnnualMonthly || plan.priceMonthly,
       });
-    }, 250);
+    } catch (err) {
+      setSearchError((err instanceof Error && err.message) || 'The domain could not be checked. Please try again.');
+    } finally {
+      setIsSearching(false);
+    }
   };
 
   const handleClaimDomain = () => {
@@ -93,7 +98,7 @@ export default function DomainsPage() {
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-surface border border-hairline text-xs font-mono font-medium text-crimson mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-crimson" />
-              ICANN &amp; INRegistry Accredited
+              Live registry availability check
             </div>
             <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl text-ink tracking-tight mb-4 leading-tight">
               Search and register domains with zero markups
@@ -126,22 +131,35 @@ export default function DomainsPage() {
               </button>
             </form>
 
+            {searchError && <p role="alert" className="text-xs text-crimson max-w-xl">{searchError}</p>}
+
             {searchResult && (
               <div className="p-4 rounded-lg bg-neutral-surface border border-hairline flex items-center justify-between max-w-xl animate-in fade-in duration-150">
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+                  {searchResult.status === 'available' ? (
+                    <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+                  ) : (
+                    <XCircle className="w-5 h-5 text-ink-muted shrink-0" />
+                  )}
                   <div>
                     <span className="text-sm font-semibold text-ink">
-                      {searchResult.domain} — {searchResult.plan.name}
+                      {searchResult.domain}{' '}
+                      {searchResult.status === 'available'
+                        ? 'is available'
+                        : searchResult.status === 'registered'
+                          ? 'is already registered'
+                          : ': availability could not be confirmed'}
                     </span>
                     <span className="text-xs font-mono text-ink-muted block">
                       ₹{(searchResult.price * 12).toLocaleString('en-IN')}/yr (₹{searchResult.price}/mo) + 18% GST
                     </span>
                   </div>
                 </div>
-                <button onClick={handleClaimDomain} className="btn-primary text-xs h-8 px-3">
-                  Add to Cart
-                </button>
+                {searchResult.status === 'available' && (
+                  <button onClick={handleClaimDomain} className="btn-primary text-xs h-8 px-3">
+                    Add to Cart
+                  </button>
+                )}
               </div>
             )}
           </div>

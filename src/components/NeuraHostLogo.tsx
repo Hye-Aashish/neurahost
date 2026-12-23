@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
 import Image from 'next/image';
+import { useBranding } from './BrandingProvider';
 
 interface NeuraHostLogoProps {
   className?: string;
@@ -15,6 +15,18 @@ export default function NeuraHostLogo({
   height = 36,
 }: NeuraHostLogoProps) {
   const src = variant === 'light' ? '/logo-light.png' : '/logo.png';
+
+  const { logoUrl, platformName } = useBranding();
+
+  if (logoUrl) {
+    return (
+      <div className={`inline-flex items-center select-none ${className}`}>
+        {/* A custom logo can live on any host, which next/image does not allow. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={logoUrl} alt={platformName || 'Logo'} className="w-auto object-contain" style={{ height, maxWidth: height * 6 }} />
+      </div>
+    );
+  }
 
   return (
     <div className={`inline-flex items-center select-none ${className}`}>

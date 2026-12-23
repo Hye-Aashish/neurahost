@@ -16,36 +16,119 @@ import {
   Menu,
   ExternalLink,
   LogOut,
-  Layers,
-  Sparkles,
   Shield,
   TicketPercent,
   ArrowLeftRight,
   Calendar,
   Globe,
+  HardDrive,
+  FolderGit2,
+  GitBranch,
+  Rocket,
+  Cloud,
+  Lock,
+  Network,
+  Database,
+  KeyRound,
+  FolderOpen,
+  Terminal,
+  ShieldAlert,
+  HardDriveDownload,
+  Palette,
+  Settings,
+  ChevronDown,
+  ChevronRight,
 } from 'lucide-react';
 import NeuraHostLogo from '@/components/NeuraHostLogo';
 
-const NAV_ITEMS = [
-  { label: 'Overview', href: '/admin', icon: LayoutDashboard },
-  { label: 'Client CRM & Leads', href: '/admin/crm', icon: Users2, badge: 'CRM' },
-  { label: 'Vendor & Resale Hub', href: '/admin/reseller', icon: ArrowLeftRight, badge: 'Reseller' },
-  { label: 'Renewals & Expiry Calendar', href: '/admin/calendar', icon: Calendar, badge: 'Calendar' },
-  { label: 'Domains & DNS Manager', href: '/admin/domains', icon: Globe, badge: 'DNS' },
-  { label: 'Orders & GST Invoices', href: '/admin/orders', icon: ShoppingCart },
-  { label: 'Services & Pricing', href: '/admin/services', icon: Tag, badge: 'Catalog' },
-  { label: 'Coupons & Promos', href: '/admin/coupons', icon: TicketPercent, badge: 'Promo' },
-  { label: 'Cloud Servers & Fleet', href: '/admin/servers', icon: Server },
-  { label: 'Support Tickets', href: '/admin/tickets', icon: LifeBuoy, dynamicBadge: true },
-  { label: 'Engineers & Users', href: '/admin/users', icon: Shield },
-  { label: 'Audit Trail & Logs', href: '/admin/logs', icon: Activity },
+interface NavLinkItem {
+  label: string;
+  href: string;
+  icon: any;
+  badge?: string;
+  dynamicBadge?: boolean;
+}
+
+interface NavGroup {
+  id: string;
+  title: string;
+  items: NavLinkItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    id: 'command',
+    title: 'Command & Billing',
+    items: [
+      { label: 'Overview', href: '/admin', icon: LayoutDashboard },
+      { label: 'Client CRM & Leads', href: '/admin/crm', icon: Users2, badge: 'CRM' },
+      { label: 'Vendor & Resale Hub', href: '/admin/reseller', icon: ArrowLeftRight, badge: 'Reseller' },
+      { label: 'Renewals & Expiry Calendar', href: '/admin/calendar', icon: Calendar, badge: 'Calendar' },
+      { label: 'Domains & DNS Manager', href: '/admin/domains', icon: Globe, badge: 'DNS' },
+      { label: 'Orders & GST Invoices', href: '/admin/orders', icon: ShoppingCart },
+      { label: 'Services & Pricing', href: '/admin/services', icon: Tag, badge: 'Catalog' },
+      { label: 'Coupons & Promos', href: '/admin/coupons', icon: TicketPercent, badge: 'Promo' },
+      { label: 'Cloud Servers & Fleet', href: '/admin/servers', icon: Server },
+      { label: 'Support Tickets', href: '/admin/tickets', icon: LifeBuoy, dynamicBadge: true },
+      { label: 'Engineers & Users', href: '/admin/users', icon: Shield },
+      { label: 'Audit Trail & Logs', href: '/admin/logs', icon: Activity },
+    ],
+  },
+  {
+    id: 'deploy',
+    title: 'Infrastructure & CI/CD',
+    items: [
+      { label: 'VPS Fleet & SSH', href: '/admin/infrastructure', icon: HardDrive },
+      { label: 'Projects & Apps', href: '/admin/projects', icon: FolderGit2 },
+      { label: 'Git & Auto-Deploy', href: '/admin/git', icon: GitBranch },
+      { label: 'Deployments Queue', href: '/admin/deployments', icon: Rocket },
+      { label: 'Cloudflare DNS', href: '/admin/cloudflare', icon: Cloud },
+      { label: 'SSL Certificates', href: '/admin/ssl', icon: Lock },
+      { label: 'Port Manager', href: '/admin/ports', icon: Network },
+    ],
+  },
+  {
+    id: 'data',
+    title: 'Databases & Operations',
+    items: [
+      { label: 'Universal Databases', href: '/admin/databases', icon: Database },
+      { label: 'File Manager (SFTP)', href: '/admin/files', icon: FolderOpen },
+      { label: 'SSH Terminal', href: '/admin/terminal', icon: Terminal },
+      { label: 'Firewall (UFW)', href: '/admin/firewall', icon: ShieldAlert },
+      { label: 'Monitoring & Alerts', href: '/admin/monitoring', icon: Activity },
+      { label: 'Backups & Snapshots', href: '/admin/backups', icon: HardDriveDownload },
+    ],
+  },
+  {
+    id: 'security',
+    title: 'Security & Platform',
+    items: [
+      { label: 'Credential Vault', href: '/admin/vault', icon: KeyRound },
+      { label: 'RBAC & Permissions', href: '/admin/permissions', icon: Shield },
+      { label: 'White-Label Branding', href: '/admin/branding', icon: Palette },
+      { label: 'Platform Settings', href: '/admin/settings', icon: Settings },
+    ],
+  },
 ];
+
+const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openTicketsCount, setOpenTicketsCount] = useState<number | null>(null);
+  const [me, setMe] = useState<{ name: string; roleSlug?: string } | null>(null);
+  const [database, setDatabase] = useState<string | null>(null);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    command: true,
+    deploy: true,
+    data: true,
+    security: true,
+  });
+
+  const toggleGroup = (id: string) =>
+    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
 
   useEffect(() => {
     setMobileOpen(false);
@@ -56,14 +139,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     fetch('/api/auth/me')
       .then((r) => r.json())
       .then((data) => {
-        if (data.authenticated && data.user?.role !== 'admin') {
-          router.push('/admin/login');
-        }
+        if (data.user?.role !== 'admin') router.push('/admin/login');
+        else setMe(data.user);
       })
       .catch(() => {});
   }, [pathname, router]);
 
   useEffect(() => {
+    if (pathname === '/admin/login') return;
+    fetch('/api/status')
+      .then((r) => r.json())
+      .then((d) => setDatabase(d.database))
+      .catch(() => setDatabase('down'));
     const fetchTicketCount = async () => {
       try {
         const res = await fetch('/api/tickets');
@@ -108,15 +195,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
-        <div>
+        <div className="flex flex-col min-h-0 flex-1 overflow-hidden">
           {/* LOGO & ADMIN BADGE */}
-          <div className="h-16 px-6 border-b border-hairline flex items-center justify-between">
+          <div className="h-16 px-6 border-b border-hairline flex items-center justify-between shrink-0">
             <Link href="/" className="flex items-center gap-2">
               <NeuraHostLogo height={24} />
             </Link>
             <div className="flex items-center gap-1.5">
               <span className="px-2 py-0.5 rounded bg-crimson-tint text-crimson font-mono text-[10px] font-bold uppercase tracking-wider">
-                Admin CRM
+                {(me?.roleSlug || 'super_admin').replace(/_/g, ' ')}
               </span>
               <button
                 type="button"
@@ -128,62 +215,78 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
 
-          {/* TELEMETRY STATUS PILL */}
-          <div className="p-4 mx-4 my-3 rounded-lg bg-neutral-surface border border-hairline flex items-center justify-between text-xs font-mono">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          {/* DATABASE STATUS */}
+          {database && (
+            <div className="p-3 mx-4 my-3 rounded-lg bg-neutral-surface border border-hairline flex items-center justify-between text-xs shrink-0">
+              <span className="font-semibold text-ink">Database</span>
+              <span
+                title={database === 'local' ? 'MongoDB cannot be reached. Data is kept in local JSON files on this computer.' : undefined}
+                className={`text-[11px] px-1.5 py-0.5 rounded font-bold ${
+                  database === 'up' ? 'text-emerald-700 bg-emerald-50' : database === 'local' ? 'text-amber-800 bg-amber-50' : 'text-rose-700 bg-rose-50'
+                }`}
+              >
+                {database === 'up' ? 'Connected' : database === 'local' ? 'Local files' : 'Offline'}
               </span>
-              <span className="font-semibold text-ink">4 Cluster Nodes</span>
             </div>
-            <span className="text-[11px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-bold">
-              100% SLA
-            </span>
-          </div>
-
-          {/* NAVIGATION LINKS */}
-          <nav className="px-3 py-2 space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
+          )}
+          {/* NAVIGATION GROUPS */}
+          <nav className="px-3 pb-4 space-y-3 flex-1 overflow-y-auto">
+            {NAV_GROUPS.map((group) => {
+              const isOpen = openGroups[group.id] !== false;
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-md text-xs font-medium transition-colors ${
-                    isActive
-                      ? 'bg-crimson text-white font-semibold shadow-xs'
-                      : 'text-ink-muted hover:text-ink hover:bg-neutral-surface'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-ink-muted'}`} />
-                    <span>{item.label}</span>
-                  </div>
-                  {item.badge && (
-                    <span
-                      className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase font-bold ${
-                        isActive
-                          ? 'bg-white/20 text-white'
-                          : 'bg-neutral-surface text-ink-muted border border-hairline'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                  {item.dynamicBadge && openTicketsCount !== null && openTicketsCount > 0 && (
-                    <span
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold ${
-                        isActive
-                          ? 'bg-white text-crimson'
-                          : 'bg-crimson text-white animate-pulse'
-                      }`}
-                    >
-                      {openTicketsCount} Open
-                    </span>
-                  )}
-                </Link>
+                <div key={group.id} className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.id)}
+                    className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-ink-muted hover:text-ink"
+                  >
+                    <span>{group.title}</span>
+                    {isOpen ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
+                  </button>
+                  {isOpen &&
+                    group.items.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = pathname === item.href;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className={`flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors ${
+                            isActive
+                              ? 'bg-crimson text-white font-semibold shadow-xs'
+                              : 'text-ink-muted hover:text-ink hover:bg-neutral-surface'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-ink-muted'}`} />
+                            <span className="truncate">{item.label}</span>
+                          </div>
+                          {item.badge && (
+                            <span
+                              className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase font-bold shrink-0 ${
+                                isActive
+                                  ? 'bg-white/20 text-white'
+                                  : 'bg-neutral-surface text-ink-muted border border-hairline'
+                              }`}
+                            >
+                              {item.badge}
+                            </span>
+                          )}
+                          {item.dynamicBadge && openTicketsCount !== null && openTicketsCount > 0 && (
+                            <span
+                              className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                                isActive
+                                  ? 'bg-white text-crimson'
+                                  : 'bg-crimson text-white animate-pulse'
+                              }`}
+                            >
+                              {openTicketsCount} Open
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
+                </div>
               );
             })}
           </nav>
@@ -237,12 +340,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-md bg-neutral-surface border border-hairline text-xs font-mono">
-              <span className="w-2 h-2 rounded-full bg-crimson" />
-              <span className="font-medium text-ink">Admin Lead: Aditya Vardhan</span>
-              <span className="text-ink-muted">· BOM-1</span>
-            </div>
-
+            {me && (
+              <span className="hidden sm:inline-block px-3 py-1 rounded-md bg-neutral-surface border border-hairline text-xs font-medium text-ink">
+                {me.name}
+              </span>
+            )}
             <Link
               href="/dashboard"
               className="btn-secondary text-xs py-1.5 px-3 hidden md:inline-flex"

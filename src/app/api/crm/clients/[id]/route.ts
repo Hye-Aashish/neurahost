@@ -1,59 +1,39 @@
-import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { db } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { defined, money, requiredText, text } from '@/lib/api-schemas';
+import { adminRoute, ApiError, notFound, parse } from '@/lib/nexdeploy/admin-route';
 
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
+type Params = { id: string };
 
-    const client = await db.getCrmClientById(params.id);
-    if (!client) {
-      return NextResponse.json({ error: 'Client not found' }, { status: 404 });
-    }
-    return NextResponse.json({ success: true, client });
-  } catch {
-    return NextResponse.json({ error: 'Failed to fetch client' }, { status: 500 });
-  }
-}
+export const GET = adminRoute<Params>('billing', async (_ctx, { id }) => {
+  const client = await db.getCrmClientById(id);
+  if (!client) throw notFound('Client');
+  return { client };
+});
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
+const schema = z.object({
+  name: requiredText(120).optional(),
+  email: z.string().trim().toLowerCase().pipe(z.email()).optional(),
+  phone: text(32).optional(),
+  company: text(200).optional(),
+  gstin: text(32).toUpperCase().optional(),
+  city: text(120).optional(),
+  state: text(120).optional(),
+  stage: z.enum(['lead', 'contacted', 'proposal', 'active', 'vip', 'inactive']).optional(),
+  leadSource: text(120).optional(),
+  dealValueINR: money.optional(),
+  assignedRep: text(120).optional(),
+});
 
-    const body = await request.json();
-    const { id: _id, ...updates } = body;
-    const updated = await db.updateCrmClient(params.id, updates);
-    if (!updated) {
-      return NextResponse.json({ error: 'Client not found' }, { status: 404 });
-    }
-    return NextResponse.json({ success: true, client: updated });
-  } catch {
-    return NextResponse.json({ error: 'Failed to update client' }, { status: 500 });
-  }
-}
+export const PATCH = adminRoute<Params>('billing', async ({ body }, { id }) => {
+  const updates = defined(parse(schema, body));
+  if (Object.keys(updates).length === 0) throw new ApiError('Nothing to change');
+  const client = await db.updateCrmClient(id, updates);
+  if (!client) throw notFound('Client');
+  return { client };
+});
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
-
-    const success = await db.deleteCrmClient(params.id);
-    if (!success) {
-      return NextResponse.json({ error: 'Client not found' }, { status: 404 });
-    }
-    return NextResponse.json({ success: true, message: 'Client removed from CRM' });
-  } catch {
-    return NextResponse.json({ error: 'Failed to delete client' }, { status: 500 });
-  }
-}
+export const DELETE = adminRoute<Params>('billing', async (_ctx, { id }) => {
+  if (!(await db.deleteCrmClient(id))) throw notFound('Client');
+  return { message: 'Client removed from CRM' };
+});

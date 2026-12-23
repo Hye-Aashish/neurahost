@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
@@ -25,7 +24,7 @@ export default function TermsPage() {
           <div className="prose font-body text-sm text-ink leading-relaxed space-y-6">
             <h3 className="font-display font-black text-lg uppercase text-ink">1. Our Core Promise</h3>
             <p>
-              We provide rock-solid, high-speed hosting infrastructure from Indian Tier-4 data centres. We guarantee 99.9% network and hardware availability. If we fail our SLA, you receive service credits directly to your account.
+              We provide rock-solid, high-speed hosting infrastructure from Indian Tier-4 data centres. We guarantee 99.9% network and hardware availability. If we fail our SLA, you can claim service credits with a support ticket.
             </p>
 
             <h3 className="font-display font-black text-lg uppercase text-ink">2. Acceptable Use Policy</h3>
@@ -40,7 +39,7 @@ export default function TermsPage() {
 
             <h3 className="font-display font-black text-lg uppercase text-ink">4. Cancellation & Zero Lock-in</h3>
             <p>
-              You are free to cancel your services at any time via your client dashboard with zero penalty or early termination fees. We provide full backups of your data upon request.
+              You are free to cancel your services at any time with a support ticket, with zero penalty or early termination fees. We provide full backups of your data upon request.
             </p>
           </div>
         </div>

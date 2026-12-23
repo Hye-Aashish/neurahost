@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -9,9 +9,7 @@ import {
   X,
   ChevronDown,
   Server,
-  Cpu,
-  Globe,
-  Lock,
+  Cpu, Lock,
   Layers,
   ArrowRight,
   ShieldCheck,
@@ -21,7 +19,7 @@ import {
   Building2,
   MapPin,
   Phone,
-  Zap,
+  Zap
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import NeuraHostLogo from './NeuraHostLogo';
@@ -336,7 +334,7 @@ export default function Navbar() {
                         Mumbai Dedicated Racks
                       </h4>
                       <p className="text-xs text-ink-muted leading-relaxed">
-                        Pre-racked servers with instant automated provisioning and IPMI remote control.
+                        Pre-racked servers set up by our team, with IPMI remote control.
                       </p>
                     </div>
                     <Link
@@ -398,7 +396,7 @@ export default function Navbar() {
                           </span>
                         </div>
                         <p className="text-xs text-ink-muted leading-relaxed mt-0.5">
-                          Automated 256-bit Let's Encrypt and enterprise Sectigo Wildcard certificates.
+                          Automated 256-bit Let&apos;s Encrypt and enterprise Sectigo Wildcard certificates.
                         </p>
                       </div>
                     </Link>

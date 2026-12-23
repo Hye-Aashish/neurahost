@@ -1,7 +1,6 @@
 'use client';
 
-import React from 'react';
-import { Check, Info } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 const INCLUDED_FEATURES = [
   {

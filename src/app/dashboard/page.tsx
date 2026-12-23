@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Server,
@@ -55,7 +55,7 @@ export default function DashboardOverviewPage() {
     loadData();
   }, []);
 
-  const primaryNode = services[0];
+  const primaryNode = services.find((s) => s.status === 'running') || services[0];
   const activeServicesCount = services.filter((s) => s.status === 'running').length;
   const openTickets = tickets.filter((t) => t.status !== 'closed' && t.status !== 'resolved');
 
@@ -208,11 +208,11 @@ export default function DashboardOverviewPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-neutral-surface border border-hairline font-mono text-xs">
               <div>
                 <span className="text-ink-muted text-[10px] uppercase block">Server IP Address</span>
-                <strong className="text-ink">{primaryNode.ip}</strong>
+                <strong className="text-ink">{primaryNode.ip || 'Being set up'}</strong>
               </div>
               <div>
                 <span className="text-ink-muted text-[10px] uppercase block">Location</span>
-                <strong className="text-ink">{primaryNode.node || 'Mumbai BOM-1'}</strong>
+                <strong className="text-ink">{primaryNode.node || '—'}</strong>
               </div>
               <div>
                 <span className="text-ink-muted text-[10px] uppercase block">Next Renewal Date</span>
@@ -220,7 +220,7 @@ export default function DashboardOverviewPage() {
               </div>
               <div>
                 <span className="text-ink-muted text-[10px] uppercase block">Renewal Rate</span>
-                <strong className="text-crimson font-bold">₹{primaryNode.monthlyCost || 399}/mo + GST</strong>
+                <strong className="text-crimson font-bold">₹{(primaryNode.monthlyCost || 0).toLocaleString('en-IN')}/mo + GST</strong>
               </div>
             </div>
           </>

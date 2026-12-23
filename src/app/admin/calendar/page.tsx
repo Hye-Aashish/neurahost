@@ -8,24 +8,11 @@ import {
   Clock,
   AlertCircle,
   CheckCircle2,
-  RefreshCw,
-  Server,
-  Building2,
-  Filter,
-  Search,
-  User,
-  ArrowRight,
-  RotateCcw,
-  Sparkles,
-  X,
-  Plus,
-  Edit,
-  DollarSign,
-  Shield,
-  Layers,
-  Check,
+  RefreshCw, Search, ArrowRight, X, Edit,
+  DollarSign
 } from 'lucide-react';
-import { ServiceNode, ResellerAsset } from '@/lib/db';
+import type { ServiceNode, ResellerAsset } from '@/lib/db';
+import { addMonthsToDate } from '@/lib/billing-cycle';
 
 interface CalendarEvent {
   id: string;
@@ -47,11 +34,10 @@ interface CalendarEvent {
 
 export default function AdminCalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [loading, setLoading] = useState(true);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Calendar Date State (Current viewing month/year)
-  const [currentDate, setCurrentDate] = useState(() => new Date(2026, 10, 1)); // November 2026
+  const [currentDate, setCurrentDate] = useState(() => new Date());
 
   // View state: 'grid' or 'agenda'
   const [viewMode, setViewMode] = useState<'grid' | 'agenda'>('grid');
@@ -87,7 +73,8 @@ export default function AdminCalendarPage() {
       // 1. Process regular cloud services
       if (srvData.success && Array.isArray(srvData.services)) {
         srvData.services.forEach((s: ServiceNode) => {
-          const rawDate = s.renewalDate || '2026-11-14';
+          if (!s.renewalDate || s.status === 'cancelled') return;
+          const rawDate = s.renewalDate;
           const targetDateMs = new Date(rawDate).getTime();
           const daysLeft = Math.ceil((targetDateMs - todayMs) / (1000 * 60 * 60 * 24));
 
@@ -100,10 +87,10 @@ export default function AdminCalendarPage() {
             clientName: s.userName || 'Client',
             clientEmail: '',
             dateStr: rawDate.slice(0, 10),
-            rateINR: s.monthlyCost || 399,
+            rateINR: s.monthlyCost || 0,
             billingCycle: 'monthly',
             status: s.status,
-            autoRenew: true,
+            autoRenew: Boolean(s.autoRenew),
             datacenter: s.node,
             daysRemaining: daysLeft,
           });
@@ -113,7 +100,10 @@ export default function AdminCalendarPage() {
       // 2. Process leased reseller assets
       if (resData.success && Array.isArray(resData.assets)) {
         resData.assets.forEach((a: ResellerAsset) => {
-          const rawDate = a.serviceExpiryDate || a.vendorRenewalDate || '2026-11-20';
+          // The customer's service already stands for an item that is linked to it.
+          if (a.linkedServiceId || a.status === 'cancelled') return;
+          const rawDate = a.serviceExpiryDate || a.vendorRenewalDate;
+          if (!rawDate) return;
           const targetDateMs = new Date(rawDate).getTime();
           const daysLeft = Math.ceil((targetDateMs - todayMs) / (1000 * 60 * 60 * 24));
 
@@ -121,8 +111,8 @@ export default function AdminCalendarPage() {
             id: a.id,
             sourceType: 'reseller_asset',
             name: a.serviceName,
-            domain: a.serverIpOrHost || '195.201.88.140',
-            ip: a.serverIpOrHost || '195.201.88.140',
+            domain: a.serverIpOrHost || a.vendorName,
+            ip: a.serverIpOrHost || '',
             clientName: a.clientName || 'Unallocated Inventory',
             clientEmail: a.clientEmail || '',
             clientCompany: a.clientCompany,
@@ -140,8 +130,6 @@ export default function AdminCalendarPage() {
       setEvents(combinedEvents);
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -159,74 +147,54 @@ export default function AdminCalendarPage() {
     setSelectedEvent(event);
     setEditDate(event.dateStr);
     setEditRate(event.rateINR);
-    setEditStatus(event.status);
+    setEditStatus(event.status === 'expiring_soon' || event.status === 'expired' ? 'active' : event.status);
     setEditAutoRenew(event.autoRenew);
     setAdminNote('');
   };
 
-  // Quick Extension Shortcut Helper
-  const handleExtendByDays = (days: number) => {
-    const base = editDate ? new Date(editDate) : new Date();
-    base.setDate(base.getDate() + days);
-    const yyyy = base.getFullYear();
-    const mm = String(base.getMonth() + 1).padStart(2, '0');
-    const dd = String(base.getDate()).padStart(2, '0');
-    const newDateStr = `${yyyy}-${mm}-${dd}`;
-    setEditDate(newDateStr);
-    setEditStatus('active');
-    showNotification(`Date adjusted by +${days} days: ${newDateStr}`);
+  const handleExtend = (extra: { days?: number; months?: number }) => {
+    const base = editDate || new Date().toISOString().split('T')[0];
+    setEditDate(
+      extra.months
+        ? addMonthsToDate(base, extra.months)
+        : new Date(Date.parse(base) + (extra.days || 0) * 86_400_000).toISOString().split('T')[0]
+    );
   };
-
-  // Save changes to MongoDB Atlas
   const handleSaveRenewal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEvent || !editDate) return;
 
     setIsSaving(true);
     try {
-      if (selectedEvent.sourceType === 'service') {
-        const normalizedServiceStatus =
-          editStatus === 'active' || editStatus === 'grace_period' || editStatus === 'expiring_soon'
-            ? 'running'
-            : editStatus === 'expired'
-            ? 'suspended'
-            : editStatus;
-        // Update service in Atlas
-        const res = await fetch(`/api/services/${selectedEvent.id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            renewalDate: editDate,
-            monthlyCost: Number(editRate),
-            status: normalizedServiceStatus,
-          }),
-        });
-        if (res.ok) {
-          showNotification(`Service ${selectedEvent.domain} renewal date updated to ${editDate}.`);
-        }
-      } else {
-        // Update reseller asset
-        const res = await fetch('/api/reseller', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: selectedEvent.id,
-            updates: {
-              serviceExpiryDate: editDate,
-              clientSellingPriceINR: Number(editRate),
-              status: editStatus,
-              autoRenew: editAutoRenew,
-            },
-          }),
-        });
-        if (res.ok) {
-          showNotification(`Asset ${selectedEvent.name} expiry date updated to ${editDate}.`);
-        }
+      const isService = selectedEvent.sourceType === 'service';
+      const inStock = selectedEvent.status === 'unallocated_stock';
+      const status = editStatus !== selectedEvent.status && !inStock ? { status: editStatus } : {};
+      const res = await fetch(isService ? `/api/services/${selectedEvent.id}` : '/api/reseller', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(
+          isService
+            ? { renewalDate: editDate, monthlyCost: editRate, autoRenew: editAutoRenew, note: adminNote.trim() || undefined, ...status }
+            : {
+                id: selectedEvent.id,
+                note: adminNote.trim() || undefined,
+                updates: {
+                  ...(inStock
+                    ? { vendorRenewalDate: editDate }
+                    : { serviceExpiryDate: editDate, clientSellingPriceINR: editRate, ...status }),
+                  autoRenew: editAutoRenew,
+                },
+              }
+        ),
+      });
+      if (!res.ok) {
+        alert((await res.json()).error || 'The change could not be saved.');
+        return;
       }
-
+      showNotification(`${selectedEvent.name}: date set to ${editDate}.`);
       await fetchCalendarData();
       setSelectedEvent(null);
-    } catch (err) {
+    } catch {
       alert('Error updating renewal date');
     } finally {
       setIsSaving(false);
@@ -434,7 +402,7 @@ export default function AdminCalendarPage() {
             >
               <option value="all">All Service Types</option>
               <option value="service">Cloud VPS / Web Hosting</option>
-              <option value="reseller_asset">Bare-Metal Leased Nodes</option>
+              <option value="reseller_asset">Vendor Items (not linked to a service)</option>
             </select>
           </div>
 
@@ -586,37 +554,6 @@ export default function AdminCalendarPage() {
                     })}
                   </div>
 
-                  <div className="text-right">
-                    <button
-                      onClick={() => {
-                        // Create draft event for this day
-                        setSelectedEvent({
-                          id: `draft-${Date.now()}`,
-                          sourceType: 'service',
-                          name: 'Custom Service Extension',
-                          domain: 'custom-node.in',
-                          ip: '103.182.204.14',
-                          clientName: 'Rahul Verma',
-                          clientEmail: 'rahul@vermatech.in',
-                          dateStr: cellDateStr,
-                          rateINR: 399,
-                          billingCycle: 'monthly',
-                          status: 'active',
-                          autoRenew: true,
-                          datacenter: 'Mumbai BOM-1',
-                          daysRemaining: 30,
-                        });
-                        setEditDate(cellDateStr);
-                        setEditRate(399);
-                        setEditStatus('active');
-                        setEditAutoRenew(true);
-                      }}
-                      className="text-[10px] font-mono text-ink-muted/50 hover:text-crimson font-bold"
-                      title="Adjust / Add Renewal for this Date"
-                    >
-                      + Adjust
-                    </button>
-                  </div>
                 </div>
               );
             })}
@@ -671,7 +608,7 @@ export default function AdminCalendarPage() {
                             {ev.datacenter}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-ink-muted">{ev.ip}</td>
+                        <td className="py-3.5 px-4 text-ink-muted">{ev.ip || 'Not entered'}</td>
                         <td className="py-3.5 px-4 font-bold text-ink">
                           ₹{ev.rateINR.toLocaleString('en-IN')}/{ev.billingCycle}
                         </td>
@@ -746,42 +683,42 @@ export default function AdminCalendarPage() {
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
-                  onClick={() => handleExtendByDays(7)}
+                  onClick={() => handleExtend({ days: 7 })}
                   className="py-1.5 px-2 rounded-lg bg-neutral-surface border border-hairline text-center hover:bg-crimson hover:text-white transition-colors"
                 >
                   +7 Days (Grace)
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleExtendByDays(15)}
+                  onClick={() => handleExtend({ days: 15 })}
                   className="py-1.5 px-2 rounded-lg bg-neutral-surface border border-hairline text-center hover:bg-crimson hover:text-white transition-colors"
                 >
                   +15 Days (Buffer)
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleExtendByDays(30)}
+                  onClick={() => handleExtend({ months: 1 })}
                   className="py-1.5 px-2 rounded-lg bg-neutral-surface border border-hairline text-center hover:bg-crimson hover:text-white transition-colors"
                 >
                   +1 Month
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleExtendByDays(90)}
+                  onClick={() => handleExtend({ months: 3 })}
                   className="py-1.5 px-2 rounded-lg bg-neutral-surface border border-hairline text-center hover:bg-crimson hover:text-white transition-colors"
                 >
                   +3 Months (Quarter)
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleExtendByDays(180)}
+                  onClick={() => handleExtend({ months: 6 })}
                   className="py-1.5 px-2 rounded-lg bg-neutral-surface border border-hairline text-center hover:bg-crimson hover:text-white transition-colors"
                 >
                   +6 Months
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleExtendByDays(365)}
+                  onClick={() => handleExtend({ months: 12 })}
                   className="py-1.5 px-2 rounded-lg bg-neutral-surface border border-hairline text-center hover:bg-crimson hover:text-white transition-colors font-bold"
                 >
                   +1 Year (Annual)
@@ -835,12 +772,24 @@ export default function AdminCalendarPage() {
                     onChange={(e) => setEditStatus(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg bg-neutral-surface border border-hairline text-ink font-bold focus:border-crimson focus:outline-none"
                   >
-                    <option value="active">Active (Running)</option>
-                    <option value="expiring_soon">Expiring Soon (Alert Notice)</option>
-                    <option value="grace_period">Grace Period (Admin Extended)</option>
-                    <option value="suspended">Suspended (Unpaid Lock)</option>
-                    <option value="cancelled">Cancelled (Terminated Billing)</option>
-                    <option value="expired">Expired (Decommissioning)</option>
+                    {selectedEvent.status === 'unallocated_stock' ? (
+                      <option value="unallocated_stock">In stock</option>
+                    ) : selectedEvent.sourceType === 'service' ? (
+                      <>
+                        {!['running', 'suspended', 'cancelled'].includes(selectedEvent.status) && (
+                          <option value={selectedEvent.status}>{selectedEvent.status}</option>
+                        )}
+                        <option value="running">Running</option>
+                        <option value="suspended">Suspended</option>
+                        <option value="cancelled">Cancelled</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value="active">Active</option>
+                        <option value="suspended">Suspended</option>
+                        <option value="cancelled">Cancelled</option>
+                      </>
+                    )}
                   </select>
                 </div>
 
@@ -855,7 +804,9 @@ export default function AdminCalendarPage() {
                     <span className="font-semibold text-ink">Auto-Renew Enabled</span>
                   </label>
                   <span className="text-[10px] text-ink-muted mt-1">
-                    Auto-charges client wallet on date
+                    {selectedEvent.sourceType === 'service'
+                      ? 'Takes one month from the customer wallet a day before expiry. Turn on only if the customer agreed.'
+                      : 'A note that the vendor renews by itself.'}
                   </span>
                 </div>
               </div>

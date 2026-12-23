@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 
 const MARQUEE_ITEMS = [
   'NEURAHOST',

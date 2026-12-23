@@ -1,23 +1,27 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { FileText, Download, ShieldCheck, Printer, X, RefreshCw } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { FileText, Download, RefreshCw } from 'lucide-react';
+import InvoiceModal from '@/components/InvoiceModal';
 import { Order } from '@/lib/db';
 
 export default function InvoicesDashboardPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [userGstin, setUserGstin] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   const fetchInvoices = async () => {
     try {
       const [ordRes, meRes] = await Promise.all([fetch('/api/orders'), fetch('/api/auth/me')]);
       const [ordData, meData] = await Promise.all([ordRes.json(), meRes.json()]);
-      if (ordData.success) setOrders(ordData.orders || []);
+      if (!ordData.success) throw new Error(ordData.error || 'Invoices could not be loaded');
+      setOrders(ordData.orders || []);
+      setError('');
       if (meData.authenticated && meData.user) setUserGstin(meData.user.gstin || '');
-    } catch (err) {
-      console.error(err);
+    } catch (err: any) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -85,7 +89,7 @@ export default function InvoicesDashboardPage() {
               ) : orders.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="py-8 text-center text-ink-muted">
-                    No invoices recorded yet.
+                    {error || 'No invoices recorded yet.'}
                   </td>
                 </tr>
               ) : (
@@ -125,6 +129,9 @@ export default function InvoicesDashboardPage() {
                       ₹{inv.grandTotal.toLocaleString('en-IN')}
                     </td>
                     <td className="py-4 px-5 text-right">
+                      {inv.paymentStatus !== 'paid' ? (
+                        <span className="text-[11px] text-ink-muted">Issued after payment</span>
+                      ) : (
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
@@ -143,6 +150,7 @@ export default function InvoicesDashboardPage() {
                           <span>Download</span>
                         </a>
                       </div>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -152,130 +160,7 @@ export default function InvoicesDashboardPage() {
         </div>
       </div>
 
-      {/* PRINTABLE GST INVOICE MODAL */}
-      {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-2xl w-full border border-hairline shadow-2xl overflow-hidden font-body text-xs">
-            <div className="p-4 bg-neutral-surface border-b border-hairline flex items-center justify-between">
-              <span className="font-mono font-bold text-ink">
-                Tax Invoice #{selectedOrder.invoiceNumber}
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedOrder(null)}
-                className="p-1 rounded-md text-ink-muted hover:text-ink"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 sm:p-8 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-6 border-b border-hairline">
-                <div>
-                  <div className="text-[10px] font-mono uppercase text-ink-muted mb-1">SUPPLIER</div>
-                  <div className="font-bold text-sm text-ink">NeuraHost Cloud Networks Ltd</div>
-                  <div className="text-ink-muted mt-1 leading-relaxed">
-                    NOC Unit 402, Nesco IT Park, Goregaon East<br />
-                    Mumbai, Maharashtra 400063<br />
-                    <strong className="text-ink">GSTIN: 27AABCN8940M1Z8</strong>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-[10px] font-mono uppercase text-ink-muted mb-1">BILLED TO</div>
-                  <div className="font-bold text-sm text-ink">{selectedOrder.userName}</div>
-                  <div className="text-ink-muted mt-1 leading-relaxed">
-                    {selectedOrder.company || 'Personal Account'}<br />
-                    {selectedOrder.gstin && (
-                      <strong className="text-ink">GSTIN: {selectedOrder.gstin}</strong>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <table className="w-full text-left font-mono text-xs">
-                <thead className="border-b border-hairline text-ink-muted text-[10px] uppercase">
-                  <tr>
-                    <th className="pb-2">Plan</th>
-                    <th className="pb-2">SAC</th>
-                    <th className="pb-2 text-right">Taxable Amt</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-hairline">
-                  {selectedOrder.items.map((it, idx) => {
-                    const factor =
-                      it.billingCycle === 'triennial' ? 36 : it.billingCycle === 'annual' ? 12 : 1;
-                    return (
-                      <tr key={idx}>
-                        <td className="py-2.5 font-medium text-ink">
-                          {it.planName}
-                          {it.domain && <div className="text-[10px] text-ink-muted">{it.domain}</div>}
-                        </td>
-                        <td className="py-2.5 text-ink-muted">998315</td>
-                        <td className="py-2.5 text-right font-bold text-ink">
-                          ₹{(it.unitPrice * factor).toLocaleString('en-IN')}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-
-              <div className="border-t border-hairline pt-4 space-y-1.5 text-right font-mono text-xs">
-                {selectedOrder.discountAmount ? (
-                  <div className="flex justify-between text-emerald-700">
-                    <span>Coupon Discount:</span>
-                    <span>-₹{selectedOrder.discountAmount.toLocaleString('en-IN')}</span>
-                  </div>
-                ) : null}
-                <div className="flex justify-between text-ink-muted">
-                  <span>Subtotal:</span>
-                  <span className="font-semibold text-ink">
-                    ₹{selectedOrder.subtotal.toLocaleString('en-IN')}
-                  </span>
-                </div>
-                <div className="flex justify-between text-ink-muted">
-                  <span>CGST 9%:</span>
-                  <span>₹{Math.round(selectedOrder.gst18 / 2).toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-ink-muted">
-                  <span>SGST 9%:</span>
-                  <span>₹{Math.round(selectedOrder.gst18 / 2).toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-sm font-bold border-t border-hairline pt-2 text-crimson">
-                  <span>Total (INR):</span>
-                  <span>₹{selectedOrder.grandTotal.toLocaleString('en-IN')}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 bg-neutral-surface border-t border-hairline flex items-center justify-between">
-              <span className="text-[11px] font-mono text-emerald-700 flex items-center gap-1 font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>GST Input Tax Credit Eligible</span>
-              </span>
-              <div className="flex items-center gap-2">
-                <a
-                  href={`/api/orders/${selectedOrder.id}/invoice`}
-                  download
-                  className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download HTML</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="btn-primary text-xs py-1.5 px-3 flex items-center gap-1.5"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>Print</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {selectedOrder && <InvoiceModal order={selectedOrder} onClose={() => setSelectedOrder(null)} />}
     </div>
   );
 }

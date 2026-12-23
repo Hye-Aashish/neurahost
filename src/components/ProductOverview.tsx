@@ -14,9 +14,7 @@ import {
   Mail,
   Key,
   Archive,
-  Tag,
-  ShieldCheck,
-  Sparkles,
+  Tag
 } from 'lucide-react';
 import { PlanItem, ServiceCategory } from '@/lib/db';
 

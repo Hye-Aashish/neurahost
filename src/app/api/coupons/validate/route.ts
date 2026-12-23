@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { evaluateCoupon } from '@/lib/coupons';
 import { checkRateLimit, getClientIp, isPlainString } from '@/lib/auth';
 
 export async function POST(request: Request) {
@@ -23,51 +24,11 @@ export async function POST(request: Request) {
 
     const coupon = await db.getCouponByCode(code.trim());
 
-    if (!coupon) {
-      return NextResponse.json(
-        { valid: false, error: 'Invalid coupon code. Please check spelling.' },
-        { status: 404 }
-      );
+    const result = evaluateCoupon(coupon, subtotal);
+    if (!coupon || result.error !== undefined) {
+      return NextResponse.json({ valid: false, error: result.error }, { status: coupon ? 400 : 404 });
     }
-
-    if (!coupon.isActive) {
-      return NextResponse.json(
-        { valid: false, error: 'This coupon code is currently disabled.' },
-        { status: 400 }
-      );
-    }
-
-    if (coupon.expiryDate && new Date(coupon.expiryDate).getTime() < Date.now()) {
-      return NextResponse.json(
-        { valid: false, error: 'This coupon code has expired.' },
-        { status: 400 }
-      );
-    }
-
-    if (coupon.maxUsageLimit && coupon.timesUsed >= coupon.maxUsageLimit) {
-      return NextResponse.json(
-        { valid: false, error: 'This coupon has reached its maximum usage limit.' },
-        { status: 400 }
-      );
-    }
-
-    if (coupon.minOrderValueINR && subtotal < coupon.minOrderValueINR) {
-      return NextResponse.json(
-        {
-          valid: false,
-          error: `Minimum order value of ₹${coupon.minOrderValueINR.toLocaleString('en-IN')} required for this coupon.`,
-        },
-        { status: 400 }
-      );
-    }
-
-    let discountAmount = 0;
-    if (coupon.discountType === 'percentage') {
-      discountAmount = Math.round(subtotal * (coupon.discountValue / 100));
-    } else {
-      discountAmount = Math.min(subtotal, coupon.discountValue);
-    }
-
+    const discountAmount = result.discount;
     const discountedSubtotal = Math.max(0, subtotal - discountAmount);
 
     return NextResponse.json({

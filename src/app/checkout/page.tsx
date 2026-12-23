@@ -9,23 +9,31 @@ import {
   CreditCard,
   Building2,
   ShieldCheck,
-  ArrowRight,
-  CheckCircle2,
-  Lock,
+  ArrowRight, Lock,
   TicketPercent,
   Tag,
   User,
   LogIn,
   UserPlus,
   MapPin,
-  Server,
   AlertCircle,
   ChevronRight,
   Check,
-  RotateCcw,
-  Sparkles,
+  Wallet
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
+import { useCartTotals } from '@/lib/use-cart-totals';
+import { cycleLabel, cycleMonths } from '@/lib/billing-cycle';
+import { PaymentFailed, newPaymentKey, usePayment } from '@/components/usePayment';
+
+type Method = 'upi' | 'card' | 'netbanking' | 'wallet';
+
+const METHODS: { id: Method; label: string; icon: React.ElementType; hint: string }[] = [
+  { id: 'upi', label: 'UPI', icon: QrCode, hint: 'Scan a QR code or approve the request in any UPI app.' },
+  { id: 'card', label: 'Cards', icon: CreditCard, hint: 'RuPay, Visa and Mastercard. Card details are entered only in the secure payment window.' },
+  { id: 'netbanking', label: 'NetBanking', icon: Building2, hint: 'Choose your bank in the secure payment window.' },
+  { id: 'wallet', label: 'Wallet', icon: Wallet, hint: 'Pay from your prepaid NeuraHost balance.' },
+];
 
 const INDIAN_STATES = [
   'Maharashtra',
@@ -46,9 +54,19 @@ const INDIAN_STATES = [
   'Other',
 ];
 
+/** Short content hash. Web Crypto exists only on HTTPS and localhost, hence the simple fallback. */
+async function sha256(text: string): Promise<string> {
+  if (!crypto.subtle) {
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+    return `${h.toString(36)}-${text.length}`;
+  }
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf).slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export default function CheckoutPage() {
   const router = useRouter();
-  const cartItems = useAppStore((s) => s.cartItems);
   const clearCart = useAppStore((s) => s.clearCart);
 
   // Stepper state: 1 = Account, 2 = Billing & Server Form, 3 = Payment
@@ -74,7 +92,8 @@ export default function CheckoutPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
-  const [gstin, setGstin] = useState('');
+  const gstin = useAppStore((s) => s.gstin);
+  const setGstin = useAppStore((s) => s.setGstin);
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [state, setState] = useState('Maharashtra');
@@ -82,29 +101,61 @@ export default function CheckoutPage() {
 
   // Server configuration
   const [domainBinding, setDomainBinding] = useState('');
-  const [datacenterNode, setDatacenterNode] = useState('Mumbai BOM-1 (Tier-4)');
+  const [datacenterNode, setDatacenterNode] = useState('Mumbai BOM-1');
 
   // Step 3: Payment State
-  const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
-  const [upiId, setUpiId] = useState('');
-  const [selectedBank, setSelectedBank] = useState('HDFC Bank');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvv, setCardCvv] = useState('');
-  const [cardHolder, setCardHolder] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<Method>('upi');
+  const [gatewayMode, setGatewayMode] = useState<'razorpay' | 'simulated' | 'unavailable' | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  // Set when the server reports a different total than the cart shows.
+  const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const [paymentKey] = useState(newPaymentKey);
+  const { pay, paymentDialog } = usePayment();
 
-  // Coupon State
+  const [loginNeedsCode, setLoginNeedsCode] = useState(false);
+  const [loginCode, setLoginCode] = useState('');
+
   const [couponInput, setCouponInput] = useState('');
-  const [appliedCoupon, setAppliedCoupon] = useState<{
-    code: string;
-    discountAmount: number;
-    discountType: string;
-    discountValue: number;
-  } | null>(null);
-  const [couponLoading, setCouponLoading] = useState(false);
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
+  const {
+    cartItems,
+    subtotal: rawSubtotal,
+    discount: discountAmount,
+    gst18,
+    grandTotal: cartTotal,
+    couponCode,
+    couponError,
+    couponLoading,
+    applyCoupon,
+    removeCoupon,
+  } = useCartTotals();
+  const grandTotal = serverTotal ?? cartTotal;
+
+  useEffect(() => setServerTotal(null), [cartTotal]);
+
+  useEffect(() => {
+    fetch('/api/payments/config')
+      .then((r) => r.json())
+      .then((d) => {
+        setGatewayMode(d.mode);
+        if (d.mode === 'unavailable') setPaymentMethod('wallet');
+      })
+      .catch(() => {});
+  }, []);
+
+  const applyAccount = (user: any) => {
+    setCurrentUser(user);
+    setFullName(user.name || '');
+    setEmail(user.email || '');
+    setPhone(user.phone || '');
+    setCompany(user.company || '');
+    if (user.gstin && !useAppStore.getState().gstin) setGstin(user.gstin);
+    setAddress(user.address || '');
+    setCity(user.city || '');
+    if (INDIAN_STATES.includes(user.state)) setState(user.state);
+    setPinCode(user.pinCode || '');
+    setCurrentStep(2);
+  };
 
   // Check login on load
   useEffect(() => {
@@ -112,15 +163,7 @@ export default function CheckoutPage() {
       .then((r) => r.json())
       .then((data) => {
         if (data.authenticated && data.user) {
-          setCurrentUser(data.user);
-          // Pre-fill Step 2 fields
-          setFullName(data.user.name || '');
-          setEmail(data.user.email || '');
-          setPhone(data.user.phone || '+91 98201 55420');
-          setCompany(data.user.company || '');
-          setGstin(data.user.gstin || '');
-          // If already authenticated, advance directly to Step 2
-          setCurrentStep(2);
+          applyAccount(data.user);
         } else {
           setCurrentStep(1);
         }
@@ -128,18 +171,9 @@ export default function CheckoutPage() {
       .catch(() => {
         setCurrentStep(1);
       });
+    // Runs once: later sign-ins on this page call applyAccount themselves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // Pricing calculations
-  const rawSubtotal = cartItems.reduce((acc, item) => {
-    const factor = item.billingCycle === 'annual' ? 12 : 1;
-    return acc + item.unitPrice * factor;
-  }, 0);
-
-  const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0;
-  const subtotal = Math.max(0, rawSubtotal - discountAmount);
-  const gst18 = Math.round(subtotal * 0.18);
-  const grandTotal = subtotal + gst18;
 
   // Login handler
   const handleLogin = async (e: React.FormEvent) => {
@@ -160,17 +194,14 @@ export default function CheckoutPage() {
           email: loginEmail.trim(),
           password: loginPassword,
           portalType: 'client',
+          totpCode: loginCode || undefined,
         }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setCurrentUser(data.user);
-        setFullName(data.user.name || '');
-        setEmail(data.user.email || '');
-        setPhone(data.user.phone || '');
-        setCompany(data.user.company || '');
-        setGstin(data.user.gstin || '');
-        setCurrentStep(2);
+        applyAccount((await (await fetch('/api/auth/me')).json()).user || data.user);
+      } else if (data.requiresTwoFactor && !loginNeedsCode) {
+        setLoginNeedsCode(true);
       } else {
         setAuthError(data.error || 'Invalid credentials');
       }
@@ -184,8 +215,8 @@ export default function CheckoutPage() {
   // Register handler
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!regName.trim() || !regEmail.trim() || !regPassword || regPassword.length < 6) {
-      setAuthError('Name, valid email, and a password of at least 6 characters are required.');
+    if (!regName.trim() || !regEmail.trim() || !regPassword || regPassword.length < 8) {
+      setAuthError('Name, valid email, and a password of at least 8 characters are required.');
       return;
     }
 
@@ -206,12 +237,7 @@ export default function CheckoutPage() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setCurrentUser(data.user);
-        setFullName(data.user.name);
-        setEmail(data.user.email);
-        setPhone(data.user.phone || '');
-        setCompany(data.user.company || '');
-        setCurrentStep(2);
+        applyAccount(data.user);
       } else {
         setAuthError(data.error || 'Failed to register account.');
       }
@@ -222,45 +248,11 @@ export default function CheckoutPage() {
     }
   };
 
-  // Coupon validation
-  const handleApplyCoupon = async (e: React.FormEvent) => {
+  const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
     if (!couponInput.trim()) return;
-
-    setCouponLoading(true);
-    setCouponError(null);
-    setCouponSuccess(null);
-
-    try {
-      const res = await fetch('/api/coupons/validate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: couponInput.trim(), subtotal: rawSubtotal }),
-      });
-      const data = await res.json();
-      if (res.ok && data.valid) {
-        setAppliedCoupon({
-          code: data.code,
-          discountAmount: data.discountAmount,
-          discountType: data.discountType,
-          discountValue: data.discountValue,
-        });
-        setCouponSuccess(data.message);
-        setCouponInput('');
-      } else {
-        setCouponError(data.error || 'Invalid or expired promo code.');
-      }
-    } catch {
-      setCouponError('Network error checking coupon.');
-    } finally {
-      setCouponLoading(false);
-    }
-  };
-
-  const handleRemoveCoupon = () => {
-    setAppliedCoupon(null);
-    setCouponSuccess(null);
-    setCouponError(null);
+    applyCoupon(couponInput);
+    setCouponInput('');
   };
 
   // Validate Step 2 and proceed to Step 3 (Payment)
@@ -292,36 +284,32 @@ export default function CheckoutPage() {
     }
     if (isProcessing) return;
     setIsProcessing(true);
+    setPaymentError(null);
 
+    const order = {
+      company: company.trim(),
+      gstin: gstin.trim(),
+      billingAddress: [address, city, state, pinCode].map((v) => v.trim()).filter(Boolean).join(', '),
+      billingState: state,
+      items: cartItems.map((item) => ({ ...item, domain: item.domain || domainBinding.trim() || undefined })),
+      paymentMethod,
+      couponCode: couponCode || undefined,
+      node: datacenterNode,
+      expectedTotal: grandTotal,
+    };
     try {
-      const idempotencyKey = `chk_${currentUser.id}_${Date.now()}`;
-      const res = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          company: company.trim() || `${fullName}'s Organization`,
-          gstin: gstin.trim(),
-          billingAddress: `${address}, ${city}, ${state} ${pinCode}`,
-          items: cartItems.map((item) => ({
-            ...item,
-            domain: domainBinding.trim() || item.domain || 'myserver-node.cloud',
-          })),
-          paymentMethod,
-          couponCode: appliedCoupon?.code,
-          idempotencyKey,
-        }),
+      // The key changes only when the order does, so retrying the same order cannot pay twice.
+      const digest = await sha256(JSON.stringify(order));
+      const data = await pay('/api/orders', { ...order, idempotencyKey: `${paymentKey}:${digest}` }, {
+        name: fullName,
+        email,
+        contact: phone,
       });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        alert(data.error || 'Payment failed or could not be verified. Your cart has been preserved.');
-        setIsProcessing(false);
-        return;
-      }
-
       clearCart();
-      router.push('/order-confirmation');
-    } catch {
-      alert('Network error processing order. Please retry.');
+      router.push(`/order-confirmation?order=${encodeURIComponent(data.order.id)}`);
+    } catch (err) {
+      if (err instanceof PaymentFailed && err.data?.currentTotal) setServerTotal(err.data.currentTotal);
+      setPaymentError(err instanceof Error ? err.message : 'The payment failed. Your cart is saved.');
       setIsProcessing(false);
     }
   };
@@ -330,6 +318,7 @@ export default function CheckoutPage() {
     <div className="min-h-screen bg-white text-ink flex flex-col justify-between">
       <div>
         <Navbar />
+        {paymentDialog}
 
         {/* STEPPER PROGRESS BAR */}
         <section className="py-6 px-4 sm:px-6 lg:px-8 border-b border-hairline bg-white">
@@ -523,6 +512,24 @@ export default function CheckoutPage() {
                             />
                           </div>
 
+                          {loginNeedsCode && (
+                            <div>
+                              <label htmlFor="checkout-totp" className="block text-ink font-semibold mb-1">
+                                Authenticator code *
+                              </label>
+                              <input
+                                id="checkout-totp"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
+                                required
+                                maxLength={6}
+                                value={loginCode}
+                                onChange={(e) => setLoginCode(e.target.value.replace(/\D/g, ''))}
+                                className="w-full px-3 py-2.5 rounded-lg bg-white border border-hairline text-ink focus:border-crimson focus:outline-none"
+                              />
+                            </div>
+                          )}
+
                           <div className="flex items-center justify-end pt-2">
                             <button
                               type="submit"
@@ -590,9 +597,11 @@ export default function CheckoutPage() {
                               <label className="block text-ink font-semibold mb-1">Create Password</label>
                               <input
                                 type="password"
+                                required
+                                minLength={8}
                                 value={regPassword}
                                 onChange={(e) => setRegPassword(e.target.value)}
-                                placeholder="Create secure password"
+                                placeholder="At least 8 characters"
                                 className="w-full px-3 py-2 rounded-lg bg-white border border-hairline text-ink focus:border-crimson focus:outline-none"
                               />
                             </div>
@@ -708,7 +717,7 @@ export default function CheckoutPage() {
                       <span className="text-ink font-bold block uppercase tracking-wider text-[11px]">
                         B. Tax &amp; Billing Address (18% GST Compliance)
                       </span>
-                      <span className="text-[10px] text-ink-muted">HSN/SAC: 998313</span>
+                      <span className="text-[10px] text-ink-muted">SAC: 998315</span>
                     </div>
 
                     <div>
@@ -795,7 +804,7 @@ export default function CheckoutPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label htmlFor="checkout-domain" className="block text-ink font-semibold mb-1">
-                          Primary Domain to Bind *
+                          Primary Domain (optional, can be added later)
                         </label>
                         <input
                           id="checkout-domain"
@@ -816,10 +825,10 @@ export default function CheckoutPage() {
                           onChange={(e) => setDatacenterNode(e.target.value)}
                           className="w-full px-3 py-2 rounded-lg bg-neutral-surface border border-hairline text-ink focus:border-crimson focus:outline-none"
                         >
-                          <option value="Mumbai BOM-1 (Tier-4)">Mumbai BOM-1 (Sub-5ms NIXI)</option>
-                          <option value="Bengaluru BLR-1 (Tier-4)">Bengaluru BLR-1 (Tech Hub)</option>
-                          <option value="Delhi NCR DEL-1 (Tier-3+)">Delhi NCR DEL-1 (Transit Hub)</option>
-                          <option value="Hyderabad HYD-1 (Disaster Recovery)">Hyderabad HYD-1 (DR Standby)</option>
+                          <option value="Mumbai BOM-1">Mumbai BOM-1</option>
+                          <option value="Bengaluru BLR-1">Bengaluru BLR-1</option>
+                          <option value="Delhi DEL-1">Delhi NCR DEL-1</option>
+                          <option value="Hyderabad HYD-1">Hyderabad HYD-1</option>
                         </select>
                       </div>
                     </div>
@@ -846,7 +855,7 @@ export default function CheckoutPage() {
                 </form>
               )}
 
-              {/* STEP 3: PAYMENT METHOD SELECTION (USKE BAAD PAYMENT KA) */}
+              {/* STEP 3: PAYMENT METHOD SELECTION */}
               {currentStep === 3 && (
                 <div className="card-clean p-6 sm:p-8 bg-white border border-hairline rounded-xl space-y-6 shadow-xs">
                   <div>
@@ -858,246 +867,70 @@ export default function CheckoutPage() {
                       Select Payment Method
                     </h2>
                     <p className="text-xs text-ink-muted font-body mt-1">
-                      Billing to <strong>{fullName}</strong> ({email}) • All payments processed with 256-bit bank encryption.
+                      Billing to <strong>{fullName}</strong> ({email})
                     </p>
                   </div>
 
-                  {/* Payment Method Switcher Tabs */}
-                  <div className="grid grid-cols-3 gap-2 p-1 rounded-lg bg-neutral-surface border border-hairline">
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('upi')}
-                      className={`h-11 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                        paymentMethod === 'upi'
-                          ? 'bg-crimson text-white shadow-xs font-semibold'
-                          : 'text-ink hover:text-crimson'
-                      }`}
-                    >
-                      <QrCode className="w-4 h-4" />
-                      <span>Instant UPI / QR</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('card')}
-                      className={`h-11 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                        paymentMethod === 'card'
-                          ? 'bg-crimson text-white shadow-xs font-semibold'
-                          : 'text-ink hover:text-crimson'
-                      }`}
-                    >
-                      <CreditCard className="w-4 h-4" />
-                      <span>Cards / RuPay</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('netbanking')}
-                      className={`h-11 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                        paymentMethod === 'netbanking'
-                          ? 'bg-crimson text-white shadow-xs font-semibold'
-                          : 'text-ink hover:text-crimson'
-                      }`}
-                    >
-                      <Building2 className="w-4 h-4" />
-                      <span>NetBanking</span>
-                    </button>
-                  </div>
-
-                  {/* TAB 1: UPI */}
-                  {paymentMethod === 'upi' && (
-                    <form onSubmit={handleFinalPayment} className="space-y-6">
-                      <div className="p-6 rounded-lg bg-neutral-surface border border-hairline text-center flex flex-col items-center">
-                        <div className="w-44 h-44 bg-white p-3 rounded-lg border border-hairline shadow-xs mb-3 flex flex-col items-center justify-center">
-                          <svg viewBox="0 0 100 100" className="w-full h-full text-ink">
-                            <rect x="0" y="0" width="30" height="30" fill="currentColor" />
-                            <rect x="4" y="4" width="22" height="22" fill="#FFFFFF" />
-                            <rect x="8" y="8" width="14" height="14" fill="currentColor" />
-                            <rect x="70" y="0" width="30" height="30" fill="currentColor" />
-                            <rect x="74" y="4" width="22" height="22" fill="#FFFFFF" />
-                            <rect x="78" y="8" width="14" height="14" fill="currentColor" />
-                            <rect x="0" y="70" width="30" height="30" fill="currentColor" />
-                            <rect x="4" y="74" width="22" height="22" fill="#FFFFFF" />
-                            <rect x="8" y="78" width="14" height="14" fill="currentColor" />
-                            <rect x="36" y="10" width="8" height="8" fill="currentColor" />
-                            <rect x="50" y="14" width="12" height="6" fill="currentColor" />
-                            <rect x="10" y="40" width="14" height="8" fill="currentColor" />
-                            <rect x="38" y="38" width="24" height="24" fill="currentColor" />
-                            <rect x="44" y="44" width="12" height="12" fill="#FFFFFF" />
-                            <rect x="70" y="40" width="10" height="20" fill="currentColor" />
-                            <rect x="40" y="70" width="12" height="14" fill="currentColor" />
-                            <rect x="60" y="70" width="16" height="8" fill="currentColor" />
-                            <rect x="80" y="80" width="10" height="10" fill="currentColor" />
-                          </svg>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-ink mb-1">
-                          Scan with PhonePe, Google Pay, Paytm, or BHIM
-                        </span>
-                        <span className="text-[11px] font-mono text-ink-muted">
-                          Auto-verifies in 3 seconds upon transaction approval
-                        </span>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-mono font-medium text-ink mb-1.5">
-                          Or enter Virtual Payment Address (VPA)
-                        </label>
-                        <input
-                          type="text"
-                          value={upiId}
-                          onChange={(e) => setUpiId(e.target.value)}
-                          placeholder="e.g. rahul@oksbi or 9820155420@paytm"
-                          className="w-full px-3 py-2.5 rounded-md bg-neutral-surface border border-hairline font-mono text-xs text-ink focus:outline-none focus:border-crimson"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between pt-2">
+                  <form onSubmit={handleFinalPayment} className="space-y-5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 rounded-lg bg-neutral-surface border border-hairline">
+                      {METHODS.map(({ id, label, icon: Icon }) => (
                         <button
+                          key={id}
                           type="button"
-                          onClick={() => setCurrentStep(2)}
-                          className="text-xs font-mono text-ink-muted hover:text-ink"
+                          aria-pressed={paymentMethod === id}
+                          disabled={isProcessing || (id !== 'wallet' && gatewayMode === 'unavailable')}
+                          onClick={() => setPaymentMethod(id)}
+                          className={`h-11 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition-all disabled:opacity-40 ${
+                            paymentMethod === id ? 'bg-crimson text-white shadow-xs font-semibold' : 'text-ink hover:text-crimson'
+                          }`}
                         >
-                          &larr; Back to Form
+                          <Icon className="w-4 h-4" />
+                          <span>{label}</span>
                         </button>
+                      ))}
+                    </div>
 
-                        <button
-                          type="submit"
-                          disabled={isProcessing}
-                          className="btn-primary py-3 px-6 text-xs flex items-center justify-center gap-2"
-                        >
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>
-                            {isProcessing
-                              ? 'Provisioning Cloud Node...'
-                              : `Pay ₹${grandTotal.toLocaleString('en-IN')} & Deploy Node`}
-                          </span>
-                        </button>
-                      </div>
-                    </form>
-                  )}
+                    <p className="text-xs text-ink-muted font-body">
+                      {METHODS.find((m) => m.id === paymentMethod)?.hint}
+                      {paymentMethod === 'wallet' && currentUser && (
+                        <strong className="text-ink"> Balance: ₹{(currentUser.walletBalance ?? 0).toLocaleString('en-IN')}</strong>
+                      )}
+                    </p>
 
-                  {/* TAB 2: CARDS */}
-                  {paymentMethod === 'card' && (
-                    <form onSubmit={handleFinalPayment} className="space-y-4 font-mono text-xs">
-                      <div>
-                        <label className="block text-ink font-semibold mb-1">Card Number</label>
-                        <input
-                          type="text"
-                          value={cardNumber}
-                          onChange={(e) => setCardNumber(e.target.value)}
-                          placeholder="4532 •••• •••• 8841 (RuPay / Visa / Master)"
-                          className="w-full px-3 py-2.5 rounded-lg bg-neutral-surface border border-hairline text-ink focus:border-crimson focus:outline-none"
-                        />
-                      </div>
+                    {gatewayMode === 'simulated' && paymentMethod !== 'wallet' && (
+                      <p className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                        Test mode: no payment gateway is connected, so no real money will be charged.
+                      </p>
+                    )}
+                    {gatewayMode === 'unavailable' && (
+                      <p className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                        Online payment is not available right now. You can pay from your wallet or contact support.
+                      </p>
+                    )}
+                    {paymentError && (
+                      <p role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                        {paymentError}
+                      </p>
+                    )}
 
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-ink font-semibold mb-1">Expiry Date</label>
-                          <input
-                            type="text"
-                            value={cardExpiry}
-                            onChange={(e) => setCardExpiry(e.target.value)}
-                            placeholder="MM/YY"
-                            className="w-full px-3 py-2 rounded-lg bg-neutral-surface border border-hairline text-ink focus:border-crimson focus:outline-none"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-ink font-semibold mb-1">CVV / CVC</label>
-                          <input
-                            type="password"
-                            maxLength={4}
-                            value={cardCvv}
-                            onChange={(e) => setCardCvv(e.target.value)}
-                            placeholder="•••"
-                            className="w-full px-3 py-2 rounded-lg bg-neutral-surface border border-hairline text-ink focus:border-crimson focus:outline-none"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-ink font-semibold mb-1">Name on Card</label>
-                        <input
-                          type="text"
-                          value={cardHolder}
-                          onChange={(e) => setCardHolder(e.target.value)}
-                          placeholder="RAHUL VERMA"
-                          className="w-full px-3 py-2 rounded-lg bg-neutral-surface border border-hairline text-ink uppercase focus:border-crimson focus:outline-none"
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between pt-4 border-t border-hairline">
-                        <button
-                          type="button"
-                          onClick={() => setCurrentStep(2)}
-                          className="text-xs font-mono text-ink-muted hover:text-ink"
-                        >
-                          &larr; Back to Form
-                        </button>
-
-                        <button
-                          type="submit"
-                          disabled={isProcessing}
-                          className="btn-primary py-3 px-6 text-xs flex items-center gap-2"
-                        >
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>
-                            {isProcessing
-                              ? 'Authorizing Card...'
-                              : `Pay ₹${grandTotal.toLocaleString('en-IN')} via Card`}
-                          </span>
-                        </button>
-                      </div>
-                    </form>
-                  )}
-
-                  {/* TAB 3: NETBANKING */}
-                  {paymentMethod === 'netbanking' && (
-                    <form onSubmit={handleFinalPayment} className="space-y-4 font-mono text-xs">
-                      <label className="block text-ink font-semibold mb-1">
-                        Select Indian Banking Portal
-                      </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {['HDFC Bank', 'ICICI Bank', 'State Bank of India', 'Axis Bank', 'Kotak Mahindra', 'Punjab National Bank'].map((b) => (
-                          <button
-                            key={b}
-                            type="button"
-                            onClick={() => setSelectedBank(b)}
-                            className={`p-2.5 rounded-lg border text-left flex items-center justify-between transition-colors ${
-                              selectedBank === b
-                                ? 'bg-crimson text-white border-crimson font-bold'
-                                : 'bg-neutral-surface text-ink border-hairline hover:bg-white'
-                            }`}
-                          >
-                            <span>{b}</span>
-                            {selectedBank === b && <Check className="w-3.5 h-3.5" />}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="flex items-center justify-between pt-4 border-t border-hairline">
-                        <button
-                          type="button"
-                          onClick={() => setCurrentStep(2)}
-                          className="text-xs font-mono text-ink-muted hover:text-ink"
-                        >
-                          &larr; Back to Form
-                        </button>
-
-                        <button
-                          type="submit"
-                          disabled={isProcessing}
-                          className="btn-primary py-3 px-6 text-xs flex items-center gap-2"
-                        >
-                          <Lock className="w-3.5 h-3.5" />
-                          <span>
-                            {isProcessing
-                              ? 'Connecting Bank...'
-                              : `Authorize ₹${grandTotal.toLocaleString('en-IN')} with ${selectedBank}`}
-                          </span>
-                        </button>
-                      </div>
-                    </form>
-                  )}
+                    <div className="flex items-center justify-between pt-4 border-t border-hairline">
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(2)}
+                        className="text-xs font-mono text-ink-muted hover:text-ink"
+                      >
+                        &larr; Back to Form
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isProcessing || cartItems.length === 0}
+                        className="btn-primary py-3 px-6 text-xs flex items-center justify-center gap-2 disabled:opacity-60"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>{isProcessing ? 'Processing payment...' : `Pay ₹${grandTotal.toLocaleString('en-IN')}`}</span>
+                      </button>
+                    </div>
+                  </form>
                 </div>
               )}
             </div>
@@ -1131,11 +964,11 @@ export default function CheckoutPage() {
                           <div>
                             <strong className="text-ink font-semibold">{item.planName}</strong>
                             <span className="block text-[11px] text-ink-muted capitalize">
-                              Cycle: {item.billingCycle}
+                              {cycleLabel(item.billingCycle)}
                             </span>
                           </div>
                           <span className="font-bold text-ink">
-                            ₹{(item.unitPrice * (item.billingCycle === 'annual' ? 12 : 1)).toLocaleString('en-IN')}
+                            ₹{(item.unitPrice * cycleMonths(item.billingCycle)).toLocaleString('en-IN')}
                           </span>
                         </div>
                       </div>
@@ -1150,14 +983,13 @@ export default function CheckoutPage() {
                     <span>Have a Promo Code?</span>
                   </span>
 
-                  {!appliedCoupon ? (
+                  {!couponCode ? (
                     <form onSubmit={handleApplyCoupon} className="flex gap-2">
                       <input
                         type="text"
                         value={couponInput}
                         onChange={(e) => {
                           setCouponInput(e.target.value.toUpperCase());
-                          setCouponError(null);
                         }}
                         placeholder="e.g. NEURA20, DIWALI50"
                         className="flex-1 px-3 py-1.5 rounded-md bg-neutral-surface border border-hairline font-mono text-xs uppercase text-ink focus:outline-none focus:border-crimson"
@@ -1174,12 +1006,12 @@ export default function CheckoutPage() {
                     <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs font-mono">
                       <div className="flex items-center gap-2">
                         <Tag className="w-3.5 h-3.5 text-emerald-700" />
-                        <span className="font-bold text-emerald-800">{appliedCoupon.code}</span>
-                        <span className="text-emerald-700">(-₹{appliedCoupon.discountAmount})</span>
+                        <span className="font-bold text-emerald-800">{couponCode}</span>
+                        <span className="text-emerald-700">(-₹{discountAmount.toLocaleString('en-IN')})</span>
                       </div>
                       <button
                         type="button"
-                        onClick={handleRemoveCoupon}
+                        onClick={removeCoupon}
                         className="text-ink-muted hover:text-crimson font-bold text-[11px]"
                       >
                         Remove
@@ -1190,12 +1022,6 @@ export default function CheckoutPage() {
                   {couponError && (
                     <p className="text-[11px] font-mono text-crimson">{couponError}</p>
                   )}
-                  {couponSuccess && (
-                    <p className="text-[11px] font-mono text-emerald-700 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      {couponSuccess}
-                    </p>
-                  )}
                 </div>
 
                 {/* PRICING TOTALS */}
@@ -1205,15 +1031,15 @@ export default function CheckoutPage() {
                     <span className="font-semibold">₹{rawSubtotal.toLocaleString('en-IN')}</span>
                   </div>
 
-                  {appliedCoupon && (
+                  {couponCode && (
                     <div className="flex justify-between text-emerald-700 font-semibold">
-                      <span>Promo Discount ({appliedCoupon.code}):</span>
+                      <span>Promo Discount ({couponCode}):</span>
                       <span>-₹{discountAmount.toLocaleString('en-IN')}</span>
                     </div>
                   )}
 
                   <div className="flex justify-between">
-                    <span className="text-ink-muted">GST @ 18% (9% CGST + 9% SGST):</span>
+                    <span className="text-ink-muted">GST @ 18%:</span>
                     <span className="font-semibold">₹{gst18.toLocaleString('en-IN')}</span>
                   </div>
 
@@ -1228,7 +1054,7 @@ export default function CheckoutPage() {
                 {/* TRUST BADGE */}
                 <div className="p-3 rounded-lg bg-neutral-surface border border-hairline text-center text-[11px] font-mono text-ink-muted flex items-center justify-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Sub-45s Automated Provisioning • 30-Day Guarantee</span>
+                  <span>GST tax invoice with every order</span>
                 </div>
               </div>
             </div>

@@ -4,52 +4,21 @@ import React, { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Link from 'next/link';
-import { Trash2, ArrowRight, ShieldCheck, ShoppingBag, CheckCircle2, Lock, Tag } from 'lucide-react';
+import { Trash2, ArrowRight, ShieldCheck, ShoppingBag, Tag } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
+import { useCartTotals } from '@/lib/use-cart-totals';
+import { cycleLabel, cycleMonths } from '@/lib/billing-cycle';
 
 export default function FullCartPage() {
-  const cartItems = useAppStore((s) => s.cartItems);
   const removeFromCart = useAppStore((s) => s.removeFromCart);
-  const clearCart = useAppStore((s) => s.clearCart);
-
-  const [gstin, setGstin] = useState('');
+  const gstin = useAppStore((s) => s.gstin);
+  const setGstin = useAppStore((s) => s.setGstin);
   const [coupon, setCoupon] = useState('');
-  const [couponApplied, setCouponApplied] = useState(false);
-  const [couponDiscount, setCouponDiscount] = useState(0);
-  const [couponError, setCouponError] = useState<string | null>(null);
+  const { cartItems, subtotal, discount, gst18, grandTotal, couponCode, couponError, applyCoupon } = useCartTotals();
 
-  const subtotal = cartItems.reduce((acc, item) => {
-    const factor = item.billingCycle === 'annual' ? 12 : 1;
-    return acc + item.unitPrice * factor;
-  }, 0);
-
-  const discount = couponApplied ? couponDiscount : 0;
-  const taxable = Math.max(0, subtotal - discount);
-  const gst18 = Math.round(taxable * 0.18);
-  const grandTotal = taxable + gst18;
-
-  const handleApplyCoupon = async (e: React.FormEvent) => {
+  const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!coupon.trim()) return;
-    setCouponError(null);
-    try {
-      const res = await fetch('/api/coupons/validate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: coupon.trim(), subtotal }),
-      });
-      const data = await res.json();
-      if (res.ok && data.valid) {
-        setCouponApplied(true);
-        setCouponDiscount(Number(data.discountAmount) || 0);
-      } else {
-        setCouponApplied(false);
-        setCouponDiscount(0);
-        setCouponError(data.error || 'Invalid or expired coupon code');
-      }
-    } catch {
-      setCouponError('Unable to validate coupon right now');
-    }
+    if (coupon.trim()) applyCoupon(coupon);
   };
 
   return (
@@ -105,7 +74,7 @@ export default function FullCartPage() {
                   >
                     <div>
                       <span className="text-[11px] font-mono font-semibold text-crimson uppercase tracking-wider block mb-1">
-                        {item.billingCycle === 'annual' ? 'Annual Billing (12 Months)' : 'Monthly Billing'}
+                        {cycleLabel(item.billingCycle)}
                       </span>
                       <h3 className="font-display font-bold text-lg text-ink">
                         {item.planName}
@@ -119,10 +88,10 @@ export default function FullCartPage() {
                       <div className="flex items-baseline gap-1 mt-3">
                         <span className="font-mono text-xs text-ink-muted">₹</span>
                         <span className="font-mono font-bold text-2xl text-ink tabular-nums">
-                          {(item.billingCycle === 'annual' ? item.unitPrice * 12 : item.unitPrice).toLocaleString('en-IN')}
+                          {(item.unitPrice * cycleMonths(item.billingCycle)).toLocaleString('en-IN')}
                         </span>
                         <span className="font-mono text-xs text-ink-muted ml-1">
-                          ({item.billingCycle === 'annual' ? `₹${item.unitPrice.toLocaleString('en-IN')}/mo × 12` : 'monthly'})
+                          ({item.billingCycle === 'monthly' ? 'monthly' : `₹${item.unitPrice.toLocaleString('en-IN')}/mo × ${cycleMonths(item.billingCycle)}`})
                         </span>
                       </div>
                     </div>
@@ -172,10 +141,7 @@ export default function FullCartPage() {
                     <input
                       type="text"
                       value={coupon}
-                      onChange={(e) => {
-                        setCoupon(e.target.value);
-                        setCouponError(null);
-                      }}
+                      onChange={(e) => setCoupon(e.target.value)}
                       placeholder="Promo code (e.g. NEURA20)"
                       className="w-full h-10 pl-8 pr-3 rounded-md border border-hairline bg-white text-xs font-mono text-ink focus:outline-none focus:border-crimson focus:ring-1 focus:ring-crimson uppercase"
                     />
@@ -193,14 +159,14 @@ export default function FullCartPage() {
                     <span className="text-ink-muted">Subtotal:</span>
                     <span className="font-semibold">₹{subtotal.toLocaleString('en-IN')}</span>
                   </div>
-                  {couponApplied && (
+                  {couponCode && (
                     <div className="flex justify-between text-success font-semibold">
-                      <span>Promo Discount ({coupon.toUpperCase()}):</span>
+                      <span>Promo Discount ({couponCode}):</span>
                       <span>-₹{discount.toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-ink-muted">CGST (9%) + SGST (9%):</span>
+                    <span className="text-ink-muted">GST @ 18%:</span>
                     <span className="font-semibold">₹{gst18.toLocaleString('en-IN')}</span>
                   </div>
                   <div className="border-t border-hairline pt-3 flex justify-between items-baseline text-ink">

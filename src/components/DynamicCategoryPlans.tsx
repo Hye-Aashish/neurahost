@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -9,10 +9,10 @@ import {
   HardDrive,
   Layers,
   Network,
-  Server,
-  ShieldCheck,
+  Server
 } from 'lucide-react';
 import { PlanItem, ServiceCategory } from '@/lib/db';
+import { annualSavingLabel } from '@/lib/plan-savings';
 import { useAppStore } from '@/lib/store';
 
 interface DynamicCategoryPlansProps {
@@ -115,9 +115,7 @@ export default function DynamicCategoryPlans({
               }`}
             >
               <span>Annual</span>
-              <span className="px-1.5 py-0.5 rounded bg-white text-crimson font-mono text-[9px] font-bold">
-                Save 20%
-              </span>
+              {annualSavingLabel(plans) && <span className="px-1.5 py-0.5 rounded bg-white text-crimson font-mono text-[9px] font-bold">{annualSavingLabel(plans)}</span>}
             </button>
           </div>
         </div>

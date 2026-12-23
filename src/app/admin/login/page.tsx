@@ -17,6 +17,7 @@ import {
   Users2,
 } from 'lucide-react';
 import NeuraHostLogo from '@/components/NeuraHostLogo';
+import { redirectTarget } from '@/lib/safe-redirect';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -25,6 +26,8 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,11 +38,13 @@ export default function AdminLoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password, portalType: 'admin' }),
+        body: JSON.stringify({ email: email.trim(), password, portalType: 'admin', totpCode: totpCode || undefined }),
       });
       const data = await res.json();
       if (res.ok && data.success && data.user?.role === 'admin') {
-        router.push('/admin');
+        router.push(redirectTarget('/admin'));
+      } else if (data.requiresTwoFactor && !needsCode) {
+        setNeedsCode(true);
       } else {
         setErrorMsg(data.error || 'Access Denied: Invalid administrator credentials.');
       }
@@ -226,6 +231,26 @@ export default function AdminLoginPage() {
                   </div>
                 </div>
 
+                {needsCode && (
+                  <div>
+                    <label htmlFor="admin-totp" className="block text-xs font-semibold text-ink mb-1.5">
+                      Authenticator code
+                    </label>
+                    <input
+                      id="admin-totp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      autoFocus
+                      required
+                      maxLength={6}
+                      value={totpCode}
+                      onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
+                      placeholder="6-digit code from your app"
+                      className="w-full h-11 px-3.5 rounded-lg bg-neutral-surface/60 border border-hairline text-sm text-ink placeholder:text-ink-subtle focus:bg-white focus:border-crimson focus:outline-none transition-colors"
+                    />
+                  </div>
+                )}
                 <button
                   type="submit"
                   disabled={isSubmitting}

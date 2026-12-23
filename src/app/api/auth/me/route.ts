@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getSession, signToken, isPlainString } from '@/lib/auth';
+import {
+  ADMIN_RETURN_COOKIE,
+  SESSION_COOKIE,
+  getSession,
+  isPlainString,
+  revokeSessionByJti,
+  sessionCookieOptions,
+  signToken,
+} from '@/lib/auth';
 
 export async function GET(request: Request) {
   try {
@@ -23,6 +31,7 @@ export async function GET(request: Request) {
         name: user.name,
         email: user.email,
         role: user.role,
+        roleSlug: user.roleSlug,
         company: user.company || '',
         gstin: user.gstin || '',
         phone: user.phone || '',
@@ -31,8 +40,10 @@ export async function GET(request: Request) {
         state: user.state || '',
         pinCode: user.pinCode || '',
         walletBalance: user.walletBalance ?? 0,
+        twoFactorEnabled: Boolean(user.twoFactorEnabled && user.totpSecretEnc),
         createdAt: user.createdAt,
       },
+      impersonating: Boolean(session.impersonatedBy),
     });
   } catch {
     return NextResponse.json({ authenticated: false, user: null }, { status: 200 });
@@ -96,15 +107,13 @@ export async function PATCH(request: Request) {
         email: updated.email,
         name: updated.name,
         role: updated.role,
+        jti: session.jti,
+        impersonatedBy: session.impersonatedBy,
+        exp: session.exp,
       });
 
-      res.cookies.set('nh_session', newToken, {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 7,
-        secure: process.env.NODE_ENV === 'production',
-      });
+      const secondsLeft = Math.floor(((session.exp || Date.now()) - Date.now()) / 1000);
+      res.cookies.set(SESSION_COOKIE, newToken, sessionCookieOptions(secondsLeft));
     }
 
     return res;
@@ -114,14 +123,10 @@ export async function PATCH(request: Request) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  await revokeSessionByJti((await getSession(request))?.jti);
   const res = NextResponse.json({ success: true, message: 'Signed out successfully' });
-  res.cookies.set('nh_session', '', {
-    path: '/',
-    maxAge: 0,
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-  });
+  res.cookies.set(SESSION_COOKIE, '', sessionCookieOptions(0));
+  res.cookies.set(ADMIN_RETURN_COOKIE, '', sessionCookieOptions(0));
   return res;
 }

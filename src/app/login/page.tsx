@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import NeuraHostLogo from '@/components/NeuraHostLogo';
+import { useBranding } from '@/components/BrandingProvider';
+import { redirectTarget } from '@/lib/safe-redirect';
 import {
   ArrowRight,
   CheckCircle2,
@@ -21,11 +23,14 @@ import {
 
 export default function ClientLoginPage() {
   const router = useRouter();
+  const brand = useBranding();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,11 +41,13 @@ export default function ClientLoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password, portalType: 'client' }),
+        body: JSON.stringify({ email: email.trim(), password, portalType: 'client', totpCode: totpCode || undefined }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        router.push('/dashboard');
+        router.push(redirectTarget('/dashboard'));
+      } else if (data.requiresTwoFactor && !needsCode) {
+        setNeedsCode(true);
       } else {
         setErrorMsg(data.error || 'Invalid credentials. Please verify your email and password.');
       }
@@ -77,10 +84,11 @@ export default function ClientLoginPage() {
 
               <div>
                 <h2 className="font-display font-bold text-3xl text-ink leading-[1.15] tracking-tight mb-3">
-                  Your hosting, invoices &amp; credentials in one place.
+                  {brand.loginHeadline || 'Your hosting, invoices & credentials in one place.'}
                 </h2>
                 <p className="text-sm text-ink-muted leading-relaxed">
-                  Review purchased subscriptions, retrieve encrypted server login details, extend service terms, and download compliant 18% GST tax invoices.
+                  {brand.loginSubheadline ||
+                    'Review purchased subscriptions, retrieve server login details, extend service terms, and download GST tax invoices.'}
                 </p>
               </div>
 
@@ -198,6 +206,26 @@ export default function ClientLoginPage() {
                   </div>
                 </div>
 
+                {needsCode && (
+                  <div>
+                    <label htmlFor="client-totp" className="block text-xs font-semibold text-ink mb-1.5">
+                      Authenticator code
+                    </label>
+                    <input
+                      id="client-totp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      autoFocus
+                      required
+                      maxLength={6}
+                      value={totpCode}
+                      onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ''))}
+                      placeholder="6-digit code from your app"
+                      className="w-full h-11 px-3.5 rounded-lg bg-neutral-surface/60 border border-hairline text-sm text-ink placeholder:text-ink-subtle focus:bg-white focus:border-crimson focus:outline-none transition-colors"
+                    />
+                  </div>
+                )}
                 <button
                   type="submit"
                   disabled={isSubmitting}

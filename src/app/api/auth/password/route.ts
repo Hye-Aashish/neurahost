@@ -1,20 +1,15 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { demoPasswordFor } from '@/lib/demo-accounts';
 import {
   requireSession,
+  revokeUserSessions,
   verifyPassword,
   hashPassword,
   checkRateLimit,
   getClientIp,
   isPlainString,
 } from '@/lib/auth';
-
-const LEGACY_DEMO_PASSWORDS: Record<string, string> = {
-  'admin@neurahost.in': 'admin123',
-  'rahul@vermatech.in': 'client123',
-  'sneha@payindic.com': 'client123',
-  'vikram@urbanbazaar.in': 'client123',
-};
 
 export async function POST(request: Request) {
   try {
@@ -45,9 +40,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       return NextResponse.json(
-        { error: 'New password must be at least 6 characters long' },
+        { error: 'New password must be at least 8 characters long' },
         { status: 400 }
       );
     }
@@ -64,7 +59,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Account not found' }, { status: 404 });
     }
 
-    const storedCredential = user.password || LEGACY_DEMO_PASSWORDS[user.email.toLowerCase()] || '';
+    const storedCredential = user.password || demoPasswordFor(user.email);
     if (!verifyPassword(currentPassword, storedCredential)) {
       return NextResponse.json(
         { error: 'Current password is incorrect' },
@@ -74,6 +69,8 @@ export async function POST(request: Request) {
 
     const newHash = hashPassword(newPassword);
     await db.updateUser(user.id, { password: newHash });
+    // Anyone else signed in with the old password must sign in again.
+    await revokeUserSessions(user.id, session.jti);
 
     await db.addLog({
       type: 'auth',

@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import { Check, ShieldCheck, ArrowRight, Server } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { PlanItem, ServiceCategory } from '@/lib/db';
+import { annualSavingLabel } from '@/lib/plan-savings';
 
 export default function PricingPage() {
   const billingCycle = useAppStore((s) => s.billingCycle);
@@ -82,9 +82,7 @@ export default function PricingPage() {
               }`}
             >
               <span>Annual billing</span>
-              <span className="px-1.5 py-0.5 rounded bg-white text-crimson font-mono text-[10px] font-bold">
-                Save 20%
-              </span>
+              {annualSavingLabel(plans) && <span className="px-1.5 py-0.5 rounded bg-white text-crimson font-mono text-[10px] font-bold">{annualSavingLabel(plans)}</span>}
             </button>
           </div>
         </div>

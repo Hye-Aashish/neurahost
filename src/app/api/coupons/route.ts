@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireAdmin, isPlainString } from '@/lib/auth';
+import { optionalDate } from '@/lib/api-schemas';
+import { errorResponse, parse } from '@/lib/nexdeploy/admin-route';
+
+/** Empty or zero means that the coupon has no usage limit. */
+const usageLimit = (v: unknown) => (Number(v) >= 1 ? Math.floor(Number(v)) : undefined);
 
 export async function GET(request: Request) {
   try {
@@ -25,8 +30,8 @@ export async function POST(request: Request) {
       discountType = 'percentage',
       discountValue,
       minOrderValueINR = 0,
-      maxUsageLimit = 500,
-      expiryDate = '2027-12-31',
+      maxUsageLimit,
+      expiryDate,
       isActive = true,
     } = body;
 
@@ -46,6 +51,7 @@ export async function POST(request: Request) {
       );
     }
 
+    const expiry = parse(optionalDate, expiryDate);
     const existing = await db.getCouponByCode(code.trim());
     if (existing) {
       return NextResponse.json(
@@ -59,8 +65,8 @@ export async function POST(request: Request) {
       discountType: cleanType,
       discountValue: numericVal,
       minOrderValueINR: Math.max(0, Number(minOrderValueINR) || 0),
-      maxUsageLimit: Math.max(1, Number(maxUsageLimit) || 500),
-      expiryDate: isPlainString(expiryDate, 40) ? expiryDate.trim() : '2027-12-31',
+      maxUsageLimit: usageLimit(maxUsageLimit),
+      expiryDate: expiry,
       isActive: Boolean(isActive),
     });
 
@@ -69,8 +75,8 @@ export async function POST(request: Request) {
       message: `Coupon ${newCoupon.code} created successfully`,
       coupon: newCoupon,
     });
-  } catch {
-    return NextResponse.json({ error: 'Failed to create coupon' }, { status: 500 });
+  } catch (err) {
+    return errorResponse(err);
   }
 }
 
@@ -102,9 +108,14 @@ export async function PATCH(request: Request) {
       safeUpdates.minOrderValueINR = Math.max(0, Number(updates.minOrderValueINR) || 0);
     }
     if (updates.maxUsageLimit !== undefined) {
-      safeUpdates.maxUsageLimit = Math.max(1, Number(updates.maxUsageLimit) || 500);
+      safeUpdates.maxUsageLimit = usageLimit(updates.maxUsageLimit);
     }
-    if (isPlainString(updates.expiryDate, 40)) safeUpdates.expiryDate = updates.expiryDate.trim();
+    if (updates.expiryDate !== undefined) safeUpdates.expiryDate = parse(optionalDate, updates.expiryDate);
+    const current = (await db.getCoupons()).find((c) => c.id === id.trim());
+    const next = { ...current, ...safeUpdates };
+    if (next.discountType === 'percentage' && Number(next.discountValue) > 100) {
+      return NextResponse.json({ error: 'A percentage discount cannot be more than 100' }, { status: 400 });
+    }
 
     const updated = await db.updateCoupon(id.trim(), safeUpdates);
     if (!updated) {
@@ -112,8 +123,8 @@ export async function PATCH(request: Request) {
     }
 
     return NextResponse.json({ success: true, coupon: updated });
-  } catch {
-    return NextResponse.json({ error: 'Failed to update coupon' }, { status: 500 });
+  } catch (err) {
+    return errorResponse(err);
   }
 }
 

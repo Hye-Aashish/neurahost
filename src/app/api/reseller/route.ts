@@ -1,336 +1,239 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { db, computeResellerAnalytics, ServiceNode } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { z } from 'zod';
+import { addMonths, computeResellerAnalytics, db, ResellerAsset, ServiceNode, toDateOnly } from '@/lib/db';
+import {
+  dateOnly, defined, host, money, months, optionalDate, optionalEmail, requiredText, serviceAccessFields, text,
+} from '@/lib/api-schemas';
+import { adminRoute, ApiError, notFound, parse } from '@/lib/nexdeploy/admin-route';
+import { createManualService, statusFields } from '@/lib/service-lifecycle';
+import { toAdminService } from '@/lib/service-view';
 
-const VALID_NODES: ServiceNode['node'][] = [
-  'Mumbai BOM-1',
-  'Bengaluru BLR-1',
-  'Delhi DEL-1',
-  'Hyderabad HYD-1',
-];
+export const GET = adminRoute('billing', async () => {
+  const [assets, services] = await Promise.all([db.getResellerAssets(), db.getServices()]);
+  const { vendorBreakdown, customerProfitability, ...summary } = computeResellerAnalytics(assets, services);
+  return { assets, summary, vendorBreakdown, customerProfitability };
+});
 
-function mapDatacenterToNode(dc?: string): ServiceNode['node'] {
-  const lower = (dc || '').toLowerCase();
-  if (lower.includes('bengaluru') || lower.includes('blr')) return 'Bengaluru BLR-1';
-  if (lower.includes('delhi') || lower.includes('del') || lower.includes('manesar')) return 'Delhi DEL-1';
-  if (lower.includes('hyderabad') || lower.includes('hyd')) return 'Hyderabad HYD-1';
-  return 'Mumbai BOM-1';
+const today = () => toDateOnly(new Date());
+
+const assetFields = {
+  serviceName: requiredText(200),
+  category: z.enum(['dedicated', 'vps', 'cloud', 'ip_subnet', 'license', 'storage']).default('dedicated'),
+  vendorName: requiredText(200),
+  vendorOrderId: text(120).default(''),
+  vendorCostINR: money,
+  vendorBillingCycle: z.enum(['monthly', 'quarterly', 'annual', 'one-time']).default('monthly'),
+  vendorPurchaseDate: optionalDate,
+  vendorRenewalDate: optionalDate,
+  serverIpOrHost: host.default(''),
+  datacenterLocation: text(200).default(''),
+  specs: z
+    .object({
+      cpu: text(120).optional(),
+      ram: text(120).optional(),
+      storage: text(120).optional(),
+      bandwidth: text(120).optional(),
+      os: text(120).optional(),
+    })
+    .default({}),
+  autoRenew: z.boolean().default(false),
+  notes: text(2000).default(''),
+};
+
+const assignSchema = z.object({
+  userId: text(80).optional(),
+  clientId: text(80).optional(),
+  clientName: text(120).default(''),
+  clientEmail: optionalEmail,
+  clientCompany: text(200).optional(),
+  clientSellingPriceINR: money,
+  clientBillingCycle: z.enum(['monthly', 'quarterly', 'semi-annual', 'annual']).default('monthly'),
+  clientDurationMonths: months.default(1),
+  allocationDate: optionalDate,
+  serviceExpiryDate: optionalDate,
+  provisionCustomerService: z.boolean().default(true),
+  domain: text(253).optional(),
+  node: serviceAccessFields.node,
+  rootUser: serviceAccessFields.rootUser,
+  rootPassword: serviceAccessFields.rootPassword,
+  sshPort: serviceAccessFields.sshPort,
+  hasBackupAddon: serviceAccessFields.hasBackupAddon,
+  autoRenew: z.boolean().optional(),
+  notes: text(2000).optional(),
+});
+type Assignment = z.infer<typeof assignSchema>;
+
+async function resolveCustomer(input: Assignment) {
+  const user = input.userId ? await db.getUserById(input.userId) : undefined;
+  if (input.userId && !user) throw notFound('Customer');
+  if (!user && !input.clientName) throw new ApiError('Choose a customer');
+  if (input.clientSellingPriceINR <= 0) throw new ApiError("Enter the customer's monthly price");
+  return user;
 }
 
-export async function GET(req: NextRequest) {
-  try {
-    const auth = await requireAdmin(req);
-    if (auth.errorResponse) return auth.errorResponse;
-
-    const [assets, services] = await Promise.all([db.getResellerAssets(), db.getServices()]);
-    const analytics = computeResellerAnalytics(assets, services);
-
-    return NextResponse.json({
-      success: true,
-      assets,
-      summary: {
-        totalAssets: analytics.totalAssets,
-        allocatedCount: analytics.allocatedCount,
-        totalCostMonthly: analytics.totalCostMonthly,
-        allocatedCostMonthly: analytics.allocatedCostMonthly,
-        stockHoldingCostMonthly: analytics.stockHoldingCostMonthly,
-        totalRevenueMonthly: analytics.totalRevenueMonthly,
-        allocatedProfitMonthly: analytics.allocatedProfitMonthly,
-        netProfitMonthly: analytics.netProfitMonthly,
-        marginPercent: analytics.marginPercent,
-        expiringSoonCount: analytics.expiringSoonCount,
-        unallocatedCount: analytics.unallocatedCount,
-      },
-      vendorBreakdown: analytics.vendorBreakdown,
-      customerProfitability: analytics.customerProfitability,
+async function assignAsset(asset: ResellerAsset, input: Assignment, actor: string) {
+  const user = await resolveCustomer(input);
+  const allocationDate = input.allocationDate || today();
+  const serviceExpiryDate =
+    input.serviceExpiryDate || toDateOnly(addMonths(new Date(allocationDate), input.clientDurationMonths));
+  let service: ServiceNode | undefined;
+  if (user && input.provisionCustomerService) {
+    service = await createManualService({
+      user,
+      asset,
+      planName: asset.serviceName,
+      domain: input.domain || asset.serverIpOrHost || asset.id.toLowerCase(),
+      ip: asset.serverIpOrHost,
+      node: input.node || asset.datacenterLocation || 'Mumbai BOM-1',
+      monthlyCost: input.clientSellingPriceINR,
+      renewalDate: serviceExpiryDate,
+      rootUser: input.rootUser || 'root',
+      rootPassword: input.rootPassword,
+      sshPort: input.sshPort,
+      hasBackupAddon: input.hasBackupAddon,
     });
-  } catch {
-    return NextResponse.json({ success: false, error: 'Failed to fetch reseller assets' }, { status: 500 });
   }
+  const updated = await db.updateResellerAsset(asset.id, {
+    clientId: user?.id || input.clientId,
+    clientName: user?.name || input.clientName,
+    clientEmail: user?.email || input.clientEmail || '',
+    clientCompany: user?.company || input.clientCompany || '',
+    clientSellingPriceINR: input.clientSellingPriceINR,
+    clientBillingCycle: input.clientBillingCycle,
+    clientDurationMonths: input.clientDurationMonths,
+    allocationDate,
+    serviceExpiryDate,
+    status: 'active',
+    linkedServiceId: service?.id,
+    ...defined({ autoRenew: input.autoRenew, notes: input.notes }),
+  });
+  await db.addLog({
+    type: 'system',
+    action: 'Vendor Inventory Assigned to Customer',
+    detail: `Assigned ${asset.serviceName} (${asset.vendorName}, cost ₹${asset.vendorCostINR}) to ${updated?.clientName} at ₹${input.clientSellingPriceINR}/mo.`,
+    actor,
+  });
+  return { asset: updated, service: service ? toAdminService(service) : null };
 }
 
-export async function POST(req: NextRequest) {
-  try {
-    const auth = await requireAdmin(req);
-    if (auth.errorResponse) return auth.errorResponse;
-    const { session } = auth;
+export const POST = adminRoute('billing', async ({ body, session }) => {
+  const input = parse(z.object({ ...assetFields, saveToStockOnly: z.boolean().default(false) }), body);
+  const { saveToStockOnly, vendorPurchaseDate = today(), vendorRenewalDate, ...asset } = input;
+  const assignment = saveToStockOnly ? null : parse(assignSchema, body);
+  // Checked before anything is stored, so a mistake does not leave a half-finished record.
+  if (assignment) await resolveCustomer(assignment);
 
-    const body = await req.json();
+  const created = await db.createResellerAsset({
+    ...asset,
+    vendorPurchaseDate,
+    vendorRenewalDate: vendorRenewalDate || toDateOnly(addMonths(new Date(vendorPurchaseDate), 1)),
+    clientName: 'Unallocated Inventory',
+    clientEmail: '',
+    clientCompany: '',
+    clientSellingPriceINR: 0,
+    clientBillingCycle: 'monthly',
+    clientDurationMonths: 0,
+    allocationDate: '',
+    serviceExpiryDate: '',
+    status: 'unallocated_stock',
+  });
+  return assignment ? assignAsset(created, assignment, session.name) : { asset: created, service: null };
+});
 
-    if (!body.serviceName || !body.vendorName || body.vendorCostINR === undefined) {
-      return NextResponse.json(
-        { success: false, error: 'Service name, vendor name, and vendor cost are required' },
-        { status: 400 }
-      );
-    }
+const updateSchema = z.object({
+  serviceName: requiredText(200).optional(),
+  vendorCostINR: money.optional(),
+  vendorRenewalDate: optionalDate,
+  serverIpOrHost: host.optional(),
+  datacenterLocation: text(200).optional(),
+  clientSellingPriceINR: money.optional(),
+  serviceExpiryDate: dateOnly.optional(),
+  status: z.enum(['active', 'suspended', 'cancelled']).optional(),
+  autoRenew: z.boolean().optional(),
+  notes: text(2000).optional(),
+});
 
-    const saveAsStock = Boolean(body.saveToStockOnly) || !body.clientName || body.clientName.trim() === 'Unallocated Inventory';
-    const allocationDate = body.allocationDate || new Date().toISOString().split('T')[0];
-    let expiryDate = body.serviceExpiryDate;
-    if (!saveAsStock && !expiryDate && body.clientDurationMonths) {
-      const d = new Date(allocationDate);
-      d.setMonth(d.getMonth() + Number(body.clientDurationMonths));
-      expiryDate = d.toISOString().split('T')[0];
-    }
-    const vendorRenewalDate = body.vendorRenewalDate || expiryDate || (() => {
-      const d = new Date(body.vendorPurchaseDate || allocationDate);
-      d.setMonth(d.getMonth() + 1);
-      return d.toISOString().split('T')[0];
-    })();
+const SERVICE_STATUS = { active: 'running', suspended: 'suspended', cancelled: 'cancelled' } as const;
 
-    const newAsset = await db.createResellerAsset({
-      serviceName: body.serviceName.trim(),
-      category: body.category || 'dedicated',
-      vendorName: body.vendorName.trim(),
-      vendorOrderId: body.vendorOrderId?.trim() || `VND-ORD-${Date.now().toString().slice(-6)}`,
-      vendorCostINR: Number(body.vendorCostINR) || 0,
-      vendorBillingCycle: body.vendorBillingCycle || 'monthly',
-      vendorPurchaseDate: body.vendorPurchaseDate || allocationDate,
-      vendorRenewalDate,
-      serverIpOrHost: body.serverIpOrHost?.trim() || '',
-      datacenterLocation: body.datacenterLocation?.trim() || 'Falkenstein (FSN1), Germany',
-      specs: {
-        cpu: body.specs?.cpu || '8 Cores',
-        ram: body.specs?.ram || '32 GB DDR4',
-        storage: body.specs?.storage || '1 TB NVMe',
-        bandwidth: body.specs?.bandwidth || '1 Gbps Unmetered',
-        os: body.specs?.os || 'Ubuntu 22.04 LTS',
-      },
-      clientId: saveAsStock ? undefined : body.clientId || undefined,
-      clientName: saveAsStock ? 'Unallocated Inventory' : body.clientName.trim(),
-      clientEmail: saveAsStock ? '' : body.clientEmail?.trim() || '',
-      clientCompany: saveAsStock ? '' : body.clientCompany?.trim() || '',
-      clientSellingPriceINR: saveAsStock ? 0 : Number(body.clientSellingPriceINR) || 0,
-      clientBillingCycle: body.clientBillingCycle || 'monthly',
-      clientDurationMonths: saveAsStock ? 0 : Number(body.clientDurationMonths) || 1,
-      allocationDate: saveAsStock ? '' : allocationDate,
-      serviceExpiryDate: saveAsStock ? '' : expiryDate || vendorRenewalDate,
-      status: saveAsStock ? 'unallocated_stock' : 'active',
-      autoRenew: Boolean(body.autoRenew),
-      notes: body.notes?.trim() || '',
-    });
-
-    // If assigned to a registered Portal User (userId) and provisioning requested, create synced ServiceNode
-    let provisionedService: ServiceNode | null = null;
-    if (!saveAsStock && body.provisionCustomerService !== false && body.userId) {
-      const targetUser = await db.getUserById(body.userId);
-      if (targetUser) {
-        const chosenNode = VALID_NODES.includes(body.node) ? body.node : mapDatacenterToNode(newAsset.datacenterLocation);
-        const srv = await db.createService({
-          userId: targetUser.id,
-          userName: targetUser.name,
-          planName: `${newAsset.serviceName} (${newAsset.vendorName})`,
-          domain: body.domain?.trim() || newAsset.serverIpOrHost || `${newAsset.id.toLowerCase()}.neurahost.in`,
-          ip: newAsset.serverIpOrHost || `103.182.${Math.floor(200 + Math.random() * 50)}.${Math.floor(10 + Math.random() * 240)}`,
-          node: chosenNode,
-          status: 'running',
-          cpu: 18,
-          ram: 32,
-          storage: 24,
-          bandwidthGB: 100,
-          renewalDate: newAsset.serviceExpiryDate || vendorRenewalDate,
-          monthlyCost: Number(body.clientSellingPriceINR) || Number(newAsset.vendorCostINR) || 999,
-          vendorAssetId: newAsset.id,
-          vendorName: newAsset.vendorName,
-          vendorCostINR: newAsset.vendorCostINR,
-          rootUser: body.rootUser?.trim() || 'root',
-          rootPassword: body.rootPassword || '',
-          sshPort: Number(body.sshPort) || 22,
-          hasBackupAddon: Boolean(body.hasBackupAddon),
-        });
-        await db.updateResellerAsset(newAsset.id, { linkedServiceId: srv.id });
-        newAsset.linkedServiceId = srv.id;
-        provisionedService = srv;
-        await db.addLog({
-          type: 'server',
-          action: 'Vendor Service Provisioned to Customer',
-          detail: `Vendor asset ${newAsset.id} (${newAsset.vendorName}) assigned & provisioned for ${targetUser.name} as ${srv.domain}.`,
-          actor: session.name,
-        });
-      }
-    }
-
-    return NextResponse.json({ success: true, asset: newAsset, service: provisionedService });
-  } catch {
-    return NextResponse.json({ success: false, error: 'Failed to create reseller asset' }, { status: 500 });
-  }
+/** Applies the same change to the customer's service that this item was assigned to. */
+async function syncLinkedService(asset: ResellerAsset, status?: ServiceNode['status'], reason?: string) {
+  const service = asset.linkedServiceId ? await db.getServiceById(asset.linkedServiceId) : undefined;
+  if (!service) return;
+  // Reactivating must not present a server that is still being set up as live.
+  const next = status && status !== service.status && !(service.status === 'provisioning' && status === 'running') ? status : undefined;
+  await db.updateService(service.id, {
+    renewalDate: asset.serviceExpiryDate || service.renewalDate,
+    monthlyCost: asset.clientSellingPriceINR || service.monthlyCost,
+    vendorCostINR: asset.vendorCostINR,
+    ...(next ? statusFields(next, reason) : {}),
+  });
 }
 
-export async function PATCH(req: NextRequest) {
-  try {
-    const auth = await requireAdmin(req);
-    if (auth.errorResponse) return auth.errorResponse;
-    const { session } = auth;
+export const PATCH = adminRoute('billing', async ({ body, session }) => {
+  const asset = await db.getResellerAssetById(String(body.id || ''));
+  if (!asset) throw notFound('Vendor asset');
+  const inStock = asset.status === 'unallocated_stock';
+  const reason = parse(text(200).optional(), body.reason);
+  const log = (action: string, detail: string) =>
+    db.addLog({ type: 'system', action, detail: `${asset.serviceName} (${asset.id}): ${detail}`, actor: session.name });
 
-    const body = await req.json();
-    const { id, action } = body;
+  switch (body.action) {
+    case 'assign':
+      if (!inStock) throw new ApiError('This item is already assigned. Release it to stock first.', 409);
+      return assignAsset(asset, parse(assignSchema, body), session.name);
 
-    if (!id) {
-      return NextResponse.json({ success: false, error: 'Asset ID is required' }, { status: 400 });
+    case 'renew': {
+      const updated = await db.renewResellerAsset(asset.id, parse(months, body.months));
+      if (updated) await syncLinkedService(updated, inStock ? undefined : 'running');
+      return { asset: updated };
     }
-
-    if (action === 'assign') {
-      const existing = await db.getResellerAssetById(id);
-      if (!existing) {
-        return NextResponse.json({ success: false, error: 'Vendor asset not found' }, { status: 404 });
-      }
-
-      const targetUser = body.userId ? await db.getUserById(body.userId) : null;
-      const clientName = (targetUser?.name || body.clientName || '').trim();
-      if (!clientName) {
-        return NextResponse.json({ success: false, error: 'Target customer is required' }, { status: 400 });
-      }
-
-      const durationMonths = Math.max(1, Number(body.clientDurationMonths) || 1);
-      const allocationDate = body.allocationDate || new Date().toISOString().split('T')[0];
-      let expiryDate = body.serviceExpiryDate;
-      if (!expiryDate) {
-        const d = new Date(allocationDate);
-        d.setMonth(d.getMonth() + durationMonths);
-        expiryDate = d.toISOString().split('T')[0];
-      }
-      const sellingPrice = Number(body.clientSellingPriceINR) || existing.clientSellingPriceINR || existing.vendorCostINR;
-
-      let linkedServiceId = existing.linkedServiceId;
-      let provisionedService: ServiceNode | null = null;
-
-      if (body.provisionCustomerService !== false && targetUser) {
-        const chosenNode = VALID_NODES.includes(body.node) ? body.node : mapDatacenterToNode(existing.datacenterLocation);
-        if (linkedServiceId) {
-          provisionedService = await db.updateService(linkedServiceId, {
-            domain: body.domain?.trim() || existing.serverIpOrHost || `${existing.id.toLowerCase()}.neurahost.in`,
-            monthlyCost: sellingPrice,
-            renewalDate: expiryDate,
-            status: 'running',
-            vendorAssetId: existing.id,
-            vendorName: existing.vendorName,
-            vendorCostINR: existing.vendorCostINR,
-          });
-        } else {
-          provisionedService = await db.createService({
-            userId: targetUser.id,
-            userName: targetUser.name,
-            planName: `${existing.serviceName} (${existing.vendorName})`,
-            domain: body.domain?.trim() || existing.serverIpOrHost || `${existing.id.toLowerCase()}.neurahost.in`,
-            ip: existing.serverIpOrHost || `103.182.${Math.floor(200 + Math.random() * 50)}.${Math.floor(10 + Math.random() * 240)}`,
-            node: chosenNode,
-            status: 'running',
-            cpu: 18,
-            ram: 32,
-            storage: 24,
-            bandwidthGB: 100,
-            renewalDate: expiryDate,
-            monthlyCost: sellingPrice,
-            vendorAssetId: existing.id,
-            vendorName: existing.vendorName,
-            vendorCostINR: existing.vendorCostINR,
-            rootUser: body.rootUser?.trim() || 'root',
-            rootPassword: body.rootPassword || '',
-            sshPort: Number(body.sshPort) || 22,
-            hasBackupAddon: Boolean(body.hasBackupAddon),
-          });
-          linkedServiceId = provisionedService.id;
-        }
-      }
-
-      const updated = await db.updateResellerAsset(id, {
-        clientId: targetUser?.id || body.clientId || existing.clientId,
-        clientName,
-        clientEmail: targetUser?.email || body.clientEmail?.trim() || '',
-        clientCompany: targetUser?.company || body.clientCompany?.trim() || '',
-        clientSellingPriceINR: sellingPrice,
-        clientBillingCycle: body.clientBillingCycle || 'monthly',
-        clientDurationMonths: durationMonths,
-        allocationDate,
-        serviceExpiryDate: expiryDate,
-        status: 'active',
-        autoRenew: body.autoRenew !== undefined ? Boolean(body.autoRenew) : existing.autoRenew,
-        linkedServiceId,
-        notes: body.notes?.trim() !== undefined ? body.notes.trim() : existing.notes,
-      });
-
-      await db.addLog({
-        type: 'system',
-        action: 'Vendor Inventory Assigned to Customer',
-        detail: `Assigned saved vendor asset ${existing.serviceName} (${existing.vendorName}, Cost ₹${existing.vendorCostINR}) to ${clientName} at ₹${sellingPrice}/mo.`,
-        actor: session.name,
-      });
-
-      return NextResponse.json({ success: true, asset: updated, service: provisionedService });
+    case 'suspend':
+    case 'cancel':
+    case 'reactivate': {
+      if (inStock) throw new ApiError('This item is in stock and has no customer', 409);
+      const status = ({ suspend: 'suspended', cancel: 'cancelled', reactivate: 'active' } as const)[body.action as 'suspend'];
+      const updated = await db.updateResellerAsset(asset.id, { status });
+      if (updated) await syncLinkedService(updated, SERVICE_STATUS[status], reason);
+      await log(`Vendor Service ${body.action}`, `now ${status}.${reason ? ` Reason: ${reason}` : ''}`);
+      return { asset: updated };
     }
-
-    if (action === 'renew') {
-      const months = Number(body.months) || 1;
-      const updated = await db.renewResellerAsset(id, months);
-      if (updated?.linkedServiceId) {
-        await db.updateService(updated.linkedServiceId, {
-          renewalDate: updated.serviceExpiryDate,
-          status: 'running',
-          suspensionReason: '',
-          suspendedAt: '',
+    case 'release': {
+      if (inStock) throw new ApiError('This item is already in stock', 409);
+      if (asset.linkedServiceId) {
+        await db.updateService(asset.linkedServiceId, {
+          ...statusFields('cancelled', reason || 'Service ended'),
+          vendorAssetId: undefined,
         });
       }
-      return NextResponse.json({ success: true, asset: updated });
+      return { asset: await db.releaseResellerAsset(asset.id) };
     }
-
-    if (action === 'suspend' || action === 'cancel' || action === 'reactivate') {
-      const existing = await db.getResellerAssetById(id);
-      if (!existing) return NextResponse.json({ success: false, error: 'Asset not found' }, { status: 404 });
-      const targetStatus =
-        action === 'suspend' ? 'suspended' : action === 'cancel' ? 'cancelled' : 'active';
-      const updated = await db.updateResellerAsset(id, { status: targetStatus });
-      if (existing.linkedServiceId) {
-        await db.updateService(existing.linkedServiceId, {
-          status: action === 'suspend' ? 'suspended' : action === 'cancel' ? 'cancelled' : 'running',
-          ...(action === 'suspend' ? { suspensionReason: body.reason || 'Suspended from Vendor Hub' } : {}),
-          ...(action === 'cancel' ? { cancellationReason: body.reason || 'Cancelled from Vendor Hub' } : {}),
-          ...(action === 'reactivate' ? { suspensionReason: '', suspendedAt: '', cancelledAt: '', cancellationReason: '' } : {}),
-        });
+    case 'toggle_autorenew':
+      return { asset: await db.updateResellerAsset(asset.id, { autoRenew: !asset.autoRenew }) };
+    case undefined: {
+      const updates = defined(parse(updateSchema, body.updates));
+      if (Object.keys(updates).length === 0) throw new ApiError('Nothing to change');
+      if (inStock) {
+        delete updates.status;
+        delete updates.clientSellingPriceINR;
+        delete updates.serviceExpiryDate;
       }
-      return NextResponse.json({ success: true, asset: updated });
+      const updated = await db.updateResellerAsset(asset.id, updates);
+      if (updated) await syncLinkedService(updated, updates.status && SERVICE_STATUS[updates.status], reason);
+      const note = parse(text(500).optional(), body.note);
+      await log('Vendor Service Updated', `changed ${Object.keys(updates).join(', ')}.${note ? ` Note: ${note}` : ''}`);
+      return { asset: updated };
     }
-
-    if (action === 'release') {
-      const existing = await db.getResellerAssetById(id);
-      if (existing?.linkedServiceId) {
-        await db.updateService(existing.linkedServiceId, {
-          status: 'cancelled',
-          cancellationReason: 'Vendor inventory released back to stock pool',
-        });
-      }
-      const updated = await db.releaseResellerAsset(id);
-      return NextResponse.json({ success: true, asset: updated });
-    }
-
-    if (action === 'toggle_autorenew') {
-      const asset = await db.getResellerAssetById(id);
-      if (!asset) return NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
-      const updated = await db.updateResellerAsset(id, { autoRenew: !asset.autoRenew });
-      return NextResponse.json({ success: true, asset: updated });
-    }
-
-    const updated = await db.updateResellerAsset(id, body.updates || {});
-    return NextResponse.json({ success: true, asset: updated });
-  } catch {
-    return NextResponse.json({ success: false, error: 'Failed to update reseller asset' }, { status: 500 });
+    default:
+      throw new ApiError('Unknown action');
   }
-}
+});
 
-export async function DELETE(req: NextRequest) {
-  try {
-    const auth = await requireAdmin(req);
-    if (auth.errorResponse) return auth.errorResponse;
-
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get('id');
-
-    if (!id) {
-      return NextResponse.json({ success: false, error: 'Asset ID is required' }, { status: 400 });
-    }
-
-    const success = await db.deleteResellerAsset(id);
-    return NextResponse.json({ success });
-  } catch {
-    return NextResponse.json({ success: false, error: 'Failed to delete reseller asset' }, { status: 500 });
+export const DELETE = adminRoute('billing', async ({ query }) => {
+  const asset = await db.getResellerAssetById(query.get('id') || '');
+  if (!asset) throw notFound('Vendor asset');
+  const service = asset.linkedServiceId ? await db.getServiceById(asset.linkedServiceId) : undefined;
+  if (service && service.status !== 'cancelled') {
+    throw new ApiError(`A customer still uses this as ${service.domain}. Release it to stock first.`, 409);
   }
-}
+  await db.deleteResellerAsset(asset.id);
+  return {};
+});

@@ -1,26 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import Link from 'next/link';
-import {
-  TrendingUp,
-  Server,
-  LifeBuoy,
-  Users,
-  ShoppingCart,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  ArrowUpRight,
-  RefreshCw,
-  HardDrive,
-  Cpu,
-  ShieldCheck,
-  Zap,
-  Building2,
-  BarChart3,
-  Inbox,
-} from 'lucide-react';
+import { TrendingUp, Server, LifeBuoy, Users, ArrowUpRight, RefreshCw, Zap, Building2, BarChart3, Inbox } from 'lucide-react';
+import { api, useActions } from '@/components/portal-ui';
 
 interface Stats {
   totalRevenue: number;
@@ -70,59 +53,41 @@ export default function AdminOverviewPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const fetchData = async () => {
-    try {
-      const [resStats, resOrders, resTickets] = await Promise.all([
-        fetch('/api/admin/stats'),
-        fetch('/api/orders'),
-        fetch('/api/tickets'),
-      ]);
+  const { notify, run, busy, toastNode } = useActions();
 
-      const dataStats = await resStats.json();
-      const dataOrders = await resOrders.json();
-      const dataTickets = await resTickets.json();
-
-      if (dataStats.success) setStats(dataStats.stats);
-      if (dataOrders.success) setRecentOrders(dataOrders.orders.slice(0, 5));
-      if (dataTickets.success) setRecentTickets(dataTickets.tickets.slice(0, 4));
-    } catch (err) {
-      console.error('Failed to load admin stats:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
+  const fetchData = useCallback(async () => {
+    // A limited staff role may not read all three, so each part loads on its own.
+    const [s, o, t] = await Promise.allSettled([api('/api/admin/stats'), api('/api/orders'), api('/api/tickets')]);
+    if (s.status === 'fulfilled') setStats(s.value.stats);
+    else notify(s.reason.message, true);
+    if (o.status === 'fulfilled') setRecentOrders(o.value.orders.slice(0, 5));
+    if (t.status === 'fulfilled') {
+      setRecentTickets(t.value.tickets.filter((x: any) => x.status === 'open' || x.status === 'in-progress').slice(0, 4));
     }
-  };
-
+    setLoading(false);
+    setRefreshing(false);
+  }, [notify]);
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleRefresh = () => {
     setRefreshing(true);
     fetchData();
   };
 
-  const handleUpdateOrderStatus = async (orderId: string, newStatus: string) => {
-    try {
-      const res = await fetch(`/api/orders/${orderId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (res.ok) {
-        fetchData();
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
+  const handleUpdateOrderStatus = (orderId: string, status: string) =>
+    run(orderId, async () => {
+      await api(`/api/orders/${orderId}`, { status }, 'PATCH');
+      await fetchData();
+      return `Order ${orderId} is now ${status}`;
+    });
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex items-center gap-2 font-mono text-xs text-ink-muted">
           <RefreshCw className="w-4 h-4 animate-spin text-crimson" />
-          <span>Polling telemetry from Indian cluster nodes...</span>
+          <span>Loading overview...</span>
         </div>
       </div>
     );
@@ -140,7 +105,7 @@ export default function AdminOverviewPage() {
             Infrastructure &amp; Revenue Overview
           </h1>
           <p className="font-body text-xs sm:text-sm text-ink-muted mt-0.5">
-            Real-time status across Mumbai, Bengaluru, Delhi &amp; Hyderabad data centers.
+            Revenue, services and support at a glance.
           </p>
         </div>
 
@@ -186,8 +151,7 @@ export default function AdminOverviewPage() {
             ₹{stats?.totalRevenue.toLocaleString('en-IN') || '0'}
           </div>
           <div className="flex items-center gap-1 font-mono text-[11px] text-ink-muted mt-2">
-            <span className="text-emerald-700 font-bold">18% GST Compliant</span>
-            <span>· All invoices settled</span>
+            <span>{stats?.totalOrders || 0} orders in total</span>
           </div>
         </div>
 
@@ -222,9 +186,8 @@ export default function AdminOverviewPage() {
           <div className="font-display font-bold text-2xl sm:text-3xl text-ink">
             {stats?.activeServers || 0}
           </div>
-          <div className="flex items-center gap-1 font-mono text-[11px] text-emerald-700 mt-2 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-            <span>0 packet drops · 99.99% SLA</span>
+          <div className="flex items-center gap-1 font-mono text-[11px] text-ink-muted mt-2">
+            <span>{stats?.suspendedServers || 0} suspended · {stats?.cancelledServers || 0} cancelled</span>
           </div>
         </div>
 
@@ -251,67 +214,27 @@ export default function AdminOverviewPage() {
                 {stats.criticalTickets} Critical Attention
               </span>
             ) : (
-              <span className="text-emerald-700 font-medium">All queues normal</span>
+              <span className="text-emerald-700 font-medium">No critical tickets</span>
             )}
           </div>
         </div>
       </div>
 
-      {/* CLUSTER NODES HEALTH MATRIX */}
+      {/* SERVICES PER LOCATION */}
       <div className="card-clean p-6 bg-white border border-hairline rounded-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-          <div>
-            <h2 className="font-display font-bold text-lg text-ink">
-              Indian NOC Data Center Topology
-            </h2>
-            <p className="text-xs font-mono text-ink-muted">
-              Synchronous health &amp; telemetry monitoring across 4 regional availability zones.
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Hardware Health: Optimal</span>
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[
-            { name: 'Mumbai (BOM-1)', tier: 'Tier-4', latency: '0.8 ms', count: stats?.nodes['Mumbai BOM-1'] || 0, load: '32%' },
-            { name: 'Bengaluru (BLR-1)', tier: 'Tier-4', latency: '1.4 ms', count: stats?.nodes['Bengaluru BLR-1'] || 0, load: '45%' },
-            { name: 'Delhi NCR (DEL-1)', tier: 'Tier-3+', latency: '8.6 ms', count: stats?.nodes['Delhi DEL-1'] || 0, load: '21%' },
-            { name: 'Hyderabad (HYD-1)', tier: 'Tier-4', latency: '5.2 ms', count: stats?.nodes['Hyderabad HYD-1'] || 0, load: '14%' },
-          ].map((node) => (
-            <div key={node.name} className="p-4 rounded-lg bg-neutral-surface border border-hairline font-mono text-xs">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-ink">{node.name}</span>
-                <span className="text-[10px] text-ink-muted">{node.tier}</span>
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-ink-muted mb-2">
-                <span>Latency to NIXI:</span>
-                <span className="text-emerald-700 font-bold">{node.latency}</span>
-              </div>
-              <div className="flex items-center justify-between text-[11px] text-ink-muted mb-3">
-                <span>Active Nodes:</span>
-                <span className="font-bold text-ink">{node.count} VMs</span>
-              </div>
-              {/* Load Bar */}
-              <div>
-                <div className="flex items-center justify-between text-[10px] text-ink-subtle mb-1">
-                  <span>Rack Capacity:</span>
-                  <span>{node.load}</span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-hairline overflow-hidden">
-                  <div
-                    className="h-full bg-crimson rounded-full"
-                    style={{ width: node.load }}
-                  />
-                </div>
-              </div>
+        <h2 className="font-display font-bold text-lg text-ink">Services by location</h2>
+        <p className="text-xs text-ink-muted mb-4">
+          Server load and uptime are measured under <Link href="/admin/monitoring" className="text-crimson hover:underline">Monitoring &amp; Alerts</Link>.
+        </p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {Object.entries(stats?.nodes || {}).map(([name, count]) => (
+            <div key={name} className="p-4 rounded-lg bg-neutral-surface border border-hairline text-xs">
+              <div className="font-semibold text-ink">{name}</div>
+              <div className="text-ink-muted mt-1">{count} {count === 1 ? 'service' : 'services'}</div>
             </div>
           ))}
         </div>
       </div>
-
       {/* VENDOR PROCUREMENT & PROFIT ANALYTICS */}
       <div className="card-clean p-6 bg-white border border-hairline rounded-xl space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-hairline">
@@ -421,7 +344,7 @@ export default function AdminOverviewPage() {
           <div className="flex items-center justify-between mb-5">
             <div>
               <h2 className="font-display font-bold text-base text-ink">Recent Customer Orders</h2>
-              <p className="text-xs text-ink-muted font-mono">B2B GST orders &amp; automatic provisioning.</p>
+              <p className="text-xs text-ink-muted font-mono">Set an order to Active after its server is ready.</p>
             </div>
             <Link
               href="/admin/orders"
@@ -444,6 +367,9 @@ export default function AdminOverviewPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
+                {recentOrders.length === 0 && (
+                  <tr><td colSpan={5} className="py-8 text-center text-ink-muted">No orders yet.</td></tr>
+                )}
                 {recentOrders.map((ord) => (
                   <tr key={ord.id} className="hover:bg-neutral-surface/60 transition-colors">
                     <td className="py-3 font-mono">
@@ -478,6 +404,8 @@ export default function AdminOverviewPage() {
                     <td className="py-3 text-right">
                       <select
                         value={ord.orderStatus}
+                        disabled={busy === ord.id}
+                        aria-label={`Status of order ${ord.id}`}
                         onChange={(e) => handleUpdateOrderStatus(ord.id, e.target.value)}
                         className="text-[11px] font-mono px-2 py-1 rounded bg-neutral-surface border border-hairline text-ink focus:outline-none focus:border-crimson"
                       >
@@ -511,6 +439,7 @@ export default function AdminOverviewPage() {
           </div>
 
           <div className="space-y-3">
+            {recentTickets.length === 0 && <p className="py-6 text-center text-xs text-ink-muted">No open tickets.</p>}
             {recentTickets.map((tck) => (
               <Link
                 key={tck.id}
@@ -551,6 +480,7 @@ export default function AdminOverviewPage() {
           </div>
         </div>
       </div>
+      {toastNode}
     </div>
   );
 }

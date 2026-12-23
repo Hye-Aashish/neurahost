@@ -1,4 +1,3 @@
-import React from 'react';
 
 export default function HoppingServer({ className = '' }: { className?: string }) {
   return (

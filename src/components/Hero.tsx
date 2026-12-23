@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, ArrowRight } from 'lucide-react';
 import { PlanItem } from '@/lib/db';

@@ -19,7 +19,8 @@ import {
   Plus,
   Info,
 } from 'lucide-react';
-import { ServiceNode } from '@/lib/db';
+import type { ServiceNode } from '@/lib/db';
+import { newPaymentKey, usePayment } from '@/components/usePayment';
 
 interface ServiceCredentials {
   serviceId: string;
@@ -60,6 +61,8 @@ export default function CustomerServicesPage() {
   const [renewalMethod, setRenewalMethod] = useState<'wallet' | 'upi' | 'card' | 'netbanking'>('wallet');
   const [isRenewing, setIsRenewing] = useState(false);
   const [renewalError, setRenewalError] = useState<string | null>(null);
+  const [paymentKey, setPaymentKey] = useState('');
+  const { pay, paymentDialog } = usePayment();
 
   const fetchServices = async () => {
     try {
@@ -123,6 +126,7 @@ export default function CustomerServicesPage() {
   const handleOpenRenewModal = (srv: ServiceNode, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     setRenewingService(srv);
+    setPaymentKey(newPaymentKey());
     setRenewalMonths(1);
     setRenewalMethod('wallet');
     setRenewalError(null);
@@ -135,29 +139,16 @@ export default function CustomerServicesPage() {
     setRenewalError(null);
 
     try {
-      const idempotencyKey = `srv_renew_${renewingService.id}_${renewalMonths}_${Date.now()}`;
-      const res = await fetch(`/api/services/${renewingService.id}/renew`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          months: renewalMonths,
-          paymentMethod: renewalMethod,
-          idempotencyKey,
-        }),
+      const data = await pay(`/api/services/${renewingService.id}/renew`, {
+        months: renewalMonths,
+        paymentMethod: renewalMethod,
+        idempotencyKey: `${paymentKey}:${renewalMonths}:${renewalMethod}`,
       });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        if (typeof data.newWalletBalance === 'number') {
-          setWalletBalance(data.newWalletBalance);
-        }
-        await fetchServices();
-        setRenewingService(null);
-        showNotice(`Service ${renewingService.domain} renewed until ${data.renewalDate}!`);
-      } else {
-        setRenewalError(data.error || 'Failed to renew service.');
-      }
-    } catch {
-      setRenewalError('Network error processing renewal.');
+      await fetchServices();
+      setRenewingService(null);
+      showNotice(`Service ${renewingService.domain} renewed until ${data.renewalDate}!`);
+    } catch (err) {
+      setRenewalError(err instanceof Error ? err.message : 'Failed to renew service.');
     } finally {
       setIsRenewing(false);
     }
@@ -165,6 +156,7 @@ export default function CustomerServicesPage() {
 
   return (
     <div className="space-y-6 max-w-6xl">
+      {paymentDialog}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-ink text-white font-mono text-xs px-4 py-3 rounded-xl shadow-lg border border-hairline flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -213,7 +205,7 @@ export default function CustomerServicesPage() {
           <Server className="w-8 h-8 text-crimson mx-auto" />
           <h3 className="font-display font-bold text-lg text-ink">No Purchased Services Yet</h3>
           <p className="font-body text-xs text-ink-muted max-w-md mx-auto">
-            Browse our hosting plans and complete checkout to provision your first service.
+            Browse our hosting plans and complete checkout to order your first service.
           </p>
           <Link href="/dashboard/purchase" className="btn-primary text-xs py-2 px-4 inline-flex items-center gap-1.5">
             <Plus className="w-3.5 h-3.5" />
@@ -283,7 +275,7 @@ export default function CustomerServicesPage() {
                 <div className="grid grid-cols-3 gap-3 p-3.5 rounded-xl bg-neutral-surface border border-hairline font-mono text-xs">
                   <div>
                     <span className="text-[10px] text-ink-muted uppercase block">Server IP</span>
-                    <strong className="text-ink">{srv.ip}</strong>
+                    <strong className="text-ink">{srv.ip || 'Being set up'}</strong>
                   </div>
                   <div>
                     <span className="text-[10px] text-ink-muted uppercase block">Renewal Date</span>
@@ -294,7 +286,7 @@ export default function CustomerServicesPage() {
                   </div>
                   <div>
                     <span className="text-[10px] text-ink-muted uppercase block">Rate</span>
-                    <strong className="text-crimson">₹{(srv.monthlyCost || 399).toLocaleString('en-IN')}/mo</strong>
+                    <strong className="text-crimson">₹{(srv.monthlyCost || 0).toLocaleString('en-IN')}/mo</strong>
                   </div>
                 </div>
 
@@ -509,7 +501,7 @@ export default function CustomerServicesPage() {
               <span className="font-semibold text-ink block">Select Extension Period:</span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {DURATION_OPTIONS.map((opt) => {
-                  const cost = calculateRenewalSubtotal(renewingService.monthlyCost || 399, opt.months);
+                  const cost = calculateRenewalSubtotal(renewingService.monthlyCost || 0, opt.months);
                   return (
                     <button
                       key={opt.months}
@@ -558,7 +550,7 @@ export default function CustomerServicesPage() {
             </div>
 
             {(() => {
-              const subtotal = calculateRenewalSubtotal(renewingService.monthlyCost || 399, renewalMonths);
+              const subtotal = calculateRenewalSubtotal(renewingService.monthlyCost || 0, renewalMonths);
               const gst18 = Math.round(subtotal * 0.18);
               const grandTotal = subtotal + gst18;
               return (

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Cpu, HardDrive, Network, ShieldCheck, Server, ReceiptText } from 'lucide-react';
 
 const TRUST_METRICS = [

@@ -1,0 +1,46 @@
+# Copy .env.example to .env, fill it in, then run: docker compose up -d --build
+x-app: &app
+  build:
+    context: .
+    args:
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-}
+  image: neurahost
+  restart: unless-stopped
+  env_file: .env
+  depends_on:
+    mongo:
+      condition: service_healthy
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  web:
+    <<: *app
+    # Put a reverse proxy with HTTPS in front of this port.
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/neurahost}
+      NEXDEPLOY_INLINE_WORKER: "false"
+
+  worker:
+    <<: *app
+    command: ["npm", "run", "worker"]
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/neurahost}
+
+volumes:
+  mongo_data:

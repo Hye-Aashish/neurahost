@@ -2,33 +2,26 @@
 
 import React, { useState, useEffect } from 'react';
 import {
-  Server,
-  Terminal,
-  RefreshCw,
+  Server, RefreshCw,
   Trash2,
   Plus,
   X,
-  CheckCircle2,
-  AlertCircle,
-  HardDrive,
-  Cpu,
-  Layers,
-  ShieldCheck,
+  CheckCircle2, ShieldCheck,
   Search,
   Key,
   Copy,
   Check,
   Eye,
   EyeOff,
-  Sparkles,
-  ExternalLink,
-  PauseCircle,
+  Sparkles, PauseCircle,
   PlayCircle,
   Ban,
   Calendar,
-  Building2,
+  Building2
 } from 'lucide-react';
-import { ServiceNode, User, ResellerAsset } from '@/lib/db';
+import type { PlanItem, ServiceNode, User, ResellerAsset } from '@/lib/db';
+import { generatePassword } from '@/lib/generate-password';
+import { addMonthsToDate } from '@/lib/billing-cycle';
 
 type AdminServiceNode = ServiceNode & { hasCredentials?: boolean };
 
@@ -36,9 +29,9 @@ export default function AdminServersPage() {
   const [services, setServices] = useState<AdminServiceNode[]>([]);
   const [usersList, setUsersList] = useState<User[]>([]);
   const [vendorStock, setVendorStock] = useState<ResellerAsset[]>([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'running' | 'suspended' | 'cancelled'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'provisioning' | 'running' | 'suspended' | 'cancelled'>('all');
+  const [plans, setPlans] = useState<PlanItem[]>([]);
   const [actionLoading, setActionLoading] = useState<{ [id: string]: boolean }>({});
   const [showProvisionModal, setShowProvisionModal] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -64,16 +57,22 @@ export default function AdminServersPage() {
   const [selectedVendorAssetId, setSelectedVendorAssetId] = useState('');
   const [customSellingPriceINR, setCustomSellingPriceINR] = useState<number>(1499);
   const [customDurationMonths, setCustomDurationMonths] = useState<number>(1);
-  const [newPlan, setNewPlan] = useState('Business Pro (NVMe Shared)');
+  const [newPlan, setNewPlan] = useState('');
+  const [newIp, setNewIp] = useState('');
+  const [newPrice, setNewPrice] = useState<number>(0);
   const [newDomain, setNewDomain] = useState('');
   const [newNode, setNewNode] = useState<ServiceNode['node']>('Mumbai BOM-1');
   const [newUserId, setNewUserId] = useState('');
   const [newRootPassword, setNewRootPassword] = useState('');
-  const [newHasBackup, setNewHasBackup] = useState(true);
+  const [newHasBackup, setNewHasBackup] = useState(false);
+  const [provisioning, setProvisioning] = useState(false);
 
   // Configure Root Credentials & Backup Addon Modal
   const [selectedConfigService, setSelectedConfigService] = useState<ServiceNode | null>(null);
   const [showConfigModal, setShowConfigModal] = useState(false);
+  const [configIp, setConfigIp] = useState('');
+  const [configNode, setConfigNode] = useState('');
+  const [configLive, setConfigLive] = useState(false);
   const [configRootUser, setConfigRootUser] = useState('root');
   const [configRootPassword, setConfigRootPassword] = useState('');
   const [configSshPort, setConfigSshPort] = useState(22);
@@ -81,21 +80,9 @@ export default function AdminServersPage() {
   const [configControlPanelUser, setConfigControlPanelUser] = useState('');
   const [configControlPanelPassword, setConfigControlPanelPassword] = useState('');
   const [configHasBackup, setConfigHasBackup] = useState(false);
-  const [configBackupDetails, setConfigBackupDetails] = useState(
-    'Daily 03:00 AM Automated Snapshot (Retention: 7 days, Off-site S3 Glacier)'
-  );
+  const [configBackupDetails, setConfigBackupDetails] = useState('');
   const [savingConfig, setSavingConfig] = useState(false);
   const [showPasswordPlain, setShowPasswordPlain] = useState(false);
-
-  const generateStrongPassword = () => {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*';
-    let pass = 'Neura#';
-    for (let i = 0; i < 8; i++) {
-      pass += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    pass += '!9x';
-    return pass;
-  };
 
   const showNotification = (msg: string) => {
     setToastMsg(msg);
@@ -111,25 +98,24 @@ export default function AdminServersPage() {
 
   const fetchServices = async () => {
     try {
-      const [res, usersRes, resellerRes] = await Promise.all([
+      const [res, usersRes, resellerRes, plansRes] = await Promise.all([
         fetch('/api/services'),
         fetch('/api/users'),
         fetch('/api/reseller'),
+        fetch('/api/plans'),
       ]);
-      const [data, usersData, resellerData] = await Promise.all([
+      const [data, usersData, resellerData, plansData] = await Promise.all([
         res.json(),
         usersRes.json(),
         resellerRes.json(),
+        plansRes.json(),
       ]);
+      if (plansData.success) setPlans(plansData.plans.filter((p: PlanItem) => p.isActive));
       if (data.success) {
         setServices(data.services);
       }
       if (usersData.success && Array.isArray(usersData.users)) {
-        setUsersList(usersData.users);
-        if (!newUserId) {
-          const defaultClient = usersData.users.find((u: User) => u.role === 'client') || usersData.users[0];
-          if (defaultClient) setNewUserId(defaultClient.id);
-        }
+        setUsersList(usersData.users.filter((u: User) => u.role === 'client'));
       }
       if (resellerData.success && Array.isArray(resellerData.assets)) {
         const available = resellerData.assets.filter((a: ResellerAsset) => a.status === 'unallocated_stock');
@@ -140,8 +126,6 @@ export default function AdminServersPage() {
       }
     } catch (err) {
       console.error(err);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -151,36 +135,28 @@ export default function AdminServersPage() {
 
   const handleOpenConfigModal = async (srv: ServiceNode) => {
     setSelectedConfigService(srv);
+    setConfigIp(srv.ip || '');
+    setConfigNode(srv.node || '');
+    setConfigLive(srv.status === 'provisioning');
     setConfigRootUser(srv.rootUser || 'root');
     setConfigRootPassword('');
     setConfigSshPort(srv.sshPort || 22);
-    setConfigControlPanelUrl(srv.controlPanelUrl || `https://${srv.ip}:2083`);
-    setConfigControlPanelUser(
-      srv.controlPanelUser ||
-      (srv.userName ? srv.userName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) + '_adm' : 'admin')
-    );
+    setConfigControlPanelUrl(srv.controlPanelUrl || '');
+    setConfigControlPanelUser(srv.controlPanelUser || '');
     setConfigControlPanelPassword('');
     setConfigHasBackup(Boolean(srv.hasBackupAddon));
-    setConfigBackupDetails(
-      srv.backupDetails || 'Daily 03:00 AM Automated Snapshot (Retention: 7 days, Off-site S3 Glacier)'
-    );
-    setShowPasswordPlain(true);
+    setConfigBackupDetails(srv.backupDetails || '');
+    setShowPasswordPlain(false);
     setShowConfigModal(true);
 
     try {
       const credRes = await fetch(`/api/services/${srv.id}/credentials`);
       const credData = await credRes.json();
-      const loadedPwd = credData?.credentials?.password || generateStrongPassword();
-      setConfigRootUser(credData?.credentials?.username || srv.rootUser || 'root');
-      setConfigRootPassword(loadedPwd);
-      setConfigControlPanelPassword(loadedPwd);
+      if (credData?.credentials?.password) setConfigRootPassword(credData.credentials.password);
     } catch {
-      const fallbackPwd = generateStrongPassword();
-      setConfigRootPassword(fallbackPwd);
-      setConfigControlPanelPassword(fallbackPwd);
+      showNotification('The saved password could not be loaded.');
     }
   };
-
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedConfigService) return;
@@ -191,25 +167,29 @@ export default function AdminServersPage() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          ip: configIp.trim(),
+          node: configNode.trim() || undefined,
+          ...(selectedConfigService.status === 'provisioning' && configLive ? { status: 'running' } : {}),
           rootUser: configRootUser,
-          rootPassword: configRootPassword,
+          ...(configRootPassword ? { rootPassword: configRootPassword } : {}),
           sshPort: Number(configSshPort) || 22,
           controlPanelUrl: configControlPanelUrl,
           controlPanelUser: configControlPanelUser,
-          controlPanelPassword: configControlPanelPassword,
+          ...(configControlPanelPassword ? { controlPanelPassword: configControlPanelPassword } : {}),
           hasBackupAddon: configHasBackup,
           backupDetails: configBackupDetails,
         }),
       });
 
+      const data = await res.json();
       if (res.ok) {
-        showNotification(
-          `Root credentials & backup addon for ${selectedConfigService.domain} updated!`
-        );
+        showNotification(data.service?.status === 'running' && selectedConfigService.status === 'provisioning'
+          ? `${selectedConfigService.domain} is live for the customer.`
+          : `Saved the details of ${selectedConfigService.domain}.`);
         setShowConfigModal(false);
         await fetchServices();
       } else {
-        alert('Failed to save root credentials. Please check logs.');
+        alert(data.error || 'The details could not be saved.');
       }
     } catch (err) {
       console.error(err);
@@ -228,6 +208,8 @@ export default function AdminServersPage() {
       if (res.ok) {
         fetchServices();
         showNotification(`Server ${domain} permanently deleted.`);
+      } else {
+        showNotification((await res.json()).error || 'The service could not be deleted.');
       }
     } catch (err) {
       console.error(err);
@@ -299,19 +281,15 @@ export default function AdminServersPage() {
   };
 
   const computeExtendedDate = (existingDate: string | undefined, monthsToAdd: number) => {
-    const parsedExisting = existingDate ? new Date(existingDate).getTime() : 0;
-    const baseTime = !isNaN(parsedExisting) && parsedExisting > Date.now() ? parsedExisting : Date.now();
-    const d = new Date(baseTime);
-    d.setMonth(d.getMonth() + monthsToAdd);
-    return d.toISOString().split('T')[0];
+    const today = new Date().toISOString().split('T')[0];
+    return addMonthsToDate(existingDate && existingDate > today ? existingDate : today, monthsToAdd);
   };
-
   const handleOpenAdminRenewModal = (srv: AdminServiceNode) => {
     setRenewModalService(srv);
     setRenewExtendMonths(1);
     setRenewCustomDate(computeExtendedDate(srv.renewalDate, 1));
-    setRenewRateInput(srv.monthlyCost || 399);
-    setRenewReactivate(srv.status !== 'running');
+    setRenewRateInput(srv.monthlyCost || 0);
+    setRenewReactivate(srv.status === 'suspended' || srv.status === 'cancelled');
   };
 
   const handleAdminRenewSubmit = async (e: React.FormEvent) => {
@@ -360,58 +338,52 @@ export default function AdminServersPage() {
       return;
     }
 
+    setProvisioning(true);
     try {
-      const genPass = newRootPassword || generateStrongPassword();
       const res = await fetch('/api/services', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          planName: pickedVendor ? `${pickedVendor.serviceName} (${pickedVendor.vendorName})` : newPlan,
+          planName: pickedVendor ? pickedVendor.serviceName : newPlan,
           domain: newDomain,
-          ip: pickedVendor?.serverIpOrHost || undefined,
-          node: newNode,
+          ip: newIp.trim() || undefined,
+          node: pickedVendor ? undefined : newNode,
           userId: newUserId,
-          userName: assignedUser?.name || 'Client',
           vendorAssetId: pickedVendor?.id,
-          durationMonths: pickedVendor ? customDurationMonths : 12,
-          monthlyCost: pickedVendor
-            ? Number(customSellingPriceINR) || pickedVendor.vendorCostINR || 999
-            : newPlan.includes('Bare-Metal')
-              ? 8999
-              : newPlan.includes('VPS')
-                ? 1499
-                : 399,
+          durationMonths: customDurationMonths,
+          monthlyCost: pickedVendor ? customSellingPriceINR : newPrice,
           rootUser: 'root',
-          rootPassword: genPass,
-          sshPort: 22,
+          ...(newRootPassword ? { rootPassword: newRootPassword } : {}),
           hasBackupAddon: newHasBackup,
-          backupDetails: newHasBackup
-            ? 'Daily 03:00 AM Automated Snapshot (Retention: 7 days, Off-site S3 Glacier)'
-            : 'No backup addon attached',
         }),
       });
+      const data = await res.json();
       if (res.ok) {
         setShowProvisionModal(false);
         setNewDomain('');
+        setNewIp('');
         setNewRootPassword('');
         setSelectedVendorAssetId('');
         fetchServices();
         showNotification(
-          pickedVendor
-            ? `Assigned vendor inventory "${pickedVendor.serviceName}" to ${assignedUser?.name || 'Client'} & provisioned!`
-            : `New server node for ${newDomain} provisioned with Root credentials!`
+          data.service.status === 'running'
+            ? `${newDomain} was added for ${assignedUser?.name}.`
+            : `${newDomain} was added. It stays in setup until you enter its IP address.`
         );
+      } else {
+        showNotification(data.error || 'The service could not be added.');
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      showNotification('Network error. The service was not added.');
+    } finally {
+      setProvisioning(false);
     }
   };
-
   const filteredServices = services.filter((s) => {
     const matchesSearch =
       s.domain.toLowerCase().includes(search.toLowerCase()) ||
       s.userName.toLowerCase().includes(search.toLowerCase()) ||
-      s.ip.toLowerCase().includes(search.toLowerCase()) ||
+      (s.ip || '').toLowerCase().includes(search.toLowerCase()) ||
       s.node.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = statusFilter === 'all' || s.status === statusFilter;
     return matchesSearch && matchesStatus;
@@ -437,7 +409,7 @@ export default function AdminServersPage() {
             Cloud Servers &amp; Data Center Nodes
           </h1>
           <p className="font-body text-xs sm:text-sm text-ink-muted mt-0.5">
-            Configure root SSH credentials, assign automated daily backup addons to clients, and manage container hypervisors.
+            Paid orders arrive here as &ldquo;provisioning&rdquo;. Enter the server address and login, then mark the service live for the customer.
           </p>
         </div>
 
@@ -451,14 +423,11 @@ export default function AdminServersPage() {
           </button>
 
           <button
-            onClick={() => {
-              setNewRootPassword(generateStrongPassword());
-              setShowProvisionModal(true);
-            }}
+            onClick={() => setShowProvisionModal(true)}
             className="btn-primary text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-sm"
           >
             <Plus className="w-4 h-4" />
-            <span>Provision New Node</span>
+            <span>Add Service</span>
           </button>
         </div>
       </div>
@@ -477,7 +446,7 @@ export default function AdminServersPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
-          {(['all', 'running', 'suspended', 'cancelled'] as const).map((st) => {
+          {(['all', 'provisioning', 'running', 'suspended', 'cancelled'] as const).map((st) => {
             const count = st === 'all' ? services.length : services.filter((s) => s.status === st).length;
             const active = statusFilter === st;
             return (
@@ -592,7 +561,7 @@ export default function AdminServersPage() {
                       }`}
                   >
                     <ShieldCheck className="w-3 h-3" />
-                    <span>{srv.hasBackupAddon ? 'Daily Backup Active' : 'No Backup Addon'}</span>
+                    <span>{srv.hasBackupAddon ? 'Backup Addon' : 'No Backup Addon'}</span>
                   </span>
 
                   {srv.vendorName && (
@@ -610,7 +579,7 @@ export default function AdminServersPage() {
                 <div className="p-3 rounded-lg bg-neutral-surface border border-hairline font-mono text-xs space-y-1.5 mb-4">
                   <div className="flex justify-between text-ink-muted">
                     <span>Assigned IP:</span>
-                    <span className="font-bold text-ink">{srv.ip}</span>
+                    <span className="font-bold text-ink">{srv.ip || 'Not entered yet'}</span>
                   </div>
                   <div className="flex justify-between text-ink-muted">
                     <span>Region / Node:</span>
@@ -624,42 +593,8 @@ export default function AdminServersPage() {
                     <span>Renewal Date:</span>
                     <span className="text-ink font-medium">{srv.renewalDate}</span>
                   </div>
-                  <div className="flex justify-between text-ink-muted">
-                    <span>Bandwidth:</span>
-                    <span className="text-ink">{srv.bandwidthGB || 120} GB / 5000 GB</span>
-                  </div>
-                </div>
-
-                {/* RESOURCE TELEMETRY BARS */}
-                <div className="space-y-2 mb-4 font-mono text-[11px]">
-                  <div>
-                    <div className="flex justify-between text-ink-subtle mb-0.5">
-                      <span>vCPU Load:</span>
-                      <span className="font-bold text-ink">{srv.cpu}%</span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-hairline overflow-hidden">
-                      <div
-                        className="h-full bg-ink rounded-full"
-                        style={{ width: `${srv.cpu}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between text-ink-subtle mb-0.5">
-                      <span>RAM Allocation:</span>
-                      <span className="font-bold text-ink">{srv.ram}%</span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-hairline overflow-hidden">
-                      <div
-                        className="h-full bg-crimson rounded-full"
-                        style={{ width: `${srv.ram}%` }}
-                      />
-                    </div>
-                  </div>
                 </div>
               </div>
-
               {/* ACTION BUTTONS */}
               <div className="pt-3 border-t border-hairline flex flex-col gap-2">
                 {/* PRIMARY ROOT & BACKUP CONFIG + DELETE */}
@@ -670,7 +605,7 @@ export default function AdminServersPage() {
                     className="btn-primary text-xs py-2 px-3 flex-1 flex items-center justify-center gap-1.5 shadow-xs"
                   >
                     <Key className="w-3.5 h-3.5" />
-                    <span>Configure Root &amp; Backups</span>
+                    <span>{srv.status === 'provisioning' ? 'Complete Setup' : 'Edit Server Details'}</span>
                   </button>
 
                   <button
@@ -757,10 +692,10 @@ export default function AdminServersPage() {
                   ADMIN NOC PROVISIONING
                 </span>
                 <h3 className="font-display font-bold text-xl text-ink">
-                  Set Root Credentials &amp; Backup Addon
+                  Server Details &amp; Login
                 </h3>
                 <p className="text-xs text-ink-muted font-body mt-0.5">
-                  Server: <strong className="text-ink">{selectedConfigService.domain}</strong> ({selectedConfigService.ip}) • Client: <strong className="text-ink">{selectedConfigService.userName}</strong>
+                  Server: <strong className="text-ink">{selectedConfigService.domain}</strong> • Client: <strong className="text-ink">{selectedConfigService.userName}</strong>
                 </p>
               </div>
               <button
@@ -773,6 +708,35 @@ export default function AdminServersPage() {
             </div>
 
             <div className="space-y-4 font-mono text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="cfg-ip" className="block text-ink font-semibold mb-1">IP Address or Host</label>
+                  <input
+                    id="cfg-ip"
+                    type="text"
+                    value={configIp}
+                    onChange={(e) => setConfigIp(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-hairline text-ink focus:border-crimson focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cfg-node" className="block text-ink font-semibold mb-1">Location</label>
+                  <input
+                    id="cfg-node"
+                    type="text"
+                    value={configNode}
+                    onChange={(e) => setConfigNode(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-white border border-hairline text-ink focus:border-crimson focus:outline-none"
+                  />
+                </div>
+              </div>
+              {selectedConfigService.status === 'provisioning' && (
+                <label className="flex items-center gap-2.5 p-3 rounded-lg bg-emerald-50 border border-emerald-200 cursor-pointer">
+                  <input type="checkbox" checked={configLive} onChange={(e) => setConfigLive(e.target.checked)} className="w-4 h-4" />
+                  <span className="text-ink font-medium">Setup is finished: mark the service as running for the customer</span>
+                </label>
+              )}
+
               {/* SECTION: ROOT CREDENTIALS */}
               <div className="p-4 rounded-xl bg-neutral-surface border border-hairline space-y-3">
                 <div className="flex items-center justify-between">
@@ -782,11 +746,11 @@ export default function AdminServersPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setConfigRootPassword(generateStrongPassword())}
+                    onClick={() => setConfigRootPassword(generatePassword())}
                     className="text-[10px] font-mono text-crimson hover:underline flex items-center gap-1"
                   >
                     <Sparkles className="w-3 h-3" />
-                    <span>Generate Strong Password</span>
+                    <span>Generate Password</span>
                   </button>
                 </div>
 
@@ -817,11 +781,10 @@ export default function AdminServersPage() {
                 </div>
 
                 <div>
-                  <label className="block text-ink font-semibold mb-1">Root Password *</label>
+                  <label className="block text-ink font-semibold mb-1">Root Password (must be the one set on the server)</label>
                   <div className="relative">
                     <input
                       type={showPasswordPlain ? 'text' : 'password'}
-                      required
                       value={configRootPassword}
                       onChange={(e) => setConfigRootPassword(e.target.value)}
                       placeholder="Enter strong password for client"
@@ -855,7 +818,7 @@ export default function AdminServersPage() {
                 <div className="p-2.5 rounded-lg bg-ink text-white text-[11px] flex items-center justify-between">
                   <span className="text-ink-subtle">Client SSH Command:</span>
                   <code className="text-emerald-400">
-                    ssh {configRootUser}@{selectedConfigService.ip} -p {configSshPort}
+                    ssh {configRootUser}@{configIp || 'address'} -p {configSshPort}
                   </code>
                 </div>
               </div>
@@ -910,10 +873,10 @@ export default function AdminServersPage() {
                     <ShieldCheck className="w-4 h-4 text-purple-700" />
                     <div>
                       <span className="font-bold text-purple-950 block text-xs uppercase">
-                        Attach Automated Daily Backup Addon
+                        Customer has the backup addon
                       </span>
                       <span className="text-[10px] text-purple-800">
-                        When active, client sees verified backup badge under this service
+                        A note for staff. Schedule real backups under Admin, Backups.
                       </span>
                     </div>
                   </div>
@@ -938,7 +901,7 @@ export default function AdminServersPage() {
                       type="text"
                       value={configBackupDetails}
                       onChange={(e) => setConfigBackupDetails(e.target.value)}
-                      placeholder="e.g. Daily 03:00 AM Automated Snapshot (Retention: 7 days, Off-site S3 Glacier)"
+                      placeholder="e.g. Daily at 03:00, kept for 7 days"
                       className="w-full px-3 py-2 rounded-lg bg-white border border-purple-300 text-ink focus:border-purple-600 focus:outline-none"
                     />
                   </div>
@@ -968,7 +931,7 @@ export default function AdminServersPage() {
                 ) : (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Save Credentials &amp; Backup Addon</span>
+                    <span>Save</span>
                   </>
                 )}
               </button>
@@ -985,7 +948,7 @@ export default function AdminServersPage() {
               <div className="flex items-center gap-2">
                 <Server className="w-4 h-4 text-crimson" />
                 <h3 className="font-mono font-bold text-ink">
-                  Provision New Cloud Server Node
+                  Add a Service for a Customer
                 </h3>
               </div>
               <button
@@ -1130,17 +1093,63 @@ export default function AdminServersPage() {
                     Hosting Plan Tier *
                   </label>
                   <select
+                    required
                     value={newPlan}
-                    onChange={(e) => setNewPlan(e.target.value)}
+                    onChange={(e) => {
+                      const plan = plans.find((p) => p.name === e.target.value);
+                      setNewPlan(e.target.value);
+                      if (plan) setNewPrice(plan.priceMonthly);
+                    }}
                     className="w-full h-10 px-3 rounded-md bg-neutral-surface border border-hairline font-mono text-xs text-ink focus:border-crimson focus:outline-none"
                   >
-                    <option value="Starter Cloud (Shared NVMe)">Starter Cloud (Shared NVMe - ₹149/mo)</option>
-                    <option value="Business Pro (NVMe Shared)">Business Pro (NVMe Shared - ₹399/mo)</option>
-                    <option value="Cloud VPS Bahubali (16GB RAM)">Cloud VPS Bahubali (16GB RAM - ₹1,499/mo)</option>
-                    <option value="Bare-Metal Enterprise EPYC (128GB)">Bare-Metal Enterprise EPYC (128GB - ₹8,999/mo)</option>
+                    <option value="">Choose a plan from the catalog</option>
+                    {plans.map((p) => (
+                      <option key={p.id} value={p.name}>
+                        {p.name} (₹{p.priceMonthly.toLocaleString('en-IN')}/mo)
+                      </option>
+                    ))}
                   </select>
-                </div>
+                  <div className="grid grid-cols-2 gap-4 mt-3">
+                    <div>
+                      <label htmlFor="new-price" className="block font-mono text-ink font-semibold mb-1">Monthly Price (₹) *</label>
+                      <input
+                        id="new-price"
+                        type="number"
+                        min={0}
+                        required
+                        value={newPrice}
+                        onChange={(e) => setNewPrice(Number(e.target.value))}
+                        className="w-full h-10 px-3 rounded-md bg-neutral-surface border border-hairline font-mono text-xs text-ink focus:border-crimson focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="new-term" className="block font-mono text-ink font-semibold mb-1">Paid Until</label>
+                      <select
+                        id="new-term"
+                        value={customDurationMonths}
+                        onChange={(e) => setCustomDurationMonths(Number(e.target.value))}
+                        className="w-full h-10 px-3 rounded-md bg-neutral-surface border border-hairline font-mono text-xs text-ink focus:border-crimson focus:outline-none"
+                      >
+                        <option value={1}>1 month from today</option>
+                        <option value={3}>3 months from today</option>
+                        <option value={6}>6 months from today</option>
+                        <option value={12}>12 months from today</option>
+                      </select>
+                    </div>
+                  </div>                </div>
               )}
+
+              <div>
+                <label htmlFor="new-ip" className="block font-mono text-ink font-semibold mb-1">IP Address or Host</label>
+                <input
+                  id="new-ip"
+                  type="text"
+                  value={newIp}
+                  onChange={(e) => setNewIp(e.target.value)}
+                  placeholder={provisionSource === 'vendor' ? 'Leave empty to use the address of the vendor item' : 'Leave empty if the server is not ready yet'}
+                  className="w-full h-10 px-3 rounded-md bg-neutral-surface border border-hairline font-mono text-xs text-ink focus:border-crimson focus:outline-none"
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -1148,14 +1157,15 @@ export default function AdminServersPage() {
                     Cluster Region *
                   </label>
                   <select
+                    disabled={provisionSource === 'vendor'}
                     value={newNode}
                     onChange={(e) => setNewNode(e.target.value as any)}
                     className="w-full h-10 px-3 rounded-md bg-neutral-surface border border-hairline font-mono text-xs text-ink focus:border-crimson focus:outline-none"
                   >
-                    <option value="Mumbai BOM-1">Mumbai BOM-1 (Tier-4)</option>
-                    <option value="Bengaluru BLR-1">Bengaluru BLR-1 (Tier-4)</option>
-                    <option value="Delhi DEL-1">Delhi DEL-1 (Tier-3+)</option>
-                    <option value="Hyderabad HYD-1">Hyderabad HYD-1 (Tier-4)</option>
+                    <option value="Mumbai BOM-1">Mumbai BOM-1</option>
+                    <option value="Bengaluru BLR-1">Bengaluru BLR-1</option>
+                    <option value="Delhi DEL-1">Delhi DEL-1</option>
+                    <option value="Hyderabad HYD-1">Hyderabad HYD-1</option>
                   </select>
                 </div>
 
@@ -1169,7 +1179,7 @@ export default function AdminServersPage() {
                     onChange={(e) => setNewUserId(e.target.value)}
                     className="w-full h-10 px-3 rounded-md bg-neutral-surface border border-hairline font-mono text-xs text-ink focus:border-crimson focus:outline-none"
                   >
-                    {usersList.length === 0 && <option value="">No users found</option>}
+                    <option value="">{usersList.length === 0 ? 'No customers yet' : 'Choose a customer'}</option>
                     {usersList.map((u) => (
                       <option key={u.id} value={u.id}>
                         {u.name} ({u.email})
@@ -1182,11 +1192,11 @@ export default function AdminServersPage() {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="font-mono text-ink font-semibold">
-                    Initial Root Password *
+                    Root Password set on the server
                   </label>
                   <button
                     type="button"
-                    onClick={() => setNewRootPassword(generateStrongPassword())}
+                    onClick={() => setNewRootPassword(generatePassword())}
                     className="text-[10px] font-mono text-crimson hover:underline"
                   >
                     Generate
@@ -1194,7 +1204,6 @@ export default function AdminServersPage() {
                 </div>
                 <input
                   type="text"
-                  required
                   value={newRootPassword}
                   onChange={(e) => setNewRootPassword(e.target.value)}
                   className="w-full h-10 px-3 rounded-md bg-neutral-surface border border-hairline font-mono text-xs text-ink focus:border-crimson focus:outline-none"
@@ -1205,7 +1214,7 @@ export default function AdminServersPage() {
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-purple-700" />
                   <span className="font-mono text-[11px] font-semibold text-purple-900">
-                    Attach Automated Daily Backup Addon
+                    Customer has the backup addon
                   </span>
                 </div>
                 <input
@@ -1226,9 +1235,10 @@ export default function AdminServersPage() {
                 </button>
                 <button
                   type="submit"
+                  disabled={provisioning}
                   className="btn-primary text-xs py-2 px-4"
                 >
-                  Launch &amp; Allocate IP
+                  {provisioning ? 'Adding...' : 'Add Service'}
                 </button>
               </div>
             </form>

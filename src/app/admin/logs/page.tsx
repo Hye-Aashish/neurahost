@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Activity, Search, Shield, RefreshCw, ShoppingCart, Server, LifeBuoy, Key } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Activity, Search, RefreshCw, ShoppingCart, Server, LifeBuoy, Key } from 'lucide-react';
 import { AuditLog } from '@/lib/db';
 
 export default function AdminLogsPage() {
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
 
@@ -14,11 +15,11 @@ export default function AdminLogsPage() {
     try {
       const res = await fetch('/api/admin/logs');
       const data = await res.json();
-      if (data.success) {
-        setLogs(data.logs);
-      }
-    } catch (err) {
-      console.error(err);
+      if (!data.success) throw new Error(data.error || 'The log could not be loaded');
+      setLogs(data.logs);
+      setError('');
+    } catch (err: any) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -64,7 +65,7 @@ export default function AdminLogsPage() {
             System Operations &amp; Audit Trail
           </h1>
           <p className="font-body text-xs sm:text-sm text-ink-muted mt-0.5">
-            Immutable log feed tracking node lifecycle, financial transactions, and engineer interventions.
+            Orders, services, tickets, sign-ins and staff changes, newest first.
           </p>
         </div>
 
@@ -90,8 +91,8 @@ export default function AdminLogsPage() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          {['all', 'order', 'server', 'ticket', 'auth'].map((t) => (
+        <div className="flex flex-wrap items-center gap-2">
+          {['all', 'order', 'server', 'ticket', 'auth', 'crm', 'plan', 'system'].map((t) => (
             <button
               key={t}
               onClick={() => setFilterType(t)}
@@ -109,6 +110,9 @@ export default function AdminLogsPage() {
 
       {/* LOG FEED */}
       <div className="card-clean bg-white border border-hairline rounded-xl overflow-hidden shadow-xs divide-y divide-hairline">
+        {filteredLogs.length === 0 && (
+          <p className="p-8 text-center text-xs text-ink-muted">{loading ? 'Loading...' : error || 'No log entries match.'}</p>
+        )}
         {filteredLogs.map((log) => {
           const Icon = getIcon(log.type);
 

@@ -5,12 +5,16 @@ import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
-import { Phone, Mail, MapPin, MessageSquare, Send, CheckCircle2, Clock, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Phone, Mail, MapPin, MessageSquare, Send, CheckCircle2 } from 'lucide-react';
+import { useBranding } from '@/components/BrandingProvider';
+import { api } from '@/components/portal-ui';
 
 export default function ContactPage() {
+  const brand = useBranding();
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [ticketId, setTicketId] = useState('TCK-NOC');
+  const [ticketId, setTicketId] = useState('');
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -22,51 +26,17 @@ export default function ContactPage() {
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setError('');
     try {
-      // 1. Create a support ticket in Atlas
-      const tckRes = await fetch('/api/tickets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId: `lead_${Date.now()}`,
-          userName: form.name,
-          userEmail: form.email,
-          subject: `[Website Inbound] ${form.subject}`,
-          department: form.subject.includes('Billing') ? 'Billing & Invoicing' : 'Technical NOC',
-          priority: 'high',
-          message: `${form.message}\n\nClient Phone: ${form.phone || 'Not provided'}`,
-        }),
-      });
-      const tckData = await tckRes.json();
-      if (tckData.success && tckData.ticket) {
-        setTicketId(tckData.ticket.id);
-      }
-
-      // 2. Also register as a CRM lead in Atlas
-      await fetch('/api/crm/clients', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          phone: form.phone || '',
-          company: `${form.name}'s Organization`,
-          stage: 'lead',
-          leadSource: 'Contact Us Form (Inbound)',
-          dealValueINR: 20000,
-          initialNote: `Inbound inquiry: "${form.subject}". Message: ${form.message}`,
-        }),
-      });
-
+      setTicketId((await api('/api/contact', form)).ticketId);
       setSent(true);
-    } catch (err) {
-      console.error(err);
-      setSent(true);
+      setForm((f) => ({ ...f, message: '' }));
+    } catch (err: any) {
+      setError(err.message);
     } finally {
       setSubmitting(false);
     }
   };
-
   return (
     <div className="min-h-screen bg-white text-ink">
       <Navbar />
@@ -76,8 +46,8 @@ export default function ContactPage() {
         <div className="max-w-site mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-surface border border-hairline text-xs font-mono text-ink-muted mb-6">
-              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-              <span>NOC Desk Online • Average Response &lt;11 Minutes</span>
+              <span className="w-2 h-2 rounded-full bg-crimson" />
+              <span>Contact us</span>
             </div>
 
             <h1 className="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-ink leading-[1.08] tracking-[-0.03em] mb-6">
@@ -89,22 +59,18 @@ export default function ContactPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="https://wa.me/919876543210"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-primary"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>WhatsApp Engineer Desk</span>
-              </a>
-              <a
-                href="tel:+912269842000"
-                className="btn-secondary"
-              >
-                <Phone className="w-4 h-4" />
-                <span>+91 22 6984 2000</span>
-              </a>
+              {brand.supportWhatsapp && (
+                <a href={`https://wa.me/${brand.supportWhatsapp}`} target="_blank" rel="noreferrer" className="btn-primary">
+                  <MessageSquare className="w-4 h-4" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+              {brand.supportPhone && (
+                <a href={`tel:${brand.supportPhone.replace(/[^+\d]/g, '')}`} className="btn-secondary">
+                  <Phone className="w-4 h-4" />
+                  <span>{brand.supportPhone}</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -122,17 +88,6 @@ export default function ContactPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 
-                <div className="absolute top-4 left-4">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-mono text-white border border-white/10">
-                    <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                    Bandra Kurla Complex (BKC), Mumbai
-                  </span>
-                </div>
-
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <div className="font-mono text-xs font-bold text-white/90">NeuraHost Infrastructure HQ</div>
-                  <div className="text-[11px] text-white/70 font-mono mt-0.5">Physical command center overlooking Western Express Highway.</div>
-                </div>
               </div>
             </div>
           </div>
@@ -144,73 +99,47 @@ export default function ContactPage() {
         <div className="max-w-site mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* LEFT: DIRECT CONTACT TILES */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="card-clean p-6 bg-white border border-hairline rounded-lg">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-md bg-crimson-tint flex items-center justify-center text-crimson shrink-0">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-display font-bold text-base text-ink">NOC Voice Hotlines</h3>
-                  <p className="font-mono text-xs text-ink-muted mt-1">+91 (022) 6984 2000 (Mumbai Direct)</p>
-                  <p className="font-mono text-xs text-ink-muted mt-0.5">+91 (080) 4920 8800 (Bengaluru Desk)</p>
-                  <div className="text-[11px] font-mono text-success mt-2 flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    <span>24/7/365 active shift rota</span>
+            {[
+              { icon: Phone, title: 'Phone', value: brand.supportPhone },
+              { icon: Mail, title: 'Email', value: brand.supportEmail },
+              {
+                icon: MapPin,
+                title: 'Registered office',
+                value: [brand.companyName, brand.companyAddress, brand.gstin && `GSTIN: ${brand.gstin}`].filter(Boolean).join('\n'),
+              },
+            ]
+              .filter((c) => c.value)
+              .map(({ icon: Icon, title, value }) => (
+                <div key={title} className="card-clean p-6 bg-white border border-hairline rounded-lg flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-md bg-crimson-tint flex items-center justify-center text-crimson shrink-0">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-base text-ink">{title}</h3>
+                    <p className="text-sm text-ink-muted mt-1 whitespace-pre-line break-words">{value}</p>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="card-clean p-6 bg-white border border-hairline rounded-lg">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-md bg-crimson-tint flex items-center justify-center text-crimson shrink-0">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-display font-bold text-base text-ink">Email Desks</h3>
-                  <p className="font-mono text-xs text-ink-muted mt-1">noc@neurahost.in (Technical Emergencies)</p>
-                  <p className="font-mono text-xs text-ink-muted mt-0.5">billing@neurahost.in (GST & Invoices)</p>
-                  <p className="font-mono text-xs text-ink-muted mt-0.5">enterprise@neurahost.in (Custom Deployments)</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="card-clean p-6 bg-white border border-hairline rounded-lg">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 rounded-md bg-crimson-tint flex items-center justify-center text-crimson shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-display font-bold text-base text-ink">Registered Corporate Office</h3>
-                  <p className="font-body text-xs text-ink-muted mt-1 leading-relaxed">
-                    NeuraHost Infrastructure Pvt. Ltd.<br />
-                    Level 8, Platina Tower, G-Block, BKC,<br />
-                    Bandra East, Mumbai, Maharashtra 400051<br />
-                    GSTIN: 27AABCN1234F1Z8
-                  </p>
-                </div>
-              </div>
-            </div>
+              ))}
           </div>
 
           {/* RIGHT: CONTACT FORM */}
           <div className="lg:col-span-7">
             <div className="card-clean p-8 bg-white border border-hairline rounded-lg shadow-sm">
               <h2 className="font-display font-bold text-xl sm:text-2xl text-ink tracking-tight mb-2">
-                Send a direct dispatch to our team
+                Send us a message
               </h2>
               <p className="font-body text-sm text-ink-muted mb-6">
-                Your message is routed directly to the duty engineer on shift. You will receive an email confirmation and ticket ID immediately.
+                Your message opens a support ticket. You get its number as soon as you send the form.
               </p>
 
               {sent ? (
                 <div className="p-6 rounded-lg bg-neutral-surface border border-hairline text-center space-y-3">
                   <CheckCircle2 className="w-10 h-10 text-success mx-auto" />
                   <h3 className="font-display font-bold text-lg text-ink">
-                    Message Dispatched Successfully
+                    Message received
                   </h3>
                   <p className="font-body text-xs sm:text-sm text-ink-muted max-w-md mx-auto">
-                    Ticket #NH-8924 has been logged on our internal tracker. Our on-duty NOC engineer will reply to {form.email || 'your email'} shortly.
+                    Your ticket number is <strong>{ticketId}</strong>. We will reply to {form.email}.
                   </p>
                   <button
                     onClick={() => setSent(false)}
@@ -295,12 +224,14 @@ export default function ContactPage() {
                     />
                   </div>
 
+                  {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
                   <button
                     type="submit"
-                    className="btn-primary w-full h-11"
+                    disabled={submitting}
+                    className="btn-primary w-full h-11 disabled:opacity-60"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Send Message to Duty Engineer</span>
+                    <span>{submitting ? 'Sending...' : 'Send message'}</span>
                   </button>
                 </form>
               )}

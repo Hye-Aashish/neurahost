@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, ArrowRight, Server, Cpu, HardDrive, Network } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { PlanItem, ServiceCategory } from '@/lib/db';
+import { annualSavingLabel } from '@/lib/plan-savings';
 
 export default function ProductCharacters() {
   const billingCycle = useAppStore((s) => s.billingCycle);
@@ -47,10 +48,10 @@ export default function ProductCharacters() {
               Live Infrastructure Catalog
             </div>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-ink tracking-tight mb-3">
-              Transparent hosting plans. Admin-managed pricing.
+              Transparent hosting plans and pricing.
             </h2>
             <p className="font-body text-base sm:text-lg text-ink-muted">
-              Choose any active hosting tier, cloud compute node, or digital add-on. All prices include 18% GST itemized tax invoices.
+              Choose any active hosting tier, cloud compute node, or digital add-on. Prices exclude 18% GST, which is itemized on your tax invoice.
             </p>
           </div>
 
@@ -75,7 +76,7 @@ export default function ProductCharacters() {
                   : 'text-ink hover:text-crimson'
               }`}
             >
-              <span>Annual (Save 20%)</span>
+              <span>Annual{annualSavingLabel(plans) && ` (${annualSavingLabel(plans)})`}</span>
             </button>
           </div>
         </div>

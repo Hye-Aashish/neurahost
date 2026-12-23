@@ -1,12 +1,11 @@
 'use client';
 
-import React from 'react';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import DynamicCategoryPlans from '@/components/DynamicCategoryPlans';
-import { ArrowRight, Lock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function SSLPage() {
   return (

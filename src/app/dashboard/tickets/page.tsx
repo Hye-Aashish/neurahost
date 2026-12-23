@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { LifeBuoy, Send, CheckCircle2, MessageSquare, AlertCircle, RefreshCw, Clock } from 'lucide-react';
+import { Send, CheckCircle2, RefreshCw } from 'lucide-react';
 import { Ticket } from '@/lib/db';
+import { api, useActions } from '@/components/portal-ui';
 
 export default function TicketsDashboardPage() {
+  const { notify, run, toastNode } = useActions();
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [currentUser, setCurrentUser] = useState<{ id?: string; name?: string; email?: string }>({});
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
   const [subject, setSubject] = useState('');
@@ -20,20 +21,9 @@ export default function TicketsDashboardPage() {
 
   const fetchTickets = async () => {
     try {
-      const [tktRes, meRes] = await Promise.all([
-        fetch('/api/tickets'),
-        fetch('/api/auth/me'),
-      ]);
-      const data = await tktRes.json();
-      const meData = await meRes.json();
-      if (data.success) {
-        setTickets(data.tickets);
-      }
-      if (meData.authenticated && meData.user) {
-        setCurrentUser(meData.user);
-      }
-    } catch (err) {
-      console.error(err);
+      setTickets((await api('/api/tickets')).tickets);
+    } catch {
+      notify('Tickets could not be loaded', true);
     } finally {
       setLoading(false);
     }
@@ -43,65 +33,39 @@ export default function TicketsDashboardPage() {
     fetchTickets();
   }, []);
 
-  const handleSendClientReply = async (ticketId: string, clientName: string) => {
+  const handleSendClientReply = async (ticketId: string) => {
     const text = replyTexts[ticketId]?.trim();
     if (!text) return;
 
     setReplyLoading((prev) => ({ ...prev, [ticketId]: true }));
-    try {
-      const res = await fetch(`/api/tickets/${ticketId}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sender: 'client',
-          senderName: currentUser.name || clientName || 'Client',
-          message: text,
-        }),
-      });
-      if (res.ok) {
-        setReplyTexts((prev) => ({ ...prev, [ticketId]: '' }));
-        fetchTickets();
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setReplyLoading((prev) => ({ ...prev, [ticketId]: false }));
-    }
+    const ok = await run('reply', async () => {
+      await api(`/api/tickets/${ticketId}`, { message: text });
+      await fetchTickets();
+    });
+    if (ok) setReplyTexts((prev) => ({ ...prev, [ticketId]: '' }));
+    setReplyLoading((prev) => ({ ...prev, [ticketId]: false }));
   };
-
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subject || !message) return;
 
     setSubmitting(true);
-    try {
-      const res = await fetch('/api/tickets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subject,
-          department: dept,
-          priority,
-          message,
-        }),
-      });
-      if (res.ok) {
-        setTicketCreated(true);
-        setShowNew(false);
-        setSubject('');
-        setMessage('');
-        fetchTickets();
-        setTimeout(() => setTicketCreated(false), 5000);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSubmitting(false);
+    const ok = await run('create', async () => {
+      await api('/api/tickets', { subject, department: dept, priority, message });
+      await fetchTickets();
+    });
+    setSubmitting(false);
+    if (ok) {
+      setTicketCreated(true);
+      setShowNew(false);
+      setSubject('');
+      setMessage('');
+      setTimeout(() => setTicketCreated(false), 5000);
     }
   };
-
   return (
     <div className="space-y-6">
+      {toastNode}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display font-bold text-2xl sm:text-3xl text-ink tracking-tight">
@@ -131,7 +95,7 @@ export default function TicketsDashboardPage() {
       {ticketCreated && (
         <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>Ticket created successfully! A senior NOC engineer will respond in &lt; 15 minutes.</span>
+          <span>Ticket created. The reply will appear on this page.</span>
         </div>
       )}
 
@@ -305,7 +269,7 @@ export default function TicketsDashboardPage() {
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
-                        handleSendClientReply(t.id, t.userName);
+                        handleSendClientReply(t.id);
                       }
                     }}
                     placeholder="Type follow-up reply to NOC engineers..."
@@ -314,7 +278,7 @@ export default function TicketsDashboardPage() {
                   <button
                     type="button"
                     disabled={replyLoading[t.id] || !replyTexts[t.id]?.trim()}
-                    onClick={() => handleSendClientReply(t.id, t.userName)}
+                    onClick={() => handleSendClientReply(t.id)}
                     className="btn-primary text-xs py-2 px-3 flex items-center gap-1 shrink-0"
                   >
                     <Send className="w-3 h-3" />

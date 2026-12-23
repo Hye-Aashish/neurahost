@@ -1,38 +1,36 @@
-import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { db } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { dateOnly, defined, host, text } from '@/lib/api-schemas';
+import { adminRoute, ApiError, notFound, parse } from '@/lib/nexdeploy/admin-route';
 
-export async function PATCH(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
+type Params = { id: string };
 
-    const body = await request.json();
-    const { id: _id, ...updates } = body;
-    const updated = await db.updateDomain(params.id, updates);
-    if (!updated) {
-      return NextResponse.json({ error: 'Domain not found' }, { status: 404 });
-    }
-    return NextResponse.json({ success: true, domain: updated });
-  } catch {
-    return NextResponse.json({ error: 'Failed to update domain' }, { status: 500 });
-  }
-}
+const schema = z.object({
+  /** An empty string takes the domain back from the customer. */
+  userId: text(80).optional(),
+  status: z.enum(['active', 'pending', 'expired', 'suspended']).optional(),
+  registrationDate: dateOnly.optional(),
+  expiryDate: dateOnly.optional(),
+  autoRenew: z.boolean().optional(),
+  whoisPrivacy: z.boolean().optional(),
+  nameservers: z.array(host).max(8).transform((list) => list.filter(Boolean)).optional(),
+});
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
+export const PATCH = adminRoute<Params>('server', async ({ body }, { id }) => {
+  const { userId, ...fields } = parse(schema, body);
+  const user = userId ? await db.getUserById(userId) : undefined;
+  if (userId && !user) throw notFound('Customer');
+  const updates = {
+    ...defined(fields),
+    ...(userId === undefined ? {} : { userId, userName: user?.name || 'Unallocated' }),
+  };
+  if (Object.keys(updates).length === 0) throw new ApiError('Nothing to change');
+  const domain = await db.updateDomain(id, updates);
+  if (!domain) throw notFound('Domain');
+  return { domain };
+});
 
-    await db.deleteDomain(params.id);
-    return NextResponse.json({ success: true, message: 'Domain deleted' });
-  } catch {
-    return NextResponse.json({ error: 'Failed to delete domain' }, { status: 500 });
-  }
-}
+export const DELETE = adminRoute<Params>('server', async (_ctx, { id }) => {
+  if (!(await db.deleteDomain(id))) throw notFound('Domain');
+  return { message: 'Domain record deleted' };
+});

@@ -1,68 +1,48 @@
-import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
-import { getSession } from '@/lib/auth';
+import { z } from 'zod';
+import { CrmClient, db } from '@/lib/db';
+import { money, requiredText, text } from '@/lib/api-schemas';
+import { adminRoute, ApiError, parse } from '@/lib/nexdeploy/admin-route';
 
-export async function GET(request: Request) {
-  try {
-    const session = await getSession(request);
-    if (!session || session.role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden: Admin authorization required' }, { status: 403 });
-    }
-
-    const clients = await db.getCrmClients();
-    return NextResponse.json({ success: true, count: clients.length, clients });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch CRM clients' }, { status: 500 });
-  }
+/** Spend and service counts come from the real orders and services of the matching account. */
+async function withLiveFigures(clients: CrmClient[]): Promise<CrmClient[]> {
+  const [users, orders, services] = await Promise.all([db.getUsers(), db.getOrders(), db.getServices()]);
+  const idByEmail = new Map(users.map((u) => [u.email.toLowerCase(), u.id]));
+  return clients.map((c) => {
+    const userId = idByEmail.get(c.email.toLowerCase());
+    const mine = (row: { userId: string }) => Boolean(userId) && row.userId === userId;
+    return {
+      ...c,
+      totalSpendINR: orders.filter((o) => mine(o) && o.paymentStatus === 'paid').reduce((sum, o) => sum + o.grandTotal, 0),
+      activeServicesCount: services.filter((s) => mine(s) && s.status === 'running').length,
+    };
+  });
 }
 
-export async function POST(request: Request) {
-  try {
-    const session = await getSession(request);
-    if (!session || session.role !== 'admin') {
-      return NextResponse.json({ error: 'Forbidden: Admin authorization required' }, { status: 403 });
-    }
+export const GET = adminRoute('billing', async () => {
+  const clients = await withLiveFigures(await db.getCrmClients());
+  return { count: clients.length, clients };
+});
 
-    const body = await request.json();
-    const {
-      name,
-      email,
-      phone = '',
-      company = '',
-      gstin = '',
-      city = 'Mumbai',
-      state = 'Maharashtra',
-      stage = 'lead',
-      leadSource = 'Direct Inbound',
-      dealValueINR = 15000,
-      assignedRep = 'Aditya Vardhan (NOC Lead)',
-      initialNote = '',
-    } = body;
+const schema = z.object({
+  name: requiredText(120),
+  email: z.string().trim().toLowerCase().pipe(z.email()),
+  phone: text(32).default(''),
+  company: text(200).default(''),
+  gstin: text(32).toUpperCase().default(''),
+  city: text(120).default(''),
+  state: text(120).default(''),
+  stage: z.enum(['lead', 'contacted', 'proposal', 'active', 'vip', 'inactive']).default('lead'),
+  leadSource: text(120).default('Added by staff'),
+  dealValueINR: money.default(0),
+  assignedRep: text(120).optional(),
+  initialNote: text(2000).default(''),
+});
 
-    if (!name || !email) {
-      return NextResponse.json({ error: 'Client name and email are required' }, { status: 400 });
-    }
-
-    const newClient = await db.createCrmClient({
-      name,
-      email,
-      phone,
-      company,
-      gstin,
-      city,
-      state,
-      stage,
-      leadSource,
-      dealValueINR: Number(dealValueINR) || 0,
-      assignedRep,
-    });
-
-    if (initialNote) {
-      await db.addCrmNote(newClient.id, initialNote, session.name || 'Admin');
-    }
-
-    return NextResponse.json({ success: true, client: newClient });
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to create CRM client' }, { status: 500 });
+export const POST = adminRoute('billing', async ({ body, session }) => {
+  const { initialNote, assignedRep, ...input } = parse(schema, body);
+  if ((await db.getCrmClients()).some((c) => c.email.toLowerCase() === input.email)) {
+    throw new ApiError('A client with this email is already in the CRM', 409);
   }
-}
+  const client = await db.createCrmClient({ ...input, assignedRep: assignedRep || session.name });
+  return { client: initialNote ? await db.addCrmNote(client.id, initialNote, session.name) : client };
+});

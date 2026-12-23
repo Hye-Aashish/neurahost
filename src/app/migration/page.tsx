@@ -12,10 +12,8 @@ import {
   Send,
   CheckCircle2,
   Clock,
-  Server,
-  Database,
-  Lock,
-  AlertCircle,
+  Server, Lock,
+  AlertCircle
 } from 'lucide-react';
 import { ServiceNode } from '@/lib/db';
 
@@ -33,7 +31,7 @@ export default function MigrationPage() {
     destinationTarget: '',
     controlPanel: 'cpanel',
     username: '',
-    password: '',
+
     email: '',
     notes: '',
     confirmInboundOnly: true,
@@ -57,7 +55,7 @@ export default function MigrationPage() {
                 setActiveServices(sData.services);
                 setFormData((prev) => ({
                   ...prev,
-                  destinationTarget: `${sData.services[0].domain} (${sData.services[0].ip})`,
+                  destinationTarget: sData.services[0].domain,
                 }));
               }
             })
@@ -99,7 +97,7 @@ export default function MigrationPage() {
 
       const data = await res.json();
       if (res.ok && data.success) {
-        setCreatedTicketId(data.ticket?.id || `MIG-${Date.now().toString().slice(-4)}`);
+        setCreatedTicketId(data.ticket.id);
         setSubmitted(true);
       } else {
         setErrorMsg(data.error || 'Failed to log migration request. Please try again.');
@@ -146,11 +144,11 @@ export default function MigrationPage() {
             <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-ink-muted">
               <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-neutral-surface border border-hairline">
                 <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-                12,400+ Inbound Transfers Done
+                Done by our engineers
               </span>
               <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-neutral-surface border border-hairline">
                 <Clock className="w-3.5 h-3.5 text-crimson" />
-                Completed Within 24 Hours
+                Usually within 24 hours of access
               </span>
             </div>
           </div>
@@ -219,13 +217,15 @@ export default function MigrationPage() {
                   Inbound Migration Queued ({createdTicketId})
                 </h3>
                 <p className="font-body text-xs sm:text-sm text-ink-muted max-w-md mx-auto">
-                  Your transfer from <strong>{formData.currentHost}</strong> to your NeuraHost server (<strong>{formData.destinationTarget}</strong>) is logged. Our engineers will email <strong>{formData.email}</strong> with a staging verification link before switching DNS.
+                  Your transfer from <strong>{formData.currentHost}</strong> to your NeuraHost server (<strong>{formData.destinationTarget}</strong>) is logged. Our engineers will email <strong>{formData.email}</strong> to arrange access to your current host, and will show you a test copy before DNS is switched.
                 </p>
                 <div className="pt-2 flex flex-wrap justify-center gap-3">
-                  <Link href="/dashboard/tickets" className="btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5">
-                    <span>Track in Support Tickets</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  {isAuthenticated && (
+                    <Link href="/dashboard/tickets" className="btn-primary h-9 px-4 text-xs inline-flex items-center gap-1.5">
+                      <span>Track in Support Tickets</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  )}
                   <button
                     onClick={() => setSubmitted(false)}
                     className="btn-secondary h-9 px-4 text-xs"
@@ -251,8 +251,8 @@ export default function MigrationPage() {
                       className="w-full h-11 px-3.5 rounded-md border border-hairline bg-white text-sm text-ink font-mono focus:outline-none focus:border-crimson focus:ring-1 focus:ring-crimson cursor-pointer"
                     >
                       {activeServices.map((srv) => (
-                        <option key={srv.id} value={`${srv.domain} (${srv.ip})`}>
-                          {srv.domain} — {srv.planName} ({srv.ip})
+                        <option key={srv.id} value={srv.domain}>
+                          {srv.domain} — {srv.planName}
                         </option>
                       ))}
                     </select>
@@ -337,7 +337,7 @@ export default function MigrationPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
                   <div>
                     <label className="block text-xs font-mono text-ink-muted mb-1.5 uppercase font-medium">
                       Source Username *
@@ -348,19 +348,6 @@ export default function MigrationPage() {
                       value={formData.username}
                       onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                       placeholder="cpanel_user"
-                      className="w-full h-11 px-3.5 rounded-md border border-hairline bg-white text-sm text-ink focus:outline-none focus:border-crimson focus:ring-1 focus:ring-crimson font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-mono text-ink-muted mb-1.5 uppercase font-medium">
-                      Source Password *
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      placeholder="••••••••••••"
                       className="w-full h-11 px-3.5 rounded-md border border-hairline bg-white text-sm text-ink focus:outline-none focus:border-crimson focus:ring-1 focus:ring-crimson font-mono"
                     />
                   </div>
@@ -397,7 +384,7 @@ export default function MigrationPage() {
                 <div className="p-3 rounded-md bg-neutral-surface border border-hairline flex items-center gap-2.5 text-xs text-ink-muted">
                   <ShieldCheck className="w-4 h-4 text-success shrink-0" />
                   <span>
-                    Your source credentials are encrypted end-to-end and purged permanently once your NeuraHost transfer finishes.
+                    Do not write your password here. Our engineer asks for access after reading your request.
                   </span>
                 </div>
 

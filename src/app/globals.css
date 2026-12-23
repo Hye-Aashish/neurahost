@@ -3,12 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --ink: #14110F;
+  --ink-rgb: 20 17 15;
+  --crimson-rgb: 178 18 54;
+  --crimson-hover-rgb: 142 14 43;
+  --crimson-tint-rgb: 252 238 241;
+  --ink: rgb(var(--ink-rgb));
   --muted: #5B5F66;
   --hairline: #E5E7EB;
-  --crimson: #B21236;
-  --crimson-hover: #8E0E2B;
-  --crimson-tint: #FCEEF1;
+  --crimson: rgb(var(--crimson-rgb));
+  --crimson-hover: rgb(var(--crimson-hover-rgb));
+  --crimson-tint: rgb(var(--crimson-tint-rgb));
   --success: #1E7B4F;
   --neutral-bg: #F6F7F8;
   --white: #FFFFFF;
@@ -32,13 +36,13 @@
 
 html {
   background-color: #FFFFFF;
-  color: #14110F;
+  color: var(--ink);
   scroll-behavior: smooth;
 }
 
 body {
   background-color: #FFFFFF;
-  color: #14110F;
+  color: var(--ink);
   font-family: var(--font-body);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   font-variant-numeric: tabular-nums;
@@ -67,14 +71,19 @@ code, pre, kbd, .font-code {
   font-variant-numeric: tabular-nums;
 }
 
+/* Popup backdrops cover the whole screen, even inside a parent that spaces its children (space-y-*) */
+.fixed.inset-0 {
+  margin: 0 !important;
+}
+
 /* Accessible High-Contrast Focus Ring */
 :focus-visible {
-  outline: 2px solid #B21236 !important;
+  outline: 2px solid var(--crimson) !important;
   outline-offset: 2px !important;
 }
 
 ::selection {
-  background-color: #B21236;
+  background-color: var(--crimson);
   color: #FFFFFF;
 }
 
@@ -92,7 +101,7 @@ code, pre, kbd, .font-code {
   min-height: 44px;
   padding: 0 1.25rem;
   border-radius: 6px;
-  background-color: #B21236;
+  background-color: var(--crimson);
   color: #FFFFFF;
   border: 1px solid transparent;
   transition: background-color var(--duration-fast) var(--ease-out-quint),
@@ -103,7 +112,7 @@ code, pre, kbd, .font-code {
 }
 
 .btn-primary:hover, .btn-pukka:hover {
-  background-color: #8E0E2B;
+  background-color: var(--crimson-hover);
   color: #FFFFFF;
 }
 
@@ -124,8 +133,8 @@ code, pre, kbd, .font-code {
   padding: 0 1.25rem;
   border-radius: 6px;
   background-color: #FFFFFF;
-  color: #14110F;
-  border: 1px solid #14110F;
+  color: var(--ink);
+  border: 1px solid var(--ink);
   transition: background-color var(--duration-fast) var(--ease-out-quint),
               border-color var(--duration-fast) var(--ease-out-quint),
               transform var(--duration-fast) var(--ease-out-quint);
@@ -136,7 +145,7 @@ code, pre, kbd, .font-code {
 
 .btn-secondary:hover, .btn-paper:hover {
   background-color: #F6F7F8;
-  color: #14110F;
+  color: var(--ink);
 }
 
 .btn-secondary:active, .btn-paper:active {
@@ -156,7 +165,7 @@ code, pre, kbd, .font-code {
   padding: 0 1rem;
   border-radius: 6px;
   background-color: #FFFFFF;
-  color: #14110F;
+  color: var(--ink);
   border: 1px solid #E5E7EB;
   transition: all var(--duration-fast) var(--ease-out-quint);
 }

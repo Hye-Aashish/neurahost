@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db, Ticket } from '@/lib/db';
-import { requireSession, isPlainString } from '@/lib/auth';
+import { requireSession, isPlainString, isValidEmail } from '@/lib/auth';
 
 const VALID_DEPARTMENTS: Ticket['department'][] = ['Technical NOC', 'Billing & GST', 'Site Migration', 'Sales'];
 const VALID_PRIORITIES: Ticket['priority'][] = ['critical', 'high', 'medium', 'low'];
@@ -46,7 +46,8 @@ export async function POST(request: Request) {
       department = 'Technical NOC',
       priority = 'medium',
       message,
-      targetUserId,
+      targetEmail,
+      targetName,
     } = body;
 
     if (!isPlainString(subject, 200) || !subject.trim() || !isPlainString(message, 4000) || !message.trim()) {
@@ -60,13 +61,14 @@ export async function POST(request: Request) {
     let ticketUserName = session.name;
     let ticketUserEmail = session.email;
 
-    if (session.role === 'admin' && isPlainString(targetUserId, 80) && targetUserId.trim()) {
-      const targetUser = await db.getUserById(targetUserId.trim());
-      if (targetUser) {
-        ticketUserId = targetUser.id;
-        ticketUserName = targetUser.name;
-        ticketUserEmail = targetUser.email;
-      }
+    const forCustomer = session.role === 'admin' && targetEmail !== undefined;
+    if (forCustomer) {
+      if (!isValidEmail(targetEmail)) return NextResponse.json({ error: 'Enter the email of the customer' }, { status: 400 });
+      const target = await db.getUserByEmail(targetEmail);
+      ticketUserEmail = target?.email || targetEmail.trim().toLowerCase();
+      // Without an account the customer cannot see the ticket online; staff answer by email or phone.
+      ticketUserId = target?.id || 'guest';
+      ticketUserName = target?.name || (isPlainString(targetName, 120) && targetName.trim()) || ticketUserEmail.split('@')[0];
     }
 
     const ticket = await db.createTicket({
@@ -77,6 +79,7 @@ export async function POST(request: Request) {
       department: safeDepartment,
       priority: safePriority,
       initialMessage: message.trim(),
+      staffName: forCustomer ? `${session.name} (Support Team)` : undefined,
     });
 
     return NextResponse.json({ success: true, ticket });

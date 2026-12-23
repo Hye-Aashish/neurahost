@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireSession } from '@/lib/auth';
+import { getBranding } from '@/lib/branding';
+import { cycleMonths } from '@/lib/billing-cycle';
+import { gstLines } from '@/lib/gst';
 
 function escapeHtml(str: string): string {
   return String(str)
@@ -32,7 +35,16 @@ export async function GET(
       );
     }
 
+    if (order.paymentStatus !== 'paid') {
+      return NextResponse.json({ error: 'A tax invoice is issued only for paid orders' }, { status: 409 });
+    }
+
+    const seller = await getBranding();
+    const taxHtml = gstLines(order.gst18, seller, { gstin: order.gstin, state: order.billingState })
+      .map((l) => `<div><span>${l.label}:</span><span>INR ${l.amount.toLocaleString('en-IN')}</span></div>`)
+      .join('');
     const invoiceDate = new Date(order.createdAt).toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
       day: '2-digit',
       month: 'short',
       year: 'numeric',
@@ -40,8 +52,7 @@ export async function GET(
 
     const rowsHtml = order.items
       .map((it) => {
-        const factor = it.billingCycle === 'triennial' ? 36 : it.billingCycle === 'annual' ? 12 : 1;
-        const lineAmt = it.unitPrice * factor;
+        const lineAmt = it.unitPrice * cycleMonths(it.billingCycle);
         return `
           <tr>
             <td style="padding:10px 8px;border-bottom:1px solid #e5e7eb;">
@@ -76,7 +87,7 @@ export async function GET(
   <div class="box">
     <div class="header">
       <div>
-        <h1 style="margin:0;font-size:22px;">NEURAHOST CLOUD NETWORKS</h1>
+        <h1 style="margin:0;font-size:22px;">${escapeHtml(seller.companyName)}</h1>
         <div style="font-size:12px;color:#6b7280;">GST Tax Invoice / Official Receipt</div>
       </div>
       <div style="text-align:right;font-size:13px;">
@@ -89,10 +100,9 @@ export async function GET(
     <div class="grid">
       <div>
         <div style="font-size:11px;color:#6b7280;text-transform:uppercase;">Supplier</div>
-        <strong>NeuraHost Cloud Networks Ltd</strong><br />
-        NOC Unit 402, Nesco IT Park, Goregaon East<br />
-        Mumbai, Maharashtra 400063<br />
-        <strong>GSTIN: 27AABCN8940M1Z8</strong>
+        <strong>${escapeHtml(seller.companyName)}</strong><br />
+        ${seller.companyAddress ? `${escapeHtml(seller.companyAddress)}<br />` : ''}
+        ${seller.gstin ? `<strong>GSTIN: ${escapeHtml(seller.gstin)}</strong>` : ''}
       </div>
       <div>
         <div style="font-size:11px;color:#6b7280;text-transform:uppercase;">Billed To</div>
@@ -117,10 +127,10 @@ export async function GET(
     <div class="totals">
       ${order.discountAmount ? `<div><span>Coupon Discount:</span><span>-INR ${order.discountAmount.toLocaleString('en-IN')}</span></div>` : ''}
       <div><span>Taxable Subtotal:</span><span>INR ${order.subtotal.toLocaleString('en-IN')}</span></div>
-      <div><span>CGST (9%):</span><span>INR ${Math.round(order.gst18 / 2).toLocaleString('en-IN')}</span></div>
-      <div><span>SGST (9%):</span><span>INR ${Math.round(order.gst18 / 2).toLocaleString('en-IN')}</span></div>
+      ${taxHtml}
       <div class="grand"><span>Total (${escapeHtml(order.paymentMethod.toUpperCase())}):</span><span>INR ${order.grandTotal.toLocaleString('en-IN')}</span></div>
     </div>
+    ${seller.invoiceFooter ? `<p style="font-size:11px;color:#6b7280;margin-top:32px;">${escapeHtml(seller.invoiceFooter)}</p>` : ''}
   </div>
 </body>
 </html>`;
@@ -130,7 +140,7 @@ export async function GET(
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Content-Disposition': `attachment; filename="NeuraHost-Invoice-${safeFileId}.html"`,
+        'Content-Disposition': `attachment; filename="Invoice-${safeFileId}.html"`,
         'Cache-Control': 'no-store, private',
       },
     });

@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { ChevronDown, ArrowRight, ShieldCheck } from 'lucide-react';
 
 const FAQS = [
   {
     q: 'How does your free 24-hour site migration work?',
-    a: 'Free migration is exclusively included when moving your website, databases, and emails FROM any external provider TO an active NeuraHost plan. Once you join NeuraHost, submit your source host credentials and our Mumbai engineers handle the complete inbound transfer with zero downtime. (Note: We only provide migration onto NeuraHost, not to external third-party platforms.)',
+    a: 'Free migration is exclusively included when moving your website, databases, and emails FROM any external provider TO an active NeuraHost plan. Once you join NeuraHost, send the migration form and our engineers handle the complete inbound transfer with zero downtime. (Note: We only provide migration onto NeuraHost, not to external third-party platforms.)',
   },
   {
     q: 'What is your 99.99% hardware SLA guarantee?',
-    a: 'We guarantee 99.99% hardware and power availability backed by financial SLA credits. In the unlikely event of unannounced hardware downtime, service credits are automatically applied to your next monthly invoice according to our published SLA schedule.',
+    a: 'We guarantee 99.99% hardware and power availability backed by financial SLA credits. In the unlikely event of unannounced hardware downtime, open a support ticket and our team adds the service credit to your account.',
   },
   {
     q: 'How does the 18% GST Input Tax Credit (ITC) work?',
@@ -101,7 +101,7 @@ export default function FaqAndCtaBand() {
             </h2>
 
             <p className="font-body text-base sm:text-lg text-ink-muted max-w-xl mx-auto mb-8">
-              Launch high-performance NVMe cloud hosting, WordPress, or dedicated bare-metal in under 45 seconds.
+              Launch high-performance NVMe cloud hosting, WordPress, or dedicated bare-metal. Our team sets up your server after payment.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-4">

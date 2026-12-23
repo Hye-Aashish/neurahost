@@ -1,70 +1,32 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
-import { Search, BookOpen, Server, CreditCard, Shield, Terminal, ArrowRight, HelpCircle, MessageSquare, Phone } from 'lucide-react';
+import { Search, Server, CreditCard, Shield, Terminal, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 
-const CATEGORIES = [
-  {
-    icon: Server,
-    title: 'cPanel & Web Hosting',
-    count: '18 articles',
-    articles: [
-      'How to connect your custom domain to NeuraHost',
-      'Configuring free automated Let’s Encrypt SSL',
-      'Creating professional email addresses in cPanel',
-      'Uploading website files via SFTP / File Manager',
-    ],
-  },
-  {
-    icon: Terminal,
-    title: 'WordPress & Caching',
-    count: '14 articles',
-    articles: [
-      'Enabling LiteSpeed Cache and Redis object cache',
-      'Creating a 1-click staging copy for safe plugin testing',
-      'Resolving WordPress memory limit errors (wp-config.php)',
-      'Optimizing WooCommerce database tables',
-    ],
-  },
-  {
-    icon: Shield,
-    title: 'Cloud VPS & Bare Metal',
-    count: '22 articles',
-    articles: [
-      'Accessing your VPS via SSH using Ed25519 keys',
-      'Configuring UFW firewall and fail2ban protection',
-      'Setting up automated hourly snapshots',
-      'Mounting extra NVMe block storage volumes',
-    ],
-  },
-  {
-    icon: CreditCard,
-    title: 'Billing & 18% GST Invoices',
-    count: '9 articles',
-    articles: [
-      'How to download official Indian GST tax invoices',
-      'Updating your company GSTIN for tax credits',
-      'Switching between UPI, Cards, and NetBanking',
-      '30-Day Money-Back Guarantee claim process',
-    ],
-  },
-];
+import { useBranding } from '@/components/BrandingProvider';
+import { HELP_ARTICLES } from '@/lib/help-articles';
 
+const CATEGORIES = [
+  { icon: Server, title: 'cPanel & Web Hosting', articles: HELP_ARTICLES.hosting },
+  { icon: Terminal, title: 'WordPress & Caching', articles: HELP_ARTICLES.wordpress },
+  { icon: Shield, title: 'Cloud VPS & Bare Metal', articles: HELP_ARTICLES.servers },
+  { icon: CreditCard, title: 'Billing & 18% GST Invoices', articles: HELP_ARTICLES.billing },
+];
 export default function SupportPage() {
+  const { supportWhatsapp } = useBranding();
   const [searchQuery, setSearchQuery] = useState('');
+  const query = searchQuery.trim().toLowerCase();
 
   const filteredCategories = CATEGORIES.map((cat) => ({
     ...cat,
     articles: cat.articles.filter(
-      (art) =>
-        art.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        cat.title.toLowerCase().includes(searchQuery.toLowerCase())
+      (art) => `${cat.title} ${art.title} ${art.steps.join(' ')}`.toLowerCase().includes(query)
     ),
-  })).filter((cat) => cat.articles.length > 0 || !searchQuery);
+  })).filter((cat) => cat.articles.length > 0);
 
   return (
     <div className="min-h-screen bg-white text-ink">
@@ -83,7 +45,7 @@ export default function SupportPage() {
           </h1>
 
           <p className="font-body text-base sm:text-lg text-ink-muted max-w-2xl mx-auto leading-relaxed mb-8">
-            Documentation, step-by-step tutorials, and server diagnostics written by senior systems engineers. Zero bot fluff.
+            Short, step-by-step answers to common questions. If yours is missing, open a ticket.
           </p>
 
           {/* SEARCH BAR */}
@@ -114,6 +76,11 @@ export default function SupportPage() {
       <section className="py-20 px-4 sm:px-6 lg:px-8 border-b border-hairline bg-neutral-surface">
         <div className="max-w-site mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {filteredCategories.length === 0 && (
+              <p className="text-sm text-ink-muted">
+                Nothing found for &ldquo;{searchQuery}&rdquo;. <Link href="/contact" className="text-crimson hover:underline">Ask us</Link>.
+              </p>
+            )}
             {filteredCategories.map((cat, i) => {
               const Icon = cat.icon;
               return (
@@ -128,7 +95,7 @@ export default function SupportPage() {
                           {cat.title}
                         </h2>
                         <span className="text-xs font-mono text-ink-muted">
-                          {cat.count}
+                          {cat.articles.length} {cat.articles.length === 1 ? 'article' : 'articles'}
                         </span>
                       </div>
                     </div>
@@ -137,15 +104,12 @@ export default function SupportPage() {
                   <ul className="space-y-3">
                     {cat.articles.map((art, artIdx) => (
                       <li key={artIdx}>
-                        <Link
-                          href="/contact"
-                          className="flex items-center justify-between p-2.5 rounded-md hover:bg-neutral-surface transition-colors text-xs sm:text-sm text-ink group"
-                        >
-                          <span className="group-hover:text-crimson transition-colors">
-                            {art}
-                          </span>
-                          <ArrowRight className="w-3.5 h-3.5 text-ink-muted group-hover:text-crimson group-hover:translate-x-0.5 transition-all shrink-0 ml-2" />
-                        </Link>
+                        <details className="group rounded-md hover:bg-neutral-surface open:bg-neutral-surface">
+                          <summary className="p-2.5 cursor-pointer text-sm text-ink group-hover:text-crimson">{art.title}</summary>
+                          <ol className="list-decimal pl-9 pr-3 pb-3 space-y-1.5 text-sm text-ink-muted">
+                            {art.steps.map((step) => <li key={step} className="break-words">{step}</li>)}
+                          </ol>
+                        </details>
                       </li>
                     ))}
                   </ul>
@@ -164,19 +128,19 @@ export default function SupportPage() {
               Need immediate technical help from a live engineer?
             </h3>
             <p className="font-body text-sm text-ink-muted">
-              Our 24/7 Mumbai NOC shift lead responds on WhatsApp in under 11 minutes.
+              Open a ticket and our team replies there.
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
-            <a
-              href="https://wa.me/919876543210"
+            {supportWhatsapp && <a
+              href={`https://wa.me/${supportWhatsapp}`}
               target="_blank"
               rel="noreferrer"
               className="btn-primary"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>WhatsApp Desk</span>
-            </a>
+              <span>WhatsApp</span>
+            </a>}
             <Link href="/contact" className="btn-secondary">
               <span>Open Ticket</span>
             </Link>

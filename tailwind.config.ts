@@ -9,8 +9,9 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Overridden at runtime by the white-label settings (BrandingProvider).
         ink: {
-          DEFAULT: "#14110F",
+          DEFAULT: "rgb(var(--ink-rgb) / <alpha-value>)",
           muted: "#5B5F66",
           subtle: "#8C9199",
         },
@@ -19,10 +20,10 @@ const config: Config = {
           dark: "#D1D5DB",
         },
         crimson: {
-          DEFAULT: "#B21236",
-          hover: "#8E0E2B",
-          deep: "#8E0E2B",
-          tint: "#FCEEF1",
+          DEFAULT: "rgb(var(--crimson-rgb) / <alpha-value>)",
+          hover: "rgb(var(--crimson-hover-rgb) / <alpha-value>)",
+          deep: "rgb(var(--crimson-hover-rgb) / <alpha-value>)",
+          tint: "rgb(var(--crimson-tint-rgb) / <alpha-value>)",
         },
         neutral: {
           surface: "#F6F7F8",

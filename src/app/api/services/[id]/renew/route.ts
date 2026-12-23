@@ -1,21 +1,11 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { requireSession } from '@/lib/auth';
+import { requireSession, isPlainString } from '@/lib/auth';
+import { PAYMENT_METHODS, PaymentError, startPayment } from '@/lib/payments';
 
-const ALLOWED_DURATIONS = [1, 3, 6, 12] as const;
+const DISCOUNT_BY_MONTHS: Record<number, number> = { 1: 1, 3: 0.95, 6: 0.9, 12: 0.85 };
 
-function calculateRenewalSubtotal(monthlyCost: number, months: number): number {
-  if (months === 1) return monthlyCost;
-  if (months === 3) return Math.round(monthlyCost * 3 * 0.95);
-  if (months === 6) return Math.round(monthlyCost * 6 * 0.9);
-  if (months === 12) return Math.round(monthlyCost * 12 * 0.85);
-  return monthlyCost * months;
-}
-
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function POST(request: Request, { params }: { params: { id: string } }) {
   try {
     const auth = await requireSession(request);
     if (auth.errorResponse) return auth.errorResponse;
@@ -25,14 +15,10 @@ export async function POST(
     if (!service) {
       return NextResponse.json({ error: 'Service not found' }, { status: 404 });
     }
-
-    if (session.role !== 'admin' && service.userId !== session.id) {
-      return NextResponse.json(
-        { error: 'Forbidden: You can only renew your own purchased services' },
-        { status: 403 }
-      );
+    // Staff extend services through PATCH /api/services/[id]; this route always charges the owner.
+    if (service.userId !== session.id) {
+      return NextResponse.json({ error: 'Forbidden: You can only renew your own purchased services' }, { status: 403 });
     }
-
     if (service.status === 'cancelled') {
       return NextResponse.json(
         { error: 'This service has been cancelled and cannot be renewed. Please contact support or place a new order.' },
@@ -42,185 +28,67 @@ export async function POST(
 
     const body = await request.json();
     const months = Number(body.months);
-    const paymentMethod = body.paymentMethod || 'wallet';
-    const paymentStatus = body.paymentStatus || 'paid';
-    const idempotencyKey = typeof body.idempotencyKey === 'string' ? body.idempotencyKey.trim() : undefined;
-
-    if (!ALLOWED_DURATIONS.includes(months as any)) {
+    const method = body.paymentMethod || 'wallet';
+    const discount = DISCOUNT_BY_MONTHS[months];
+    if (!discount) {
       return NextResponse.json(
         { error: 'Invalid renewal period. Allowed durations are 1, 3, 6, or 12 months.' },
         { status: 400 }
       );
     }
-
-    if (!['wallet', 'upi', 'card', 'netbanking'].includes(paymentMethod)) {
+    if (!PAYMENT_METHODS.includes(method)) {
       return NextResponse.json({ error: 'Invalid payment method' }, { status: 400 });
     }
-
-    if (idempotencyKey) {
-      const existingOrder = await db.getOrderByIdempotencyKey(service.userId, idempotencyKey);
-      if (existingOrder) {
-        const freshService = await db.getServiceById(service.id);
-        return NextResponse.json({
-          success: existingOrder.paymentStatus === 'paid',
-          duplicate: true,
-          order: existingOrder,
-          service: freshService,
-          renewalDate: freshService?.renewalDate,
-        });
-      }
-    }
-
-    // Server-side price calculation (never trusts client amounts)
-    const monthlyRate = Math.max(1, Number(service.monthlyCost) || 399);
-    const renewalSubtotal = calculateRenewalSubtotal(monthlyRate, months);
-    const gst18 = Math.round(renewalSubtotal * 0.18);
-    const grandTotal = renewalSubtotal + gst18;
-
-    const owner = await db.getUserById(service.userId);
-    if (!owner) {
-      return NextResponse.json({ error: 'Service owner account not found' }, { status: 404 });
-    }
-
-    if (paymentStatus === 'failed') {
-      const failedOrder = await db.createOrder({
-        userId: owner.id,
-        userName: owner.name,
-        userEmail: owner.email,
-        company: owner.company,
-        gstin: owner.gstin,
-        items: [
-          {
-            id: `item_ren_fail_${Date.now()}`,
-            planId: `renew-${months}m`,
-            planName: `${service.planName} (${months}M Renewal)`,
-            billingCycle: months === 12 ? 'annual' : 'monthly',
-            unitPrice: renewalSubtotal,
-            domain: service.domain,
-          },
-        ],
-        paymentMethod,
-        paymentStatus: 'failed',
-        idempotencyKey,
-        renewalServiceId: service.id,
-        durationMonths: months,
-        skipProvision: true,
-      });
-
+    const monthlyRate = Number(service.monthlyCost);
+    if (!Number.isFinite(monthlyRate) || monthlyRate <= 0) {
       return NextResponse.json(
-        {
-          success: false,
-          error: 'Renewal payment failed. Service expiry date was not modified.',
-          order: failedOrder,
-        },
-        { status: 402 }
+        { error: 'This service has no renewal price set. Please contact support.' },
+        { status: 400 }
       );
     }
 
-    let updatedWalletBalance = owner.walletBalance ?? 0;
+    // Prices come from the stored service, never from the client.
+    const subtotal = Math.round(monthlyRate * months * discount);
+    const gst18 = Math.round(subtotal * 0.18);
+    const grandTotal = subtotal + gst18;
 
-    if (paymentMethod === 'wallet') {
-      if (updatedWalletBalance < grandTotal) {
-        return NextResponse.json(
-          {
-            error: `Insufficient wallet balance (₹${updatedWalletBalance.toLocaleString('en-IN')}). Renewal total including 18% GST is ₹${grandTotal.toLocaleString('en-IN')}.`,
-          },
-          { status: 400 }
-        );
-      }
-
-      updatedWalletBalance -= grandTotal;
-      await db.updateUser(owner.id, { walletBalance: updatedWalletBalance });
-      await db.addWalletTransaction({
-        userId: owner.id,
-        type: 'debit',
-        amountINR: grandTotal,
-        description: `Service Renewal (${months}M): ${service.domain} (${service.planName})`,
-        paymentMethod: 'wallet',
-        status: 'completed',
-        referenceId: service.id,
-        idempotencyKey,
-      });
-    } else {
-      await db.addWalletTransaction({
-        userId: owner.id,
-        type: 'debit',
-        amountINR: grandTotal,
-        description: `Direct Gateway Renewal (${months}M via ${paymentMethod.toUpperCase()}): ${service.domain}`,
-        paymentMethod,
-        status: 'completed',
-        referenceId: service.id,
-        idempotencyKey,
-      });
+    const result = await startPayment({
+      userId: session.id,
+      purpose: 'renewal',
+      method,
+      amountINR: grandTotal,
+      payload: { serviceId: service.id, months, subtotal },
+      idempotencyKey: isPlainString(body.idempotencyKey, 120) ? body.idempotencyKey.trim() : undefined,
+    });
+    if ('checkout' in result) {
+      return NextResponse.json({ success: true, requiresPayment: true, checkout: result.checkout });
     }
-
-    // Calculate new renewal date cleanly from max(today, existing renewalDate)
-    const parsedExisting = service.renewalDate ? new Date(service.renewalDate).getTime() : 0;
-    const baseTime = !isNaN(parsedExisting) && parsedExisting > Date.now() ? parsedExisting : Date.now();
-    const nextDate = new Date(baseTime);
-    nextDate.setMonth(nextDate.getMonth() + months);
-    const newRenewalDate = nextDate.toISOString().split('T')[0];
-
-    const updatedService = await db.updateService(service.id, {
-      renewalDate: newRenewalDate,
-      status: 'running',
-      suspensionReason: '',
-      suspendedAt: '',
-    });
-
-    const renewalOrder = await db.createOrder({
-      userId: owner.id,
-      userName: owner.name,
-      userEmail: owner.email,
-      company: owner.company,
-      gstin: owner.gstin,
-      items: [
-        {
-          id: `item_ren_${Date.now()}`,
-          planId: `renew-${months}m`,
-          planName: `${service.planName} (${months} Month Renewal)`,
-          billingCycle: 'monthly',
-          unitPrice: renewalSubtotal,
-          domain: service.domain,
-        },
-      ],
-      paymentMethod,
-      paymentStatus: 'paid',
-      idempotencyKey,
-      renewalServiceId: service.id,
-      durationMonths: months,
-      skipProvision: true,
-    });
-
-    await db.addLog({
-      type: 'order',
-      action: 'Service Renewed',
-      detail: `Renewed ${service.domain} for ${months} month(s) until ${newRenewalDate} (₹${grandTotal.toLocaleString('en-IN')} incl. GST).`,
-      actor: session.name,
-    });
-
     return NextResponse.json({
       success: true,
-      message: `Service renewed until ${newRenewalDate}`,
-      renewalDate: newRenewalDate,
-      subtotal: renewalSubtotal,
+      message: `Service renewed until ${result.settled.renewalDate}`,
+      ...result.settled,
+      newWalletBalance: result.settled.walletBalance,
+      subtotal,
       gst18,
       grandTotal,
-      newWalletBalance: updatedWalletBalance,
-      order: renewalOrder,
-      service: updatedService
-        ? {
-            id: updatedService.id,
-            domain: updatedService.domain,
-            planName: updatedService.planName,
-            status: updatedService.status,
-            renewalDate: updatedService.renewalDate,
-            monthlyCost: updatedService.monthlyCost,
-          }
-        : null,
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof PaymentError) return NextResponse.json({ error: err.message }, { status: err.status });
+    console.error('Renewal error:', err);
     return NextResponse.json({ error: 'Failed to process service renewal' }, { status: 500 });
   }
 }
 
+/** Lets the owner turn monthly renewal from the wallet on or off. */
+export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+  const auth = await requireSession(request);
+  if (auth.errorResponse) return auth.errorResponse;
+  const service = await db.getServiceById(params.id);
+  if (!service || service.userId !== auth.session.id) {
+    return NextResponse.json({ error: 'Service not found' }, { status: 404 });
+  }
+  const { autoRenew } = await request.json().catch(() => ({}));
+  if (typeof autoRenew !== 'boolean') return NextResponse.json({ error: 'autoRenew must be true or false' }, { status: 400 });
+  await db.updateService(service.id, { autoRenew, autoRenewNotice: undefined });
+  return NextResponse.json({ success: true, autoRenew });
+}

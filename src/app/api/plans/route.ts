@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { db } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { defined, money, requiredText, slugify, text } from '@/lib/api-schemas';
+import { adminRoute, ApiError, notFound, parse } from '@/lib/nexdeploy/admin-route';
 
 export async function GET() {
   try {
@@ -11,136 +13,55 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
+const features = z.array(text(300)).max(50).transform((list) => list.filter(Boolean));
+const planFields = {
+  name: requiredText(200),
+  category: requiredText(80),
+  serviceType: z.enum(['hosting', 'other_service', 'addon', 'license', 'domain', 'security']),
+  billingInterval: z.enum(['monthly', 'annual', 'one-time']),
+  priceMonthly: money,
+  priceAnnualMonthly: money,
+  cores: text(120),
+  ram: text(120),
+  storage: text(120),
+  bandwidth: text(120),
+  features,
+  suitableFor: text(300),
+  badge: text(60),
+  isActive: z.boolean(),
+  order: z.coerce.number().int().min(0),
+};
+const createSchema = z.object({
+  ...planFields,
+  category: planFields.category.default('shared'),
+  serviceType: planFields.serviceType.default('hosting'),
+  billingInterval: planFields.billingInterval.default('monthly'),
+  cores: planFields.cores.default(''),
+  ram: planFields.ram.default(''),
+  storage: planFields.storage.default(''),
+  bandwidth: planFields.bandwidth.default(''),
+  features: features.default([]),
+  suitableFor: planFields.suitableFor.default(''),
+  badge: planFields.badge.default(''),
+  isActive: planFields.isActive.default(true),
+  order: planFields.order.optional(),
+});
 
-    const body = await request.json();
-    const {
-      name,
-      category = 'shared',
-      priceMonthly,
-      priceAnnualMonthly,
-      serviceType = 'hosting',
-      billingInterval = 'monthly',
-      cores = '1 vCPU',
-      ram = '4 GB DDR5',
-      storage = '50 GB NVMe',
-      bandwidth = '1 Gbps Dedicated',
-      features = [],
-      suitableFor = 'Production businesses & developers',
-      badge = 'New Service',
-      isActive = true,
-    } = body;
+export const POST = adminRoute('billing', async ({ body }) => {
+  const input = parse(createSchema, body);
+  const id = `${slugify(input.name) || 'plan'}-${Date.now().toString(36).slice(-5)}`;
+  return { message: 'New service created and published to catalog', plan: await db.createPlan({ ...input, id }) };
+});
 
-    if (!name || priceMonthly === undefined || priceAnnualMonthly === undefined) {
-      return NextResponse.json(
-        { error: 'Name, monthly price, and annual rate are required' },
-        { status: 400 }
-      );
-    }
+export const PATCH = adminRoute('billing', async ({ body }) => {
+  const updates = defined(parse(z.object(planFields).partial(), body));
+  if (Object.keys(updates).length === 0) throw new ApiError('Nothing to change');
+  const plan = await db.updatePlan(String(body.id || ''), updates);
+  if (!plan) throw notFound('Plan');
+  return { plan };
+});
 
-    const id = name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-
-    const newPlan = await db.createPlan({
-      id: `${id}-${Date.now().toString().slice(-4)}`,
-      name,
-      category,
-      serviceType,
-      billingInterval,
-      priceMonthly: Number(priceMonthly),
-      priceAnnualMonthly: Number(priceAnnualMonthly),
-      cores,
-      ram,
-      storage,
-      bandwidth,
-      features: Array.isArray(features) ? features : [features],
-      suitableFor,
-      badge,
-      isActive: Boolean(isActive),
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: 'New service created and published to catalog',
-      plan: newPlan,
-    });
-  } catch {
-    return NextResponse.json({ error: 'Failed to create plan' }, { status: 500 });
-  }
-}
-
-export async function PATCH(request: Request) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
-
-    const body = await request.json();
-    const { id, ...updates } = body;
-
-    if (!id) {
-      return NextResponse.json({ error: 'Plan id is required' }, { status: 400 });
-    }
-
-    const safeUpdates: Record<string, unknown> = {};
-    if (typeof updates.name === 'string' && updates.name.trim()) safeUpdates.name = updates.name.trim();
-    if (typeof updates.category === 'string' && updates.category.trim()) safeUpdates.category = updates.category.trim();
-    if (['hosting', 'other_service', 'addon', 'license', 'domain', 'security'].includes(updates.serviceType)) {
-      safeUpdates.serviceType = updates.serviceType;
-    }
-    if (['monthly', 'annual', 'one-time'].includes(updates.billingInterval)) {
-      safeUpdates.billingInterval = updates.billingInterval;
-    }
-    if (updates.priceMonthly !== undefined) safeUpdates.priceMonthly = Math.max(0, Number(updates.priceMonthly) || 0);
-    if (updates.priceAnnualMonthly !== undefined) safeUpdates.priceAnnualMonthly = Math.max(0, Number(updates.priceAnnualMonthly) || 0);
-    if (typeof updates.cores === 'string') safeUpdates.cores = updates.cores.trim();
-    if (typeof updates.ram === 'string') safeUpdates.ram = updates.ram.trim();
-    if (typeof updates.storage === 'string') safeUpdates.storage = updates.storage.trim();
-    if (typeof updates.bandwidth === 'string') safeUpdates.bandwidth = updates.bandwidth.trim();
-    if (typeof updates.suitableFor === 'string') safeUpdates.suitableFor = updates.suitableFor.trim();
-    if (typeof updates.badge === 'string') safeUpdates.badge = updates.badge.trim();
-    if (typeof updates.isActive === 'boolean') safeUpdates.isActive = updates.isActive;
-    if (updates.order !== undefined) safeUpdates.order = Number(updates.order) || 0;
-    if (Array.isArray(updates.features)) {
-      safeUpdates.features = updates.features
-        .map((f: unknown) => (typeof f === 'string' ? f.trim() : ''))
-        .filter((f: string) => f.length > 0);
-    }
-
-    const updated = await db.updatePlan(id, safeUpdates);
-    if (!updated) {
-      return NextResponse.json({ error: 'Plan not found' }, { status: 404 });
-    }
-
-    return NextResponse.json({ success: true, plan: updated });
-  } catch {
-    return NextResponse.json({ error: 'Failed to update plan' }, { status: 500 });
-  }
-}
-
-export async function DELETE(request: Request) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
-
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-
-    if (!id) {
-      return NextResponse.json({ error: 'Plan id is required' }, { status: 400 });
-    }
-
-    const success = await db.deletePlan(id);
-    if (!success) {
-      return NextResponse.json({ error: 'Plan not found' }, { status: 404 });
-    }
-
-    return NextResponse.json({ success: true, message: 'Plan removed from catalog' });
-  } catch {
-    return NextResponse.json({ error: 'Failed to delete plan' }, { status: 500 });
-  }
-}
+export const DELETE = adminRoute('billing', async ({ query }) => {
+  if (!(await db.deletePlan(query.get('id') || ''))) throw notFound('Plan');
+  return { message: 'Plan removed from catalog' };
+});

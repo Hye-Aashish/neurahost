@@ -13,7 +13,8 @@ import {
   X,
   AlertCircle,
 } from 'lucide-react';
-import { ServiceNode } from '@/lib/db';
+import type { ServiceNode } from '@/lib/db';
+import { newPaymentKey, usePayment } from '@/components/usePayment';
 
 const DURATION_OPTIONS = [
   { months: 1, label: '1 Month', badge: 'Standard' },
@@ -33,6 +34,8 @@ export default function CustomerRenewalsPage() {
   const [paymentMethod, setPaymentMethod] = useState<'wallet' | 'upi' | 'card' | 'netbanking'>('wallet');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [paymentKey, setPaymentKey] = useState('');
+  const { pay, paymentDialog } = usePayment();
 
   const fetchData = async () => {
     try {
@@ -66,6 +69,7 @@ export default function CustomerRenewalsPage() {
 
   const handleOpenRenew = (srv: ServiceNode) => {
     setRenewingService(srv);
+    setPaymentKey(newPaymentKey());
     setMonths(1);
     setPaymentMethod('wallet');
     setErrorMsg(null);
@@ -78,32 +82,34 @@ export default function CustomerRenewalsPage() {
     setErrorMsg(null);
 
     try {
-      const idempotencyKey = `renew_${renewingService.id}_${months}_${Date.now()}`;
-      const res = await fetch(`/api/services/${renewingService.id}/renew`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          months,
-          paymentMethod,
-          idempotencyKey,
-        }),
+      const data = await pay(`/api/services/${renewingService.id}/renew`, {
+        months,
+        paymentMethod,
+        idempotencyKey: `${paymentKey}:${months}:${paymentMethod}`,
       });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        if (typeof data.newWalletBalance === 'number') {
-          setWalletBalance(data.newWalletBalance);
-        }
-        await fetchData();
-        setRenewingService(null);
-        showNotice(`Service ${renewingService.domain} renewed until ${data.renewalDate}!`);
-      } else {
-        setErrorMsg(data.error || 'Renewal could not be completed.');
-      }
-    } catch {
-      setErrorMsg('Network error processing renewal.');
+      await fetchData();
+      setRenewingService(null);
+      showNotice(`Service ${renewingService.domain} renewed until ${data.renewalDate}!`);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Renewal could not be completed.');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleAutoRenew = async (srv: ServiceNode, autoRenew: boolean) => {
+    const res = await fetch(`/api/services/${srv.id}/renew`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ autoRenew }),
+    }).catch(() => null);
+    if (!res?.ok) return showNotice('Auto-renew could not be changed.');
+    setServices((list) => list.map((s) => (s.id === srv.id ? { ...s, autoRenew } : s)));
+    showNotice(
+      autoRenew
+        ? `${srv.domain} will be renewed for one month from your wallet a day before it expires.`
+        : `Auto-renew is off for ${srv.domain}.`
+    );
   };
 
   const daysUntilExpiry = (dateStr?: string) => {
@@ -114,6 +120,7 @@ export default function CustomerRenewalsPage() {
 
   return (
     <div className="space-y-6 max-w-6xl">
+      {paymentDialog}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-ink text-white font-mono text-xs px-4 py-3 rounded-xl shadow-lg border border-hairline flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -214,7 +221,13 @@ export default function CustomerRenewalsPage() {
                         </span>
                       </td>
                       <td className="py-4 px-5 font-bold text-ink">
-                        ₹{(srv.monthlyCost || 399).toLocaleString('en-IN')}/mo
+                        ₹{(srv.monthlyCost || 0).toLocaleString('en-IN')}/mo
+                        {srv.status !== 'cancelled' && srv.monthlyCost > 0 && (
+                          <label className="mt-1 flex items-center gap-1.5 text-[11px] font-normal text-ink-muted cursor-pointer">
+                            <input type="checkbox" checked={Boolean(srv.autoRenew)} onChange={(e) => handleAutoRenew(srv, e.target.checked)} />
+                            Auto-renew from wallet
+                          </label>
+                        )}
                       </td>
                       <td className="py-4 px-5 text-right">
                         {srv.status === 'cancelled' ? (
@@ -277,7 +290,7 @@ export default function CustomerRenewalsPage() {
               <div className="font-semibold text-ink">Select Extension Period:</div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {DURATION_OPTIONS.map((opt) => {
-                  const sub = calcSubtotal(renewingService.monthlyCost || 399, opt.months);
+                  const sub = calcSubtotal(renewingService.monthlyCost || 0, opt.months);
                   const selected = months === opt.months;
                   return (
                     <button
@@ -332,7 +345,7 @@ export default function CustomerRenewalsPage() {
             </div>
 
             {(() => {
-              const subtotal = calcSubtotal(renewingService.monthlyCost || 399, months);
+              const subtotal = calcSubtotal(renewingService.monthlyCost || 0, months);
               const gst18 = Math.round(subtotal * 0.18);
               const grandTotal = subtotal + gst18;
               return (

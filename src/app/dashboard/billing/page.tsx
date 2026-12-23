@@ -3,9 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  CreditCard,
-  FileText,
-  Download,
+  CreditCard, Download,
   CheckCircle2,
   ShieldCheck,
   X,
@@ -14,9 +12,10 @@ import {
   Building2,
   ArrowUpRight,
   ArrowDownLeft,
-  AlertCircle,
+  AlertCircle
 } from 'lucide-react';
-import { Order, WalletTransaction } from '@/lib/db';
+import type { Order, WalletTransaction } from '@/lib/db';
+import { newPaymentKey, usePayment } from '@/components/usePayment';
 
 export default function BillingDashboardPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -41,6 +40,8 @@ export default function BillingDashboardPage() {
   const [fundMethod, setFundMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
   const [fundProcessing, setFundProcessing] = useState(false);
   const [fundError, setFundError] = useState<string | null>(null);
+  const [fundKey, setFundKey] = useState('');
+  const { pay, paymentDialog } = usePayment();
 
   const fetchData = async () => {
     try {
@@ -78,6 +79,12 @@ export default function BillingDashboardPage() {
     setTimeout(() => setToastMsg(null), 4000);
   };
 
+  const openAddFunds = () => {
+    setFundError(null);
+    setFundKey(newPaymentKey());
+    setShowAddFunds(true);
+  };
+
   const handleAddFunds = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fundAmount || fundAmount < 100) {
@@ -89,26 +96,21 @@ export default function BillingDashboardPage() {
     setFundError(null);
 
     try {
-      const res = await fetch('/api/wallet', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const data = await pay(
+        '/api/wallet',
+        {
           amountINR: Number(fundAmount),
           paymentMethod: fundMethod,
-          idempotencyKey: `topup_${Date.now()}_${fundAmount}`,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setWalletBalance(data.walletBalance ?? walletBalance + Number(fundAmount));
-        await fetchData();
-        setShowAddFunds(false);
-        showNotification(`₹${Number(fundAmount).toLocaleString('en-IN')} credited to your Wallet!`);
-      } else {
-        setFundError(data.error || 'Failed to add funds.');
-      }
-    } catch {
-      setFundError('Network error processing wallet top-up.');
+          idempotencyKey: `${fundKey}:${fundAmount}:${fundMethod}`,
+        },
+        { name: user.name, email: user.email }
+      );
+      setWalletBalance(data.walletBalance);
+      await fetchData();
+      setShowAddFunds(false);
+      showNotification(`₹${Number(fundAmount).toLocaleString('en-IN')} credited to your Wallet!`);
+    } catch (err) {
+      setFundError(err instanceof Error ? err.message : 'Wallet top-up failed.');
     } finally {
       setFundProcessing(false);
     }
@@ -116,6 +118,7 @@ export default function BillingDashboardPage() {
 
   return (
     <div className="space-y-6 max-w-6xl">
+      {paymentDialog}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-ink text-white font-mono text-xs px-4 py-3 rounded-xl shadow-lg border border-hairline flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -150,10 +153,7 @@ export default function BillingDashboardPage() {
 
           <button
             type="button"
-            onClick={() => {
-              setFundError(null);
-              setShowAddFunds(true);
-            }}
+            onClick={openAddFunds}
             className="btn-primary text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-sm"
           >
             <Wallet className="w-4 h-4" />
@@ -176,7 +176,7 @@ export default function BillingDashboardPage() {
             <span className="text-[10px] text-ink-muted">Available for renewals &amp; orders</span>
             <button
               type="button"
-              onClick={() => setShowAddFunds(true)}
+              onClick={openAddFunds}
               className="text-xs font-bold text-crimson hover:underline"
             >
               + Top-up
@@ -436,7 +436,7 @@ export default function BillingDashboardPage() {
                 disabled={fundProcessing}
                 className="btn-primary text-xs py-2 px-5"
               >
-                {fundProcessing ? 'Crediting...' : `Add ₹${fundAmount.toLocaleString('en-IN')}`}
+                {fundProcessing ? 'Processing...' : `Add ₹${fundAmount.toLocaleString('en-IN')}`}
               </button>
             </div>
           </form>

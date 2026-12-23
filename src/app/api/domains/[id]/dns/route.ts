@@ -1,62 +1,29 @@
-import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { db } from '@/lib/db';
-import { requireAdmin } from '@/lib/auth';
+import { requiredText } from '@/lib/api-schemas';
+import { adminRoute, notFound, parse } from '@/lib/nexdeploy/admin-route';
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
+type Params = { id: string };
 
-    const body = await request.json();
-    const { type, name, value, ttl = 3600, priority } = body;
+const schema = z.object({
+  type: z.enum(['A', 'AAAA', 'CNAME', 'MX', 'TXT', 'NS', 'SRV']),
+  name: requiredText(255),
+  value: requiredText(4096),
+  ttl: z.coerce.number().int().min(60).max(86400).default(3600),
+  priority: z.preprocess((v) => (v === '' || v === null ? undefined : v), z.coerce.number().int().min(0).max(65535).optional()),
+});
 
-    if (!type || !name || !value) {
-      return NextResponse.json({ error: 'Type, Name and Value are required' }, { status: 400 });
-    }
+/** A note of the records at the DNS provider. Live records are edited through Cloudflare. */
+export const POST = adminRoute<Params>('server', async ({ body }, { id }) => {
+  const { priority, ...record } = parse(schema, body);
+  const domain = await db.addDnsRecord(id, record.type === 'MX' ? { ...record, priority: priority ?? 10 } : record);
+  if (!domain) throw notFound('Domain');
+  return { domain };
+});
 
-    const updated = await db.addDnsRecord(params.id, {
-      type,
-      name,
-      value,
-      ttl: Number(ttl) || 3600,
-      priority: priority ? Number(priority) : undefined,
-    });
-
-    if (!updated) {
-      return NextResponse.json({ error: 'Domain not found' }, { status: 404 });
-    }
-
-    return NextResponse.json({ success: true, domain: updated });
-  } catch {
-    return NextResponse.json({ error: 'Failed to add DNS record' }, { status: 500 });
-  }
-}
-
-export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
-
-    const { searchParams } = new URL(request.url);
-    const recordId = searchParams.get('recordId');
-
-    if (!recordId) {
-      return NextResponse.json({ error: 'recordId query param required' }, { status: 400 });
-    }
-
-    const updated = await db.deleteDnsRecord(params.id, recordId);
-    if (!updated) {
-      return NextResponse.json({ error: 'Domain not found or record missing' }, { status: 404 });
-    }
-
-    return NextResponse.json({ success: true, domain: updated });
-  } catch {
-    return NextResponse.json({ error: 'Failed to delete DNS record' }, { status: 500 });
-  }
-}
+export const DELETE = adminRoute<Params>('server', async ({ query }, { id }) => {
+  const recordId = query.get('recordId') || '';
+  const before = (await db.getDomains()).find((d) => d.id === id);
+  if (!before?.dnsRecords?.some((r) => r.id === recordId)) throw notFound('DNS record');
+  return { domain: await db.deleteDnsRecord(id, recordId) };
+});

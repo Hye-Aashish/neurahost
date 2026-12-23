@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db, Ticket } from '@/lib/db';
 import { requireSession, requireAdmin, isPlainString } from '@/lib/auth';
+import { sendEmail } from '@/lib/email';
 
 export async function GET(
   request: Request,
@@ -67,7 +68,16 @@ export async function POST(
       return NextResponse.json({ error: 'Ticket not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, ticket: updated });
+    // Visitors who wrote through the website have no portal account, so email is their only way to see the reply.
+    const emailed =
+      sender === 'admin' &&
+      (await sendEmail({
+        to: updated.userEmail,
+        subject: `Re: ${updated.subject} (${updated.id})`,
+        text: `Hello ${updated.userName},\n\n${message.trim()}\n\nTicket ${updated.id}`,
+      }));
+
+    return NextResponse.json({ success: true, ticket: updated, emailed, needsEmail: updated.userId === 'guest' || updated.userId.startsWith('lead_') });
   } catch {
     return NextResponse.json({ error: 'Failed to add reply' }, { status: 500 });
   }
@@ -110,7 +120,7 @@ export async function DELETE(
     const auth = await requireAdmin(request);
     if (auth.errorResponse) return auth.errorResponse;
 
-    await db.deleteTicket(params.id);
+    if (!(await db.deleteTicket(params.id))) return NextResponse.json({ error: 'Ticket not found' }, { status: 404 });
     return NextResponse.json({ success: true, message: 'Ticket deleted successfully' });
   } catch {
     return NextResponse.json({ error: 'Failed to delete ticket' }, { status: 500 });

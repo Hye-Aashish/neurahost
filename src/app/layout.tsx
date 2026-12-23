@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
+import StoreHydrator from "@/components/StoreHydrator";
+import BrandingProvider from "@/components/BrandingProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,9 +41,10 @@ export default function RootLayout({
       className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="bg-white text-ink font-body selection:bg-crimson selection:text-white min-h-screen antialiased pb-16 lg:pb-0">
-        <SmoothScroll>
-          {children}
-        </SmoothScroll>
+        <StoreHydrator />
+        <BrandingProvider>
+          <SmoothScroll>{children}</SmoothScroll>
+        </BrandingProvider>
       </body>
     </html>
   );

@@ -1,164 +1,83 @@
 import { NextResponse } from 'next/server';
-import { db, ServiceNode } from '@/lib/db';
-import { requireSession, requireAdmin } from '@/lib/auth';
-
-function sanitizeServiceForList(s: ServiceNode) {
-  const {
-    rootPassword,
-    controlPanelUrl,
-    controlPanelUser,
-    controlPanelPassword,
-    hasBackupAddon,
-    backupDetails,
-    ...safe
-  } = s;
-  return {
-    ...safe,
-    hasCredentials: Boolean(s.ip && s.rootPassword),
-  };
-}
+import { z } from 'zod';
+import { addMonths, db, toDateOnly } from '@/lib/db';
+import { requireSession } from '@/lib/auth';
+import { money, months, requiredText, serviceAccessFields, text } from '@/lib/api-schemas';
+import { adminRoute, ApiError, notFound, parse } from '@/lib/nexdeploy/admin-route';
+import { createManualService } from '@/lib/service-lifecycle';
+import { toAdminService, toCustomerService } from '@/lib/service-view';
 
 export async function GET(request: Request) {
   try {
     const auth = await requireSession(request);
     if (auth.errorResponse) return auth.errorResponse;
     const { session } = auth;
-
-    let services = await db.getServices();
+    const all = await db.getServices();
 
     if (session.role === 'admin') {
-      const { searchParams } = new URL(request.url);
-      const userId = searchParams.get('userId');
-      if (userId) {
-        services = services.filter((s) => s.userId === userId);
-      }
-      // Admin list still redacts raw encrypted password strings; use dedicated credentials endpoint when viewing
-      const adminSafe = services.map((s) => {
-        const { rootPassword, controlPanelPassword, ...rest } = s;
-        return {
-          ...rest,
-          hasCredentials: Boolean(s.ip && s.rootPassword),
-        };
-      });
-      return NextResponse.json({ success: true, count: adminSafe.length, services: adminSafe });
+      const userId = new URL(request.url).searchParams.get('userId');
+      const services = all.filter((s) => !userId || s.userId === userId).map(toAdminService);
+      return NextResponse.json({ success: true, count: services.length, services });
     }
-
-    // Strict IDOR protection: clients ONLY see services owned by session.id
-    const clientServices = services
-      .filter((s) => s.userId === session.id)
-      .map(sanitizeServiceForList);
-
-    return NextResponse.json({
-      success: true,
-      count: clientServices.length,
-      services: clientServices,
-    });
+    // Customers only ever see their own services.
+    const services = all.filter((s) => s.userId === session.id).map(toCustomerService);
+    return NextResponse.json({ success: true, count: services.length, services });
   } catch {
     return NextResponse.json({ error: 'Failed to fetch services' }, { status: 500 });
   }
 }
 
-export async function POST(request: Request) {
-  try {
-    const auth = await requireAdmin(request);
-    if (auth.errorResponse) return auth.errorResponse;
-    const { session } = auth;
+const createSchema = z.object({
+  ...serviceAccessFields,
+  userId: requiredText(80),
+  planName: text(200).optional(),
+  domain: requiredText(253),
+  monthlyCost: money,
+  durationMonths: months.default(1),
+  vendorAssetId: text(80).optional(),
+});
 
-    const body = await request.json();
-    const {
-      userId,
-      userName,
-      planName,
-      domain,
-      ip,
-      node = 'Mumbai BOM-1',
-      monthlyCost = 399,
-      vendorAssetId,
-      durationMonths = 1,
-      rootUser = 'root',
-      rootPassword,
-      sshPort = 22,
-      loginInstructions,
-      hasBackupAddon = false,
-      backupDetails,
-    } = body;
+export const POST = adminRoute('server', async ({ body, session }) => {
+  const input = parse(createSchema, body);
+  const { userId, vendorAssetId, durationMonths, planName, ...rest } = input;
+  const user = await db.getUserById(userId);
+  if (!user) throw notFound('Customer');
+  const asset = vendorAssetId ? await db.getResellerAssetById(vendorAssetId) : null;
+  if (vendorAssetId && !asset) throw notFound('Vendor inventory item');
+  if (asset && asset.status !== 'unallocated_stock') throw new ApiError('This vendor item is already assigned to a customer', 409);
+  const plan = planName || asset?.serviceName;
+  if (!plan) throw new ApiError('Choose a plan');
 
-    if (!domain || !planName || !userId) {
-      return NextResponse.json(
-        { error: 'userId, planName, and domain are required' },
-        { status: 400 }
-      );
-    }
-
-    let linkedVendorAsset = null;
-    if (vendorAssetId) {
-      linkedVendorAsset = await db.getResellerAssetById(vendorAssetId);
-      if (!linkedVendorAsset) {
-        return NextResponse.json({ error: 'Selected vendor inventory item not found' }, { status: 404 });
-      }
-    }
-
-    const targetUser = await db.getUserById(userId);
-    const resolvedIp =
-      ip ||
-      linkedVendorAsset?.serverIpOrHost ||
-      `103.182.${Math.floor(200 + Math.random() * 50)}.${Math.floor(10 + Math.random() * 240)}`;
-    const months = Math.max(1, Number(durationMonths) || 12);
-    const expDate = new Date();
-    expDate.setMonth(expDate.getMonth() + months);
-    const renewalDate = expDate.toISOString().split('T')[0];
-
-    const newService = await db.createService({
-      userId,
-      userName: targetUser?.name || userName || 'Client',
-      planName,
-      domain,
-      ip: resolvedIp,
-      node,
-      status: 'running',
-      cpu: Math.floor(10 + Math.random() * 20),
-      ram: Math.floor(25 + Math.random() * 30),
-      storage: Math.floor(15 + Math.random() * 25),
-      bandwidthGB: Math.floor(50 + Math.random() * 100),
-      renewalDate,
-      monthlyCost: Number(monthlyCost) || 399,
-      vendorAssetId: linkedVendorAsset?.id,
-      vendorName: linkedVendorAsset?.vendorName,
-      vendorCostINR: linkedVendorAsset?.vendorCostINR,
-      rootUser,
-      rootPassword,
-      sshPort: Number(sshPort) || 22,
-      loginInstructions,
-      hasBackupAddon: Boolean(hasBackupAddon),
-      backupDetails,
+  const renewalDate = toDateOnly(addMonths(new Date(), durationMonths));
+  const service = await createManualService({
+    ...rest,
+    planName: plan,
+    user,
+    asset: asset || undefined,
+    ip: input.ip || asset?.serverIpOrHost || '',
+    node: input.node || asset?.datacenterLocation || 'Mumbai BOM-1',
+    renewalDate,
+  });
+  if (asset) {
+    await db.updateResellerAsset(asset.id, {
+      clientId: user.id,
+      clientName: user.name,
+      clientEmail: user.email,
+      clientCompany: user.company || '',
+      clientSellingPriceINR: input.monthlyCost,
+      clientBillingCycle: 'monthly',
+      clientDurationMonths: durationMonths,
+      allocationDate: toDateOnly(new Date()),
+      serviceExpiryDate: renewalDate,
+      status: 'active',
+      linkedServiceId: service.id,
     });
-
-    if (linkedVendorAsset) {
-      await db.updateResellerAsset(linkedVendorAsset.id, {
-        clientId: userId,
-        clientName: targetUser?.name || userName || 'Client',
-        clientEmail: targetUser?.email || '',
-        clientCompany: targetUser?.company || '',
-        clientSellingPriceINR: Number(monthlyCost) || 399,
-        clientBillingCycle: 'monthly',
-        clientDurationMonths: months,
-        allocationDate: new Date().toISOString().split('T')[0],
-        serviceExpiryDate: renewalDate,
-        status: 'active',
-        linkedServiceId: newService.id,
-      });
-    }
-
-    await db.addLog({
-      type: 'server',
-      action: 'Server Provisioned by Admin',
-      detail: `Provisioned node ${newService.domain} (${newService.ip}) for client ${newService.userName}.`,
-      actor: session.name,
-    });
-
-    const { rootPassword: _rp, controlPanelPassword: _cpp, ...safeService } = newService;
-    return NextResponse.json({ success: true, service: safeService });
-  } catch {
-    return NextResponse.json({ error: 'Failed to provision service' }, { status: 500 });
   }
-}
+  await db.addLog({
+    type: 'server',
+    action: 'Service Added by Admin',
+    detail: `Added ${service.domain} (${service.ip || 'no address yet'}) for ${user.name}.`,
+    actor: session.name,
+  });
+  return { service: toAdminService(service) };
+});

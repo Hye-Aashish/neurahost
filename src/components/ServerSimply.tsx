@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Server, Receipt, Zap, ShieldCheck } from 'lucide-react';
 
 const STEPS = [
@@ -19,8 +18,8 @@ const STEPS = [
   {
     num: '03',
     icon: Zap,
-    title: 'Automated 45-second setup',
-    desc: 'Your compute instance, NVMe storage array, clean IP address, and SSL certificates are provisioned automatically in Mumbai BOM-1.',
+    title: 'Setup by our engineers',
+    desc: 'Your compute instance, NVMe storage array, clean IP address, and SSL certificates are prepared by our team after payment. Login details appear in your dashboard.',
   },
   {
     num: '04',

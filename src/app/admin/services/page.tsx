@@ -10,11 +10,7 @@ import {
   Trash2,
   Eye,
   EyeOff,
-  Server,
-  Cpu,
-  HardDrive,
-  Network,
-  Sparkles,
+  Server, Sparkles,
   ShieldCheck,
   RefreshCw,
   Layers,
@@ -23,16 +19,13 @@ import {
   Key,
   Mail,
   Globe,
-  Archive,
-  CheckCircle2,
-  ExternalLink,
-  HelpCircle,
-  Clock,
-  DollarSign,
+  Archive
 } from 'lucide-react';
 import { PlanItem, ServiceCategory } from '@/lib/db';
+import { api, useActions } from '@/components/portal-ui';
 
 export default function AdminServicesPricingPage() {
+  const { notify, run, toastNode } = useActions();
   const [plans, setPlans] = useState<PlanItem[]>([]);
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +61,6 @@ export default function AdminServicesPricingPage() {
   const [newCatName, setNewCatName] = useState('');
   const [newCatSlug, setNewCatSlug] = useState('');
   const [newCatDesc, setNewCatDesc] = useState('');
-  const [newCatIcon, setNewCatIcon] = useState('Tag');
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [editCatForm, setEditCatForm] = useState<Partial<ServiceCategory>>({});
   const [catSaving, setCatSaving] = useState(false);
@@ -89,12 +81,10 @@ export default function AdminServicesPricingPage() {
       }
       if (catsData.success) {
         setCategories(catsData.categories || []);
-        if (catsData.categories?.length > 0 && !newCategory) {
-          setNewCategory(catsData.categories[0].slug);
-        }
       }
-    } catch (err) {
-      console.error(err);
+      if (!plansData.success || !catsData.success) notify(plansData.error || catsData.error || 'The catalog could not be loaded', true);
+    } catch {
+      notify('The catalog could not be loaded', true);
     } finally {
       setLoading(false);
     }
@@ -130,163 +120,105 @@ export default function AdminServicesPricingPage() {
     setEditForm({});
   };
 
+  const lines = (text = '') => text.split('\n').map((f) => f.trim()).filter(Boolean);
+
   const handleSaveEdit = async (id: string) => {
     setSaveLoading(true);
-    try {
-      const { featuresText, ...rest } = editForm;
-      const featureList = (featuresText || '')
-        .split('\n')
-        .map((f) => f.trim())
-        .filter((f) => f.length > 0);
-
-      const res = await fetch('/api/plans', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, ...rest, features: featureList }),
-      });
-      if (res.ok) {
-        setEditingId(null);
-        setEditForm({});
-        fetchData();
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSaveLoading(false);
-    }
+    const { featuresText, ...rest } = editForm;
+    const ok = await run('save', async () => {
+      await api('/api/plans', { id, ...rest, features: lines(featuresText) }, 'PATCH');
+      fetchData();
+      return 'Service saved.';
+    });
+    setSaveLoading(false);
+    if (ok) cancelEdit();
   };
 
-  const handleToggleActive = async (p: PlanItem) => {
-    try {
-      const res = await fetch('/api/plans', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: p.id, isActive: !p.isActive }),
-      });
-      if (res.ok) {
-        fetchData();
-      }
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  const handleToggleActive = (p: PlanItem) =>
+    run('toggle', async () => {
+      await api('/api/plans', { id: p.id, isActive: !p.isActive }, 'PATCH');
+      fetchData();
+      return `${p.name} is now ${p.isActive ? 'hidden' : 'visible'} on the website.`;
+    });
 
   const handleDeletePlan = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to remove "${name}" from the website catalog?`)) return;
-    try {
-      const res = await fetch(`/api/plans?id=${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        fetchData();
-      }
-    } catch (err) {
-      console.error(err);
-    }
+    await run('delete', async () => {
+      await api(`/api/plans?id=${encodeURIComponent(id)}`, undefined, 'DELETE');
+      fetchData();
+      return `${name} was removed.`;
+    });
   };
-
   const handleCreateService = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName) return;
-
-    const featureList = newFeatures
-      .split('\n')
-      .map((f) => f.trim())
-      .filter((f) => f.length > 0);
-
-    try {
-      const res = await fetch('/api/plans', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: newName,
-          category: newCategory,
-          serviceType: serviceType === 'other_service' ? 'other_service' : 'hosting',
-          billingInterval: newBillingInterval,
-          priceMonthly: Number(newPriceMonthly),
-          priceAnnualMonthly: Number(newPriceAnnual),
-          cores: newCores,
-          ram: newRam,
-          storage: newStorage,
-          bandwidth: newBandwidth,
-          suitableFor: newSuitableFor,
-          badge: newBadge,
-          features: featureList,
-          isActive: true,
-        }),
+    const ok = await run('create', async () => {
+      await api('/api/plans', {
+        name: newName,
+        category: newCategory,
+        serviceType,
+        billingInterval: newBillingInterval,
+        priceMonthly: Number(newPriceMonthly),
+        priceAnnualMonthly: Number(newPriceAnnual),
+        cores: newCores,
+        ram: newRam,
+        storage: newStorage,
+        bandwidth: newBandwidth,
+        suitableFor: newSuitableFor,
+        badge: newBadge,
+        features: lines(newFeatures),
+        isActive: true,
       });
-
-      if (res.ok) {
-        setShowAddModal(false);
-        setNewName('');
-        fetchData();
-      }
-    } catch (err) {
-      console.error(err);
+      fetchData();
+      return `${newName} was added.`;
+    });
+    if (ok) {
+      setShowAddModal(false);
+      setNewName('');
     }
   };
-
   // Category management handlers
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCatName.trim()) return;
-
     setCatSaving(true);
-    try {
-      const res = await fetch('/api/categories', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: newCatName.trim(),
-          slug: newCatSlug.trim() || newCatName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          description: newCatDesc.trim(),
-          icon: newCatIcon,
-          order: categories.length + 1,
-        }),
+    const ok = await run('category', async () => {
+      await api('/api/categories', {
+        name: newCatName.trim(),
+        slug: newCatSlug.trim(),
+        description: newCatDesc.trim(),
+        icon: 'Tag',
+        order: categories.length + 1,
       });
-
-      if (res.ok) {
-        setNewCatName('');
-        setNewCatSlug('');
-        setNewCatDesc('');
-        fetchData();
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setCatSaving(false);
+      fetchData();
+      return 'Category created.';
+    });
+    setCatSaving(false);
+    if (ok) {
+      setNewCatName('');
+      setNewCatSlug('');
+      setNewCatDesc('');
     }
   };
 
   const handleSaveEditCategory = async (id: string) => {
     setCatSaving(true);
-    try {
-      const res = await fetch('/api/categories', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, ...editCatForm }),
-      });
-      if (res.ok) {
-        setEditingCatId(null);
-        fetchData();
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setCatSaving(false);
-    }
+    const ok = await run('category', async () => {
+      await api('/api/categories', { id, ...editCatForm }, 'PATCH');
+      fetchData();
+      return 'Category saved.';
+    });
+    setCatSaving(false);
+    if (ok) setEditingCatId(null);
   };
 
   const handleDeleteCategory = async (id: string, name: string) => {
-    if (!confirm(`Delete category "${name}"? Existing plans in this category will remain intact.`)) return;
-    try {
-      const res = await fetch(`/api/categories?id=${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        fetchData();
-      }
-    } catch (err) {
-      console.error(err);
-    }
+    if (!confirm(`Delete category "${name}"?`)) return;
+    await run('category', async () => {
+      await api(`/api/categories?id=${encodeURIComponent(id)}`, undefined, 'DELETE');
+      fetchData();
+      return 'Category deleted.';
+    });
   };
-
   const filteredPlans = plans.filter((p) => {
     if (filterCategory === 'all') return true;
     return p.category === filterCategory;
@@ -320,6 +252,7 @@ export default function AdminServicesPricingPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
+      {toastNode}
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-hairline bg-white">
         <div>
@@ -425,7 +358,7 @@ export default function AdminServicesPricingPage() {
           <Tag className="w-10 h-10 text-ink-muted mx-auto mb-3 opacity-40" />
           <h3 className="font-display font-bold text-base text-ink">No Services in this Category</h3>
           <p className="text-xs text-ink-muted font-body mt-1 max-w-sm mx-auto">
-            You haven't added any services under "{filterCategory}" yet. Click below to add a service or license.
+            You haven&apos;t added any services under &quot;{filterCategory}&quot; yet. Click below to add a service or license.
           </p>
           <button
             onClick={() => {
@@ -650,7 +583,7 @@ export default function AdminServicesPricingPage() {
                       setNewCores('Validity: 1 Year / Unlimited Accounts');
                       setNewRam('Type: 256-bit SHA-2 Enterprise');
                       setNewStorage('Cloud Vault / Anycast DNS');
-                      setNewBandwidth('Instant Auto-Provisioning');
+                      setNewBandwidth('Setup by our team');
                     }}
                     className={`p-3 rounded-xl border text-left flex items-center gap-3 transition-colors ${
                       serviceType === 'other_service'

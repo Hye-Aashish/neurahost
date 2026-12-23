@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
-import { db, OrderItem } from '@/lib/db';
+import { db, OrderItem, ServiceNode, cycleMonths } from '@/lib/db';
 import { requireSession, isPlainString } from '@/lib/auth';
+import { evaluateCoupon } from '@/lib/coupons';
+import { PAYMENT_METHODS, PaymentError, startPayment } from '@/lib/payments';
+
+const NODES: ServiceNode['node'][] = ['Mumbai BOM-1', 'Bengaluru BLR-1', 'Delhi DEL-1', 'Hyderabad HYD-1'];
 
 const STATIC_PLAN_PRICES: Record<string, { name: string; monthly: number; annual: number }> = {
   karmachari: { name: 'Karmachari (WP Business)', monthly: 499, annual: 399 },
@@ -62,13 +66,14 @@ export async function POST(request: Request) {
     const {
       items,
       paymentMethod = 'upi',
-      paymentStatus = 'paid',
       couponCode,
       company,
       gstin,
       billingAddress,
       idempotencyKey,
-      targetUserId,
+      node,
+      billingState,
+      expectedTotal,
     } = body;
 
     if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
@@ -78,30 +83,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!['upi', 'card', 'netbanking', 'wallet'].includes(paymentMethod)) {
+    if (!PAYMENT_METHODS.includes(paymentMethod)) {
       return NextResponse.json({ error: 'Invalid payment method' }, { status: 400 });
-    }
-
-    // Only admin can place order on behalf of another userId
-    const effectiveUserId =
-      session.role === 'admin' && isPlainString(targetUserId, 80) && targetUserId.trim()
-        ? targetUserId.trim()
-        : session.id;
-
-    const cleanIdempotencyKey = isPlainString(idempotencyKey, 120)
-      ? idempotencyKey.trim()
-      : undefined;
-
-    if (cleanIdempotencyKey) {
-      const existing = await db.getOrderByIdempotencyKey(effectiveUserId, cleanIdempotencyKey);
-      if (existing) {
-        return NextResponse.json({
-          success: existing.paymentStatus === 'paid',
-          duplicate: true,
-          message: 'Order already processed for this transaction key',
-          order: existing,
-        });
-      }
     }
 
     const dbPlans = await db.getPlans();
@@ -129,7 +112,7 @@ export async function POST(request: Request) {
 
       let authoritativeUnitPrice: number | null = null;
       let resolvedName = isPlainString(rawItem.planName, 140) ? rawItem.planName.trim() : rawItem.planId;
-      let planBillingInterval = dbPlan?.billingInterval || 'monthly';
+      const planBillingInterval = dbPlan?.billingInterval || 'monthly';
 
       if (dbPlan) {
         authoritativeUnitPrice =
@@ -159,10 +142,7 @@ export async function POST(request: Request) {
       });
     }
 
-    const rawSubtotal = validatedItems.reduce((acc, item) => {
-      const factor = item.billingCycle === 'triennial' ? 36 : item.billingCycle === 'annual' ? 12 : 1;
-      return acc + item.unitPrice * factor;
-    }, 0);
+    const rawSubtotal = validatedItems.reduce((acc, item) => acc + item.unitPrice * cycleMonths(item.billingCycle), 0);
 
     // Server-side coupon validation (never trust client discountAmount)
     let authoritativeDiscount = 0;
@@ -170,114 +150,59 @@ export async function POST(request: Request) {
 
     if (isPlainString(couponCode, 40) && couponCode.trim()) {
       const coupon = await db.getCouponByCode(couponCode.trim());
-      const now = Date.now();
-      const couponValid =
-        coupon &&
-        coupon.isActive &&
-        (!coupon.expiryDate || new Date(coupon.expiryDate).getTime() >= now) &&
-        (!coupon.maxUsageLimit || coupon.timesUsed < coupon.maxUsageLimit) &&
-        (!coupon.minOrderValueINR || rawSubtotal >= coupon.minOrderValueINR);
-
-      if (!couponValid || !coupon) {
-        return NextResponse.json(
-          { error: 'Coupon code is invalid, expired, or ineligible for this order subtotal' },
-          { status: 400 }
-        );
-      }
-
-      verifiedCouponCode = coupon.code;
-      if (coupon.discountType === 'percentage') {
-        authoritativeDiscount = Math.round(rawSubtotal * (coupon.discountValue / 100));
-      } else {
-        authoritativeDiscount = Math.min(rawSubtotal, coupon.discountValue);
-      }
+      const result = evaluateCoupon(coupon, rawSubtotal);
+      if (result.error !== undefined) return NextResponse.json({ error: result.error }, { status: 400 });
+      verifiedCouponCode = coupon?.code;
+      authoritativeDiscount = result.discount;
     }
 
     const finalSubtotal = Math.max(0, rawSubtotal - authoritativeDiscount);
     const gst18 = Math.round(finalSubtotal * 0.18);
     const grandTotal = finalSubtotal + gst18;
 
-    const owner = await db.getUserById(effectiveUserId);
-    const resolvedUserName = owner?.name || session.name;
-    const resolvedUserEmail = owner?.email || session.email;
-
-    if (paymentStatus === 'failed') {
-      const failedOrder = await db.createOrder({
-        userId: effectiveUserId,
-        userName: resolvedUserName,
-        userEmail: resolvedUserEmail,
-        company: isPlainString(company, 200) && company.trim() ? company.trim() : owner?.company || '',
-        gstin: isPlainString(gstin, 32) && gstin.trim() ? gstin.trim().toUpperCase() : owner?.gstin || '',
-        billingAddress: isPlainString(billingAddress, 300) ? billingAddress.trim() : undefined,
-        items: validatedItems,
-        paymentMethod,
-        paymentStatus: 'failed',
-        couponCode: verifiedCouponCode,
-        discountAmount: authoritativeDiscount,
-        idempotencyKey: cleanIdempotencyKey,
-        skipProvision: true,
-      });
-
+    if (typeof expectedTotal === 'number' && expectedTotal !== grandTotal) {
       return NextResponse.json(
         {
-          success: false,
-          error: 'Payment failed or cancelled. Order was not activated.',
-          order: failedOrder,
+          error: `Prices changed since you added these items. The total is now ₹${grandTotal.toLocaleString('en-IN')} including GST. Press pay again to accept it.`,
+          currentTotal: grandTotal,
         },
-        { status: 402 }
+        { status: 409 }
       );
     }
 
-    if (paymentMethod === 'wallet') {
-      const balance = owner?.walletBalance ?? 0;
-      if (balance < grandTotal) {
-        return NextResponse.json(
-          {
-            error: `Insufficient wallet balance (₹${balance.toLocaleString('en-IN')}). Total due with GST is ₹${grandTotal.toLocaleString('en-IN')}.`,
-          },
-          { status: 400 }
-        );
-      }
-      await db.updateUser(effectiveUserId, { walletBalance: balance - grandTotal });
-    }
+    const owner = await db.getUserById(session.id);
+    if (!owner) return NextResponse.json({ error: 'Account not found' }, { status: 404 });
+    const text = (value: unknown, max: number) => (isPlainString(value, max) && value.trim() ? value.trim() : undefined);
 
-    const order = await db.createOrder({
-      userId: effectiveUserId,
-      userName: resolvedUserName,
-      userEmail: resolvedUserEmail,
-      company: isPlainString(company, 200) && company.trim() ? company.trim() : owner?.company || '',
-      gstin: isPlainString(gstin, 32) && gstin.trim() ? gstin.trim().toUpperCase() : owner?.gstin || '',
-      billingAddress: isPlainString(billingAddress, 300) ? billingAddress.trim() : undefined,
-      items: validatedItems,
-      paymentMethod,
-      paymentStatus: 'paid',
-      couponCode: verifiedCouponCode,
-      discountAmount: authoritativeDiscount,
-      idempotencyKey: cleanIdempotencyKey,
-      transactionRef: `PAY-${Date.now().toString().slice(-6)}`,
+    const result = await startPayment({
+      userId: owner.id,
+      purpose: 'order',
+      method: paymentMethod,
+      amountINR: grandTotal,
+      idempotencyKey: text(idempotencyKey, 120),
+      payload: {
+        items: validatedItems,
+        userName: owner.name,
+        userEmail: owner.email,
+        company: text(company, 200) || owner.company || '',
+        gstin: (text(gstin, 32) || owner.gstin || '').toUpperCase(),
+        billingAddress: text(billingAddress, 300),
+        billingState: text(billingState, 60) || owner.state,
+        couponCode: verifiedCouponCode,
+        discountAmount: authoritativeDiscount,
+        node: NODES.includes(node) ? node : undefined,
+      },
     });
-
-    await db.addWalletTransaction({
-      userId: effectiveUserId,
-      type: 'debit',
-      amountINR: order.grandTotal,
-      description: `Order #${order.id} (${validatedItems.map((i) => i.planName).join(', ')})`,
-      paymentMethod,
-      status: 'completed',
-      referenceId: order.id,
-      idempotencyKey: cleanIdempotencyKey,
-    });
-
-    if (verifiedCouponCode) {
-      await db.incrementCouponUsage(verifiedCouponCode);
+    if ('checkout' in result) {
+      return NextResponse.json({ success: true, requiresPayment: true, checkout: result.checkout });
     }
-
     return NextResponse.json({
       success: true,
-      message: 'Order placed and hosting service provisioned successfully',
-      order,
+      message: 'Payment received. Your service is being set up.',
+      ...result.settled,
     });
   } catch (error) {
+    if (error instanceof PaymentError) return NextResponse.json({ error: error.message }, { status: error.status });
     console.error('Order creation error:', error);
     return NextResponse.json({ error: 'Failed to process order' }, { status: 500 });
   }

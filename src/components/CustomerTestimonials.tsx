@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { Star, ShieldCheck, ChevronLeft, ChevronRight, Quote, TrendingDown, Clock, Receipt, Server, Zap, CheckCircle2 } from 'lucide-react';
+import { Star, ShieldCheck, ChevronLeft, ChevronRight, TrendingDown, Clock, Receipt, Server, Zap, CheckCircle2 } from 'lucide-react';
 
 const TESTIMONIALS = [
   {

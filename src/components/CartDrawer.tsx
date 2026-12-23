@@ -2,67 +2,29 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { X, Trash2, ShieldCheck, ArrowRight, CheckCircle2, QrCode, CreditCard, TicketPercent } from 'lucide-react';
+import { X, Trash2, ShieldCheck, ArrowRight, CheckCircle2, QrCode } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
+import { useCartTotals } from '@/lib/use-cart-totals';
+import { cycleLabel, cycleMonths } from '@/lib/billing-cycle';
 
 export default function CartDrawer() {
   const router = useRouter();
   const isCartOpen = useAppStore((s) => s.isCartOpen);
   const closeCart = useAppStore((s) => s.closeCart);
-  const cartItems = useAppStore((s) => s.cartItems);
   const removeFromCart = useAppStore((s) => s.removeFromCart);
-  const clearCart = useAppStore((s) => s.clearCart);
-
-  const [gstin, setGstin] = useState('');
+  const gstin = useAppStore((s) => s.gstin);
+  const setGstin = useAppStore((s) => s.setGstin);
   const [coupon, setCoupon] = useState('');
-  const [couponApplied, setCouponApplied] = useState(false);
-  const [couponData, setCouponData] = useState<{ code: string; discountAmount: number } | null>(null);
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+  const { cartItems, subtotal, discount, gst18, grandTotal, couponCode, couponError, applyCoupon } = useCartTotals();
 
-  // Subtotal calculation
-  const subtotal = cartItems.reduce((acc, item) => {
-    const factor = item.billingCycle === 'annual' ? 12 : 1;
-    return acc + item.unitPrice * factor;
-  }, 0);
-
-  const discount = couponData ? couponData.discountAmount : 0;
-  const taxableAmount = Math.max(0, subtotal - discount);
-  const gst18 = Math.round(taxableAmount * 0.18);
-  const grandTotal = taxableAmount + gst18;
-
-  const handleApplyCoupon = async (e: React.FormEvent) => {
+  const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!coupon.trim()) return;
-
-    setCouponError(null);
-    try {
-      const res = await fetch('/api/coupons/validate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: coupon.trim(), subtotal }),
-      });
-      const data = await res.json();
-      if (res.ok && data.valid) {
-        setCouponApplied(true);
-        setCouponData({ code: data.code, discountAmount: data.discountAmount });
-      } else {
-        setCouponError(data.error || 'Invalid promo code');
-      }
-    } catch {
-      setCouponError('Error validating coupon');
-    }
+    if (coupon.trim()) applyCoupon(coupon);
   };
 
   const handleProceedToCheckout = () => {
     closeCart();
     router.push('/checkout');
-  };
-
-  const handleFinishOrder = () => {
-    clearCart();
-    setCheckoutSuccess(false);
-    closeCart();
   };
 
   if (!isCartOpen) return null;
@@ -96,31 +58,6 @@ export default function CartDrawer() {
             </button>
           </div>
 
-          {/* SUCCESS MODAL OVERLAY */}
-          {checkoutSuccess ? (
-            <div className="p-8 flex flex-col items-center justify-center text-center my-auto">
-              <div className="w-16 h-16 rounded-full bg-success-bg flex items-center justify-center border border-success/30 mb-4">
-                <CheckCircle2 className="w-10 h-10 text-success" />
-              </div>
-              <h3 className="font-display font-bold text-2xl text-ink mb-2">
-                Order Confirmed
-              </h3>
-              <p className="font-body text-sm text-ink-muted mb-6 leading-relaxed">
-                Order #NH-{Math.floor(100000 + Math.random() * 900000)} has been provisioned. Itemized Tax Invoice with 18% GST has been delivered to your email.
-              </p>
-              <div className="w-full p-4 rounded-lg bg-neutral-surface border border-hairline text-left font-mono text-xs space-y-2 mb-6">
-                <div><span className="text-ink-muted">Assigned Node:</span> <strong>Mumbai BOM-1 (Tier-4)</strong></div>
-                <div><span className="text-ink-muted">IP Address:</span> <strong>103.182.204.14</strong></div>
-                <div><span className="text-ink-muted">Status:</span> <strong className="text-success">Active & Operational</strong></div>
-              </div>
-              <button
-                onClick={handleFinishOrder}
-                className="btn-primary w-full text-center"
-              >
-                Go to Client Dashboard
-              </button>
-            </div>
-          ) : (
             <>
               {/* ITEM LIST */}
               <div className="flex-1 overflow-y-auto p-6 space-y-4">
@@ -152,7 +89,7 @@ export default function CartDrawer() {
 
                       <div className="pr-6">
                         <span className="text-[10px] font-mono font-bold uppercase text-crimson">
-                          {item.billingCycle === 'annual' ? 'Annual (12 Months)' : 'Monthly Billing'}
+                          {cycleLabel(item.billingCycle)}
                         </span>
                         <h4 className="font-display font-bold text-base text-ink mt-0.5">
                           {item.planName}
@@ -165,10 +102,10 @@ export default function CartDrawer() {
                         <div className="flex items-baseline gap-1 mt-3">
                           <span className="font-mono text-xs text-ink-muted">₹</span>
                           <span className="font-mono font-bold text-xl text-ink tabular-nums">
-                            {item.billingCycle === 'annual' ? item.unitPrice * 12 : item.unitPrice}
+                            {(item.unitPrice * cycleMonths(item.billingCycle)).toLocaleString('en-IN')}
                           </span>
                           <span className="font-mono text-[11px] text-ink-muted ml-1">
-                            ({item.billingCycle === 'annual' ? `₹${item.unitPrice}/mo × 12` : 'billed monthly'})
+                            ({item.billingCycle === 'monthly' ? 'billed monthly' : `₹${item.unitPrice}/mo × ${cycleMonths(item.billingCycle)}`})
                           </span>
                         </div>
                       </div>
@@ -199,10 +136,7 @@ export default function CartDrawer() {
                       <input
                         type="text"
                         value={coupon}
-                        onChange={(e) => {
-                          setCoupon(e.target.value.toUpperCase());
-                          setCouponError(null);
-                        }}
+                        onChange={(e) => setCoupon(e.target.value.toUpperCase())}
                         placeholder="Promo Code (e.g. NEURA20)"
                         className="flex-1 px-3 py-2 rounded-md bg-white border border-hairline font-mono text-xs uppercase text-ink focus:outline-none focus:border-crimson"
                       />
@@ -216,10 +150,10 @@ export default function CartDrawer() {
                     {couponError && (
                       <p className="text-[11px] font-mono text-crimson">{couponError}</p>
                     )}
-                    {couponApplied && couponData && (
+                    {couponCode && (
                       <p className="text-[11px] font-mono text-emerald-600 flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
-                        Code <strong>{couponData.code}</strong> applied (-₹{couponData.discountAmount})
+                        Code <strong>{couponCode}</strong> applied (-₹{discount.toLocaleString('en-IN')})
                       </p>
                     )}
                   </div>
@@ -235,9 +169,9 @@ export default function CartDrawer() {
                       <span className="text-ink-muted">Subtotal:</span>
                       <span className="font-semibold">₹{subtotal.toLocaleString('en-IN')}</span>
                     </div>
-                    {couponApplied && (
+                    {couponCode && (
                       <div className="flex justify-between text-success font-semibold">
-                        <span>Discount ({couponData?.code}):</span>
+                        <span>Discount ({couponCode}):</span>
                         <span>-₹{discount.toLocaleString('en-IN')}</span>
                       </div>
                     )}
@@ -281,7 +215,6 @@ export default function CartDrawer() {
                 </div>
               )}
             </>
-          )}
         </div>
       </div>
     </div>

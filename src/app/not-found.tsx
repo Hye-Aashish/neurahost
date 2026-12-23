@@ -1,8 +1,7 @@
-import React from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { ArrowLeft, Home, Search } from 'lucide-react';
+import { Home, Search } from 'lucide-react';
 
 function LostServerIllustration() {
   return (

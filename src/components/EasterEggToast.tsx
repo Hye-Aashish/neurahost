@@ -1,7 +1,6 @@
 'use client';
 
-import React from 'react';
-import { X, Sparkles, Coffee } from 'lucide-react';
+import { X, Coffee } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 
 export default function EasterEggToast() {

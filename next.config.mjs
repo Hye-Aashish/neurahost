@@ -6,6 +6,11 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  experimental: {
+    // Starts the background worker, see src/instrumentation.ts.
+    instrumentationHook: true,
+    serverComponentsExternalPackages: ['ssh2', 'pg', 'mysql2', 'ioredis', 'mongodb', 'adm-zip', 'nodemailer'],
+  },
   images: {
     remotePatterns: [
       {
@@ -20,11 +25,6 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      {
-        source: '/dashboard/billing',
-        destination: '/dashboard/invoices',
-        permanent: false,
-      },
       {
         source: '/dashboard/settings',
         destination: '/dashboard/profile',

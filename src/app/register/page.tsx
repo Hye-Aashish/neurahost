@@ -115,9 +115,11 @@ export default function RegisterPage() {
                 <input
                   type="password"
                   required
+                  minLength={8}
+                  autoComplete="new-password"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="••••••••••••"
+                  placeholder="At least 8 characters"
                   className="w-full h-11 px-3.5 rounded-md bg-white border border-hairline font-mono text-xs text-ink focus:border-crimson focus:outline-none transition-colors"
                 />
               </div>

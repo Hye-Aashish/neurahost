@@ -1,51 +1,12 @@
 'use client';
 
-import React from 'react';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import Link from 'next/link';
-import { ArrowRight, Clock, User, Calendar } from 'lucide-react';
-
-const ARTICLES = [
-  {
-    slug: 'why-we-chose-physical-bare-metal-over-cloud-vapor',
-    title: 'Why we swapped public cloud hyper-scalers for physical bare metal in Mumbai',
-    image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=800&q=80',
-    excerpt: 'How hyperscale public clouds charge Indian startups 10x markups on bandwidth egress and noisy-neighbor vCPU contention — and why owned bare metal wins every benchmark.',
-    author: 'Arvind Sharma',
-    role: 'Chief Systems Architect',
-    authorImage: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
-    date: 'November 2026',
-    readTime: '6 min read',
-    tag: 'ARCHITECTURE',
-  },
-  {
-    slug: 'demystifying-indian-gst-on-web-hosting',
-    title: 'Demystifying 18% GST and tax credit invoices for Indian developers',
-    image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80',
-    excerpt: 'Stop paying foreign exchange conversion fees and reverse-charge compliance hassle. How to claim 100% input tax credit on your server infrastructure spend.',
-    author: 'Rohan Deshmukh',
-    role: 'Customer Reliability',
-    authorImage: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
-    date: 'October 2026',
-    readTime: '4 min read',
-    tag: 'BUSINESS & TAX',
-  },
-  {
-    slug: 'tuning-woocommerce-under-500ms',
-    title: 'How we tuned WooCommerce to render under 380ms in Bandra',
-    image: 'https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=800&q=80',
-    excerpt: 'A deep-dive into LiteSpeed Web Server, Redis object memory tables, and why your WooCommerce database queries should never hit mechanical magnetic disks.',
-    author: 'Sneha Patel',
-    role: 'Hardware & Storage Lead',
-    authorImage: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
-    date: 'October 2026',
-    readTime: '8 min read',
-    tag: 'PERFORMANCE',
-  },
-];
+import { ArrowRight } from 'lucide-react';
+import { ARTICLES } from '@/lib/blog-articles';
 
 export default function BlogListingPage() {
   return (

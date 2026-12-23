@@ -2,43 +2,24 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Layers,
   Server,
   Building2,
-  User,
-  ArrowLeftRight,
-  Calendar,
-  AlertTriangle,
-  CheckCircle2,
+  User, CheckCircle2,
   Clock,
   TrendingUp,
   DollarSign,
   Plus,
   Search,
   RefreshCw,
-  Trash2,
-  Edit3,
-  ExternalLink,
-  ShieldCheck,
-  Sparkles,
-  X,
-  ChevronRight,
-  Copy,
+  Trash2, ShieldCheck, X, Copy,
   Check,
-  Package,
-  Cpu,
-  HardDrive,
-  Globe2,
-  Inbox,
-  AlertCircle,
-  FileText,
-  UserPlus,
+  Package, Inbox,
+  AlertCircle, UserPlus,
   PauseCircle,
-  PlayCircle,
-  Ban,
-  BarChart3,
+  PlayCircle, BarChart3
 } from 'lucide-react';
 import type { ResellerAsset, User as PortalUser } from '@/lib/db';
+import { addMonthsToDate } from '@/lib/billing-cycle';
 
 const VENDOR_PRESETS = [
   { name: 'Hetzner Online GmbH (Germany)', dc: 'Falkenstein (FSN1), Germany' },
@@ -112,11 +93,11 @@ export default function ResellerManagerPage() {
     vendorRenewalDate: '',
     serverIpOrHost: '',
     datacenterLocation: VENDOR_PRESETS[0].dc,
-    cpu: '16 Cores AMD EPYC',
-    ram: '64 GB DDR5 ECC',
-    storage: '2x 1.92TB NVMe Gen4',
-    bandwidth: '1 Gbps Unmetered',
-    os: 'Ubuntu 22.04 LTS',
+    cpu: '',
+    ram: '',
+    storage: '',
+    bandwidth: '',
+    os: '',
     userId: '',
     domain: '',
     clientId: '',
@@ -221,7 +202,7 @@ export default function ResellerManagerPage() {
   const modalProfit = useMemo(() => {
     const cost = Number(formData.vendorCostINR) || 0;
     const sell = Number(formData.clientSellingPriceINR) || 0;
-    const profit = Math.max(0, sell - cost);
+    const profit = sell - cost;
     const margin = sell > 0 ? Math.round((profit / sell) * 100) : 0;
     const totalContract = sell * (Number(formData.clientDurationMonths) || 1);
     return { cost, sell, profit, margin, totalContract };
@@ -296,11 +277,11 @@ export default function ResellerManagerPage() {
           vendorRenewalDate: '',
           serverIpOrHost: '',
           datacenterLocation: VENDOR_PRESETS[0].dc,
-          cpu: '16 Cores AMD EPYC',
-          ram: '64 GB DDR5 ECC',
-          storage: '2x 1.92TB NVMe Gen4',
-          bandwidth: '1 Gbps Unmetered',
-          os: 'Ubuntu 22.04 LTS',
+          cpu: '',
+          ram: '',
+          storage: '',
+          bandwidth: '',
+          os: '',
           userId: '',
           domain: '',
           clientId: '',
@@ -329,24 +310,21 @@ export default function ResellerManagerPage() {
 
   const handleOpenAssignModal = (asset: ResellerAsset) => {
     const today = new Date().toISOString().split('T')[0];
-    const nextMo = new Date();
-    nextMo.setMonth(nextMo.getMonth() + 1);
-    const defaultUser = portalUsers[0];
     const suggestedPrice = Math.max(asset.clientSellingPriceINR || 0, Math.round((asset.vendorCostINR || 1000) * 1.4));
     setAssignForm({
-      userId: defaultUser?.id || '',
-      clientName: defaultUser?.name || '',
-      clientEmail: defaultUser?.email || '',
-      clientCompany: defaultUser?.company || '',
-      domain: asset.serverIpOrHost || `${asset.id.toLowerCase()}.in`,
-      node: 'Mumbai BOM-1',
+      userId: '',
+      clientName: '',
+      clientEmail: '',
+      clientCompany: '',
+      domain: '',
+      node: asset.datacenterLocation || 'Mumbai BOM-1',
       clientSellingPriceINR: String(suggestedPrice),
       clientBillingCycle: 'monthly',
       clientDurationMonths: 1,
       allocationDate: today,
-      serviceExpiryDate: nextMo.toISOString().split('T')[0],
-      rootPassword: `Neura#${Math.random().toString(36).slice(-8)}!`,
-      provisionCustomerService: Boolean(defaultUser),
+      serviceExpiryDate: addMonthsToDate(today, 1),
+      rootPassword: '',
+      provisionCustomerService: true,
       notes: asset.notes || '',
     });
     setAssignModalAsset(asset);
@@ -409,10 +387,9 @@ export default function ResellerManagerPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: asset.id, action }),
       });
-      if (res.ok) {
-        showToast(`${asset.serviceName} status updated (${action}).`);
-        fetchData();
-      }
+      const data = await res.json();
+      showToast(res.ok ? `${asset.serviceName} status updated (${action}).` : data.error || 'The status could not be changed.');
+      if (res.ok) fetchData();
     } catch (err) {
       console.error(err);
     }
@@ -451,7 +428,7 @@ export default function ResellerManagerPage() {
 
   // Handle Release to Stock
   const handleRelease = async (asset: ResellerAsset) => {
-    if (!confirm(`Are you sure you want to release "${asset.serviceName}" back to Available Stock inventory? Client lease will be cleared.`)) {
+    if (!confirm(`Are you sure you want to release "${asset.serviceName}" back to Available Stock inventory? The customer's service will be cancelled.`)) {
       return;
     }
     try {
@@ -463,9 +440,8 @@ export default function ResellerManagerPage() {
           action: 'release',
         }),
       });
-      if (res.ok) {
-        fetchData();
-      }
+      if (res.ok) fetchData();
+      else showToast((await res.json()).error || 'The item could not be released.');
     } catch (err) {
       console.error(err);
     }
@@ -480,9 +456,8 @@ export default function ResellerManagerPage() {
       const res = await fetch(`/api/reseller?id=${id}`, {
         method: 'DELETE',
       });
-      if (res.ok) {
-        fetchData();
-      }
+      if (res.ok) fetchData();
+      else showToast((await res.json()).error || 'The item could not be deleted.');
     } catch (err) {
       console.error(err);
     }
@@ -724,7 +699,7 @@ export default function ResellerManagerPage() {
                 </p>
               </div>
               <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-                Allocated Profit: +₹{summary.allocatedProfitMonthly.toLocaleString('en-IN')}/mo
+                Allocated Profit: ₹{summary.allocatedProfitMonthly.toLocaleString('en-IN')}/mo
               </span>
             </div>
 
@@ -795,7 +770,7 @@ export default function ResellerManagerPage() {
                     </div>
                     <div className="text-right">
                       <div className="font-bold text-emerald-700">
-                        +₹{c.netProfit.toLocaleString('en-IN')}/mo
+                        {c.netProfit >= 0 ? '+' : '-'}₹{Math.abs(c.netProfit).toLocaleString('en-IN')}/mo
                       </div>
                       <div className="text-[10px] text-ink-muted">
                         Bill ₹{c.monthlyRevenue.toLocaleString('en-IN')}
@@ -908,7 +883,7 @@ export default function ResellerManagerPage() {
           {filteredAssets.map((asset) => {
             const cost = asset.vendorCostINR || 0;
             const sell = asset.clientSellingPriceINR || 0;
-            const profit = Math.max(0, sell - cost);
+            const profit = sell - cost;
             const margin = sell > 0 ? Math.round((profit / sell) * 100) : 0;
             const daysLeft = getDaysRemaining(asset.serviceExpiryDate);
             const isUnallocated = asset.status === 'unallocated_stock';
@@ -963,6 +938,10 @@ export default function ResellerManagerPage() {
                         <Inbox className="w-3.5 h-3.5 text-amber-600" />
                         In-Stock Inventory (Unallocated)
                       </span>
+                    ) : asset.status === 'suspended' || asset.status === 'cancelled' ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-neutral-surface text-ink border border-hairline text-xs font-mono font-bold capitalize">
+                        {asset.status}
+                      </span>
                     ) : isExpired ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300 text-xs font-mono font-bold">
                         <AlertCircle className="w-3.5 h-3.5 text-rose-600" />
@@ -989,7 +968,7 @@ export default function ResellerManagerPage() {
                         }`}
                       title="Toggle Auto-renew"
                     >
-                      Auto-renew: {asset.autoRenew ? 'ON' : 'OFF'}
+                      Vendor auto-renew: {asset.autoRenew ? 'ON' : 'OFF'}
                     </button>
                   </div>
                 </div>
@@ -1133,14 +1112,14 @@ export default function ResellerManagerPage() {
                           <div className="flex justify-between items-baseline">
                             <span className="text-xs font-mono text-ink-muted">Net Monthly Profit:</span>
                             <span className="font-mono font-black text-lg text-emerald-800">
-                              +₹{profit.toLocaleString('en-IN')}/mo
+                              {profit >= 0 ? '+' : '-'}₹{Math.abs(profit).toLocaleString('en-IN')}/mo
                             </span>
                           </div>
 
                           <div className="flex justify-between items-center text-xs font-mono">
                             <span className="text-ink-muted">Gross Margin:</span>
                             <span className="font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200">
-                              {margin}% Markup
+                              {margin}%
                             </span>
                           </div>
 
@@ -1595,15 +1574,14 @@ export default function ResellerManagerPage() {
                     <div>
                       <label className="block text-ink font-semibold mb-1">Lease Duration</label>
                       <select
+                        aria-label="Lease duration"
                         value={formData.clientDurationMonths}
                         onChange={(e) => {
                           const months = Number(e.target.value);
-                          const d = new Date(formData.allocationDate);
-                          d.setMonth(d.getMonth() + months);
-                          setFormData({
+                                          setFormData({
                             ...formData,
                             clientDurationMonths: months,
-                            serviceExpiryDate: d.toISOString().split('T')[0],
+                            serviceExpiryDate: addMonthsToDate(formData.allocationDate, months),
                           });
                         }}
                         className="w-full px-3 py-2 rounded-md bg-white border border-hairline text-ink focus:border-crimson focus:outline-none"
@@ -1637,7 +1615,7 @@ export default function ResellerManagerPage() {
                     <div>
                       <span className="text-emerald-800 font-bold">Estimated Net Profit: </span>
                       <span className="text-emerald-950 font-black text-sm">
-                        +₹{modalProfit.profit.toLocaleString('en-IN')}/mo
+                        {modalProfit.profit >= 0 ? '+' : '-'}₹{Math.abs(modalProfit.profit).toLocaleString('en-IN')}/mo
                       </span>
                     </div>
                     <div>
@@ -1721,7 +1699,7 @@ export default function ResellerManagerPage() {
           <div className="p-3 rounded-lg bg-neutral-surface border border-hairline space-y-1.5">
             <div className="flex justify-between">
               <span className="text-ink-muted">Current Expiry:</span>
-              <span className="font-bold text-ink">{renewModalAsset.serviceExpiryDate}</span>
+              <span className="font-bold text-ink">{(renewModalAsset.status === 'unallocated_stock' ? renewModalAsset.vendorRenewalDate : renewModalAsset.serviceExpiryDate) || 'Not set'}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-ink-muted">Monthly Resale:</span>
@@ -1756,9 +1734,10 @@ export default function ResellerManagerPage() {
             <span className="text-emerald-800 font-bold block mb-1">Preview New Expiry:</span>
             <span className="text-emerald-950 font-black text-sm">
               {(() => {
-                const d = new Date(renewModalAsset.serviceExpiryDate || Date.now());
-                d.setMonth(d.getMonth() + renewMonths);
-                return d.toISOString().split('T')[0];
+                const now = new Date().toISOString().split('T')[0];
+                if (renewModalAsset.status === 'unallocated_stock') return addMonthsToDate(renewModalAsset.vendorRenewalDate || now, renewMonths);
+                const current = renewModalAsset.serviceExpiryDate;
+                return addMonthsToDate(current && current > now ? current : now, renewMonths);
               })()}
             </span>
           </div>
@@ -1807,7 +1786,7 @@ export default function ResellerManagerPage() {
         <p className="text-xs font-mono text-ink-muted mb-4">
           Vendor: <strong>{assignModalAsset.vendorName}</strong> • Cost:{' '}
           <strong>₹{assignModalAsset.vendorCostINR.toLocaleString('en-IN')}/mo</strong> • IP:{' '}
-          {assignModalAsset.serverIpOrHost || 'Auto-assigned'}
+          {assignModalAsset.serverIpOrHost || 'not entered'}
         </p>
 
         <form onSubmit={handleAssignSubmit} className="space-y-4 text-xs font-mono">
@@ -1886,12 +1865,10 @@ export default function ResellerManagerPage() {
                 value={assignForm.clientDurationMonths}
                 onChange={(e) => {
                   const m = Number(e.target.value);
-                  const d = new Date(assignForm.allocationDate);
-                  d.setMonth(d.getMonth() + m);
                   setAssignForm({
                     ...assignForm,
                     clientDurationMonths: m,
-                    serviceExpiryDate: d.toISOString().split('T')[0],
+                    serviceExpiryDate: addMonthsToDate(assignForm.allocationDate, m),
                   });
                 }}
                 className="w-full px-3 py-2 rounded-md bg-neutral-surface border border-hairline text-ink focus:border-crimson focus:outline-none"

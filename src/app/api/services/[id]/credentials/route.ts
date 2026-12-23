@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireSession, checkRateLimit, getClientIp } from '@/lib/auth';
+import { customerPlanName } from '@/lib/service-view';
 
 export async function GET(
   request: Request,
@@ -48,7 +49,7 @@ export async function GET(
     return NextResponse.json(
       {
         success: true,
-        credentials,
+        credentials: session.role === 'admin' ? credentials : { ...credentials, planName: customerPlanName(service) },
       },
       {
         headers: {

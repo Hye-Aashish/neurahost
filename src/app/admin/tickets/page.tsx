@@ -3,40 +3,32 @@
 import React, { useState, useEffect } from 'react';
 import {
   LifeBuoy,
-  Send,
-  MessageSquare,
-  Search,
-  Filter,
-  CheckCircle2,
+  Send, Search, CheckCircle2,
   Clock,
   AlertTriangle,
-  User,
-  Shield,
-  RefreshCw,
+  User, RefreshCw,
   Plus,
-  Trash2,
-  Phone,
-  MessageCircle,
-  X,
-  ExternalLink,
-  ChevronRight,
-  HelpCircle,
-  Flame,
-  CheckCheck,
+  Trash2, MessageCircle,
+  X, Flame
 } from 'lucide-react';
-import { Ticket, CrmClient } from '@/lib/db';
+import type { Ticket } from '@/lib/db';
+
+interface Contact {
+  email: string;
+  name: string;
+  company?: string;
+  phone?: string;
+}
 
 const CANNED_RESPONSES = [
-  'We are inspecting BGP route peering & packet latency at Mumbai BOM-1 right now.',
-  'Issue resolved and validated. Node resources and services are operating normally.',
-  'Please provide your container SSH public key or the relevant error log excerpt.',
-  'The 18% GST input credit tax invoice has been reconciled and sent to your email.',
-  'Migration scheduled tonight during the low-traffic window (02:00 - 03:00 IST).',
+  'Thank you for reporting this. We are looking into it and will update you here.',
+  'This has been fixed. Please check from your side and tell us if anything is still wrong.',
+  'Please send the exact error message and the time at which it happened.',
+  'Your GST invoice is available under Invoices in your dashboard.',
 ];
-
 export default function AdminTicketsPage() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [crmClients, setCrmClients] = useState<CrmClient[]>([]);
+  const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [replyMessage, setReplyMessage] = useState('');
@@ -51,10 +43,9 @@ export default function AdminTicketsPage() {
   // New Ticket Form State
   const [formData, setFormData] = useState({
     clientSelection: 'existing',
-    selectedClientId: '',
+    selectedEmail: '',
     userName: '',
     userEmail: '',
-    userPhone: '',
     department: 'Technical NOC' as Ticket['department'],
     priority: 'high' as Ticket['priority'],
     subject: '',
@@ -80,21 +71,20 @@ export default function AdminTicketsPage() {
     }
   };
 
-  const fetchCrmClients = async () => {
-    try {
-      const res = await fetch('/api/crm/clients');
-      const data = await res.json();
-      if (data.success) {
-        setCrmClients(data.clients);
-      }
-    } catch (err) {
-      console.error(err);
+  // Portal accounts first: a ticket for an account shows up in that customer's dashboard.
+  const fetchContacts = async () => {
+    const load = (url: string) => fetch(url).then((r) => r.json()).catch(() => ({}));
+    const [users, crm] = await Promise.all([load('/api/users'), load('/api/crm/clients')]);
+    const byEmail = new Map<string, Contact>();
+    for (const c of [...(crm.clients || []), ...(users.users || []).filter((u: { role: string }) => u.role === 'client')]) {
+      const known = byEmail.get(c.email.toLowerCase());
+      byEmail.set(c.email.toLowerCase(), { email: c.email, name: c.name, company: c.company, phone: c.phone || known?.phone });
     }
+    setContacts(Array.from(byEmail.values()));
   };
-
   useEffect(() => {
     fetchTickets();
-    fetchCrmClients();
+    fetchContacts();
   }, []);
 
   const triggerToast = (msg: string) => {
@@ -104,12 +94,11 @@ export default function AdminTicketsPage() {
 
   const selectedTicket = tickets.find((t) => t.id === selectedTicketId);
 
-  // Find client phone from CRM if available
-  const matchedClient = crmClients.find(
-    (c) => c.email.toLowerCase() === selectedTicket?.userEmail.toLowerCase()
-  );
-  const clientPhone = matchedClient?.phone || '+91 98201 98765';
+  const clientPhone = contacts
+    .find((c) => c.email.toLowerCase() === selectedTicket?.userEmail.toLowerCase())
+    ?.phone?.replace(/[^0-9]/g, '');
 
+  const showError = async (res: Response) => triggerToast((await res.json().catch(() => ({}))).error || 'The request failed.');
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTicketId || !replyMessage.trim()) return;
@@ -119,17 +108,20 @@ export default function AdminTicketsPage() {
       const res = await fetch(`/api/tickets/${selectedTicketId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sender: 'admin',
-          senderName: 'Aditya Vardhan (NOC Lead)',
-          message: replyMessage.trim(),
-        }),
+        body: JSON.stringify({ message: replyMessage.trim() }),
       });
       if (res.ok) {
         setReplyMessage('');
-        triggerToast('Reply dispatched to client.');
+        const { emailed, needsEmail } = await res.json();
+        triggerToast(
+          emailed
+            ? 'Reply saved and emailed.'
+            : needsEmail
+            ? `Reply saved, but no email was sent. This visitor has no account, so write to ${selectedTicket?.userEmail} yourself.`
+            : 'Reply saved. The customer sees it in the portal.'
+        );
         fetchTickets();
-      }
+      } else await showError(res);
     } catch (err) {
       console.error(err);
     } finally {
@@ -147,7 +139,7 @@ export default function AdminTicketsPage() {
       if (res.ok) {
         triggerToast(`Ticket ${ticketId} marked as ${status}.`);
         fetchTickets();
-      }
+      } else await showError(res);
     } catch (err) {
       console.error(err);
     }
@@ -163,7 +155,7 @@ export default function AdminTicketsPage() {
       if (res.ok) {
         triggerToast(`Priority updated to ${priority.toUpperCase()}.`);
         fetchTickets();
-      }
+      } else await showError(res);
     } catch (err) {
       console.error(err);
     }
@@ -179,7 +171,7 @@ export default function AdminTicketsPage() {
       if (res.ok) {
         triggerToast(`Ticket ${ticketId} removed.`);
         fetchTickets();
-      }
+      } else await showError(res);
     } catch (err) {
       console.error(err);
     }
@@ -192,31 +184,20 @@ export default function AdminTicketsPage() {
       return;
     }
 
-    let clientName = formData.userName;
-    let clientEmail = formData.userEmail;
-
-    if (formData.clientSelection === 'existing' && formData.selectedClientId) {
-      const c = crmClients.find((cli) => cli.id === formData.selectedClientId);
-      if (c) {
-        clientName = c.name;
-        clientEmail = c.email;
-      }
-    }
-
-    if (!clientName || !clientEmail) {
-      alert('Please select or specify client name and email');
+    const existing = formData.clientSelection === 'existing';
+    const clientEmail = existing ? formData.selectedEmail : formData.userEmail;
+    if (!clientEmail) {
+      alert('Choose a customer or enter an email address');
       return;
     }
-
     setCreateSubmitting(true);
     try {
       const res = await fetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: formData.selectedClientId || `usr_${Date.now()}`,
-          userName: clientName,
-          userEmail: clientEmail,
+          targetEmail: clientEmail,
+          targetName: existing ? contacts.find((c) => c.email === clientEmail)?.name : formData.userName,
           subject: formData.subject,
           department: formData.department,
           priority: formData.priority,
@@ -230,10 +211,9 @@ export default function AdminTicketsPage() {
         setShowCreateModal(false);
         setFormData({
           clientSelection: 'existing',
-          selectedClientId: '',
+          selectedEmail: '',
           userName: '',
           userEmail: '',
-          userPhone: '',
           department: 'Technical NOC',
           priority: 'high',
           subject: '',
@@ -241,7 +221,7 @@ export default function AdminTicketsPage() {
         });
         await fetchTickets();
         setSelectedTicketId(data.ticket.id);
-      }
+      } else triggerToast(data.error || 'The ticket could not be created.');
     } catch (err) {
       console.error(err);
     } finally {
@@ -282,7 +262,7 @@ export default function AdminTicketsPage() {
         <div>
           <div className="text-xs font-mono font-semibold text-crimson uppercase tracking-wider mb-1 flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-crimson animate-ping" />
-            24/7/365 NOC ESCALATION DESK • MUMBAI &amp; BENGALURU
+            SUPPORT DESK
           </div>
           <h1 className="font-display font-bold text-2xl sm:text-3xl text-ink tracking-tight">
             Support Desk &amp; Engineering Tickets
@@ -347,7 +327,7 @@ export default function AdminTicketsPage() {
             <Flame className="w-4 h-4 text-crimson" />
           </div>
           <div className="font-display font-bold text-2xl text-crimson">{criticalCount}</div>
-          <span className="text-[10px] text-crimson/80">&lt; 15 min SLA guarantee</span>
+          <span className="text-[10px] text-crimson/80">Not closed yet</span>
         </div>
       </div>
 
@@ -395,9 +375,9 @@ export default function AdminTicketsPage() {
               >
                 <option value="all">All Departments</option>
                 <option value="Technical NOC">Technical NOC</option>
-                <option value="Billing & Invoicing">Billing &amp; Invoicing</option>
-                <option value="Migration Team">Migration Team</option>
-                <option value="Sales & Upgrade">Sales &amp; Upgrade</option>
+                <option value="Billing & GST">Billing &amp; GST</option>
+                <option value="Site Migration">Site Migration</option>
+                <option value="Sales">Sales</option>
               </select>
             </div>
           </div>
@@ -538,8 +518,8 @@ export default function AdminTicketsPage() {
                     </div>
 
                     {/* WHATSAPP CLIENT QUICK ACTION */}
-                    <a
-                      href={`https://wa.me/${clientPhone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
+                    {clientPhone && <a
+                      href={`https://wa.me/${clientPhone}?text=${encodeURIComponent(
                         `Hi ${selectedTicket.userName}, regarding your NeuraHost support ticket [${selectedTicket.id}: ${selectedTicket.subject}]: `
                       )}`}
                       target="_blank"
@@ -548,7 +528,7 @@ export default function AdminTicketsPage() {
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>WhatsApp Client</span>
-                    </a>
+                    </a>}
                   </div>
                 </div>
               </div>
@@ -674,7 +654,7 @@ export default function AdminTicketsPage() {
                         : 'bg-neutral-surface text-ink-muted border-hairline'
                     }`}
                   >
-                    Choose CRM Client
+                    Known Customer
                   </button>
                   <button
                     type="button"
@@ -685,21 +665,21 @@ export default function AdminTicketsPage() {
                         : 'bg-neutral-surface text-ink-muted border-hairline'
                     }`}
                   >
-                    Custom / New Client
+                    Someone Else
                   </button>
                 </div>
 
                 {formData.clientSelection === 'existing' ? (
                   <select
-                    value={formData.selectedClientId}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, selectedClientId: e.target.value }))}
+                    value={formData.selectedEmail}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, selectedEmail: e.target.value }))}
                     className="w-full h-9 px-3 rounded bg-neutral-surface border border-hairline text-ink focus:outline-none focus:border-crimson"
                     required
                   >
-                    <option value="">Select a client from CRM ({crmClients.length} loaded)...</option>
-                    {crmClients.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.company || c.email})
+                    <option value="">Choose a customer ({contacts.length})</option>
+                    {contacts.map((c) => (
+                      <option key={c.email} value={c.email}>
+                        {c.name} ({c.email})
                       </option>
                     ))}
                   </select>
@@ -735,23 +715,23 @@ export default function AdminTicketsPage() {
                     className="w-full h-9 px-3 rounded bg-neutral-surface border border-hairline text-ink focus:outline-none focus:border-crimson"
                   >
                     <option value="Technical NOC">Technical NOC</option>
-                    <option value="Billing & Invoicing">Billing &amp; Invoicing</option>
-                    <option value="Migration Team">Migration Team</option>
-                    <option value="Sales & Upgrade">Sales &amp; Upgrade</option>
+                    <option value="Billing & GST">Billing &amp; GST</option>
+                    <option value="Site Migration">Site Migration</option>
+                    <option value="Sales">Sales</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-ink font-semibold mb-1">Priority SLA</label>
+                  <label className="block text-ink font-semibold mb-1">Priority</label>
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData((prev) => ({ ...prev, priority: e.target.value as any }))}
                     className="w-full h-9 px-3 rounded bg-neutral-surface border border-hairline text-ink focus:outline-none focus:border-crimson"
                   >
-                    <option value="critical">Critical (&lt; 15m SLA)</option>
-                    <option value="high">High (&lt; 1h SLA)</option>
-                    <option value="medium">Medium (&lt; 4h SLA)</option>
-                    <option value="low">Low (&lt; 12h SLA)</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
                   </select>
                 </div>
               </div>

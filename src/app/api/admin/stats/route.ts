@@ -14,7 +14,7 @@ export async function GET(request: Request) {
 
     const stats = await db.getStats();
     return NextResponse.json({ success: true, stats });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to fetch admin stats' }, { status: 500 });
   }
 }

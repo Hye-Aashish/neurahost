@@ -1,12 +1,10 @@
 'use client';
 
-import React from 'react';
 import Image from 'next/image';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 import DynamicCategoryPlans from '@/components/DynamicCategoryPlans';
-import { Gauge } from 'lucide-react';
 
 const WP_FAQS = [
   {

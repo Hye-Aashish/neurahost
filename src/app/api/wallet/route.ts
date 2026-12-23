@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { requireSession, isPlainString } from '@/lib/auth';
+import { PaymentError, startPayment } from '@/lib/payments';
 
 export async function GET(request: Request) {
   try {
@@ -24,6 +25,7 @@ export async function GET(request: Request) {
   }
 }
 
+/** Starts a top-up. The balance changes only after the payment is confirmed. */
 export async function POST(request: Request) {
   try {
     const auth = await requireSession(request);
@@ -31,55 +33,31 @@ export async function POST(request: Request) {
     const { session } = auth;
 
     const body = await request.json();
-    const amountINR = Number(body.amountINR);
-    const paymentMethod = body.paymentMethod || 'upi';
-    const paymentStatus = body.paymentStatus === 'failed' ? 'failed' : 'completed';
-    const idempotencyKey = isPlainString(body.idempotencyKey, 120)
-      ? body.idempotencyKey.trim()
-      : undefined;
+    const amountINR = Math.round(Number(body.amountINR));
+    const method = body.paymentMethod || 'upi';
 
     if (!Number.isFinite(amountINR) || amountINR < 100 || amountINR > 500000) {
-      return NextResponse.json(
-        { error: 'Top-up amount must be between ₹100 and ₹5,00,000' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Top-up amount must be between ₹100 and ₹5,00,000' }, { status: 400 });
     }
-
-    if (!['upi', 'card', 'netbanking'].includes(paymentMethod)) {
+    if (!['upi', 'card', 'netbanking'].includes(method)) {
       return NextResponse.json({ error: 'Invalid payment method' }, { status: 400 });
     }
 
-    const result = await db.topUpWallet({
+    const result = await startPayment({
       userId: session.id,
-      amountINR: Math.round(amountINR),
-      paymentMethod,
-      paymentStatus,
-      idempotencyKey,
+      purpose: 'wallet_topup',
+      method,
+      amountINR,
+      payload: {},
+      idempotencyKey: isPlainString(body.idempotencyKey, 120) ? body.idempotencyKey.trim() : undefined,
     });
-
-    if (paymentStatus === 'failed') {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'Wallet top-up payment failed. Balance was not credited.',
-          transaction: result.transaction,
-          walletBalance: result.user.walletBalance ?? 0,
-        },
-        { status: 402 }
-      );
+    if ('checkout' in result) {
+      return NextResponse.json({ success: true, requiresPayment: true, checkout: result.checkout });
     }
-
-    return NextResponse.json({
-      success: true,
-      duplicate: Boolean(result.duplicate),
-      message: result.duplicate
-        ? 'Duplicate top-up request ignored'
-        : `₹${Math.round(amountINR).toLocaleString('en-IN')} credited to wallet`,
-      walletBalance: result.user.walletBalance ?? 0,
-      transaction: result.transaction,
-    });
-  } catch {
-    return NextResponse.json({ error: 'Failed to process wallet top-up' }, { status: 500 });
+    return NextResponse.json({ success: true, ...result.settled });
+  } catch (err) {
+    if (err instanceof PaymentError) return NextResponse.json({ error: err.message }, { status: err.status });
+    console.error('Wallet top-up error:', err);
+    return NextResponse.json({ error: 'Failed to start wallet top-up' }, { status: 500 });
   }
 }
-

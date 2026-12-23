@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { repos, DEFAULT_ORG_ID } from '@/lib/mongo/repositories';
 import {
-  signToken,
+  SESSION_COOKIE,
+  createSession,
+  sessionCookieOptions,
   hashPassword,
   checkRateLimit,
   getClientIp,
@@ -11,6 +14,14 @@ import {
 
 export async function POST(request: Request) {
   try {
+    const platformSettings = await repos.platformSettings.findOne({ orgId: DEFAULT_ORG_ID });
+    if (platformSettings && platformSettings.publicRegistrationEnabled === false) {
+      return NextResponse.json(
+        { error: 'Public registration is disabled by administrator. Contact support for an account.' },
+        { status: 403 }
+      );
+    }
+
     const ip = getClientIp(request);
     const rate = checkRateLimit(`register_${ip}`, 10, 10 * 60 * 1000);
     if (!rate.allowed) {
@@ -27,9 +38,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Valid name and email are required' }, { status: 400 });
     }
 
-    if (!isPlainString(password, 200) || password.length < 6) {
+    if (!isPlainString(password, 200) || password.length < 8) {
       return NextResponse.json(
-        { error: 'Password must be at least 6 characters long' },
+        { error: 'Password must be at least 8 characters long' },
         { status: 400 }
       );
     }
@@ -46,19 +57,14 @@ export async function POST(request: Request) {
       name: name.trim(),
       email: cleanEmail,
       role: 'client', // Registration can never grant admin role
-      company: isPlainString(company, 200) && company.trim() ? company.trim() : `${name.trim()}'s Organization`,
+      company: isPlainString(company, 200) ? company.trim() : '',
       gstin: isPlainString(gstin, 32) ? gstin.trim().toUpperCase() : '',
       phone: isPlainString(phone, 32) ? phone.trim() : '',
       walletBalance: 0,
       password: hashedPassword,
     });
 
-    const token = signToken({
-      id: newUser.id,
-      role: newUser.role,
-      name: newUser.name,
-      email: newUser.email,
-    });
+    const { token, maxAgeSec } = await createSession(newUser, request);
 
     const response = NextResponse.json({
       success: true,
@@ -75,13 +81,7 @@ export async function POST(request: Request) {
       },
     });
 
-    response.cookies.set('nh_session', token, {
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-    });
+    response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(maxAgeSec));
 
     return response;
   } catch (error) {
